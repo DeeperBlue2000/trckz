@@ -186,6 +186,54 @@ button.pv{width:100%;background:transparent;border:0;border-bottom:1px solid var
 .rline{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 0;border-bottom:1px solid var(--line)}
 .rline:last-of-type{border-bottom:0}
 body.noscroll{overflow:hidden}
+/* F3 · abas do histórico, volume, recuperação */
+.htabs{margin:0 0 12px}
+.vleg{display:flex;flex-wrap:wrap;gap:12px;font-size:11.5px;color:var(--muted);margin-bottom:8px}
+.vleg .lg{display:inline-block;width:14px;height:8px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.lg.bar{background:var(--muted)}.lg.zone{background:rgba(236,239,243,.16)}.lg.tick{width:2px;height:12px;background:var(--act-soft)}
+.vrow{padding:9px 0;border-bottom:1px solid var(--line)}
+.vh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.vh .dot{margin-right:6px}.vh small{color:var(--muted);font-size:11px}
+.vbar{display:block;position:relative;height:10px;border-radius:5px;background:var(--panel-2);border:1px solid var(--line);margin-top:6px;overflow:hidden}
+.vbar .vz{position:absolute;top:0;bottom:0;background:rgba(236,239,243,.14)}
+.vbar i{position:absolute;left:0;top:0;bottom:0;background:var(--muted);border-radius:5px}
+.vbar i.dentro{background:var(--green)}.vbar i.abaixo,.vbar i.acima{background:var(--amber)}
+.vbar b{position:absolute;top:-1px;bottom:-1px;width:2px;background:var(--act-soft)}
+.vm{font-size:11.5px;color:var(--muted);margin-top:4px}.vm .abaixo,.vm .acima{color:var(--amber)}
+.fsel{width:100%;min-height:48px;margin-top:8px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel-2);padding:0 10px}
+/* F4 · teste do âncora, RIR-alvo, carga semanal, deload, calibração */
+.card.teste.verde{border-color:var(--green)}.card.teste.amarelo{border-color:var(--amber)}.card.teste.vermelho{border-color:var(--red)}
+.card.teste h2 span:last-child{text-transform:none;letter-spacing:0;font-size:13px}
+.card.teste.verde h2 span:last-child{color:var(--green)}.card.teste.amarelo h2 span:last-child{color:var(--amber)}.card.teste.vermelho h2 span:last-child{color:var(--red)}
+.badge.t-verde{border-color:var(--green);color:var(--green)}.badge.t-amarelo{border-color:var(--amber);color:var(--amber)}.badge.t-vermelho{border-color:var(--red);color:var(--red)}
+.card.teste .num{white-space:nowrap}
+.ralvo{font-size:12.5px;margin:-4px 0 10px;padding:0 2px}
+.warn{color:var(--amber)}
+.wbars{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:end;height:110px;margin-bottom:4px}
+.wb{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
+.wb i{display:block;width:70%;min-height:2px;background:var(--muted);border-radius:4px 4px 0 0}
+.wb:last-child i{background:var(--txt)}
+.wb .wv{font-size:10.5px;color:var(--muted);margin-bottom:2px;white-space:nowrap}
+.wb .wl{font-size:10.5px;color:var(--muted);margin-top:4px;white-space:nowrap}
+.trg{display:grid;grid-template-columns:14px 1fr;gap:8px;font-size:13px;padding:7px 0;border-bottom:1px solid var(--line)}
+.trg .muted{font-size:12px}
+.tdot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--muted);margin-top:4px}
+.tdot.on{background:var(--amber);border-color:var(--amber)}.tdot.na{border-style:dashed;opacity:.6}
+.prow{display:flex;align-items:center;gap:10px}
+.letter.sm{width:42px;height:42px;flex-basis:42px;font-size:18px;border-radius:11px}
+.prow select,.cb select{flex:1;width:100%;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel-2);padding:0 10px}
+.cb{padding:10px 0 12px;border-bottom:1px solid var(--line)}
+.cb:last-of-type{border-bottom:0}
+.cb>.muted{font-size:12px;margin-top:3px}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cgrid .field input,.cgrid .field select{text-align:center}
+.cgrid2{display:grid;grid-template-columns:1fr 76px;gap:8px;align-items:end}
+.tpv{font-size:12.5px;text-align:center;padding-bottom:6px}
+.cres{font-size:13px;margin-top:8px}
+.clist{margin-top:8px}.clist .lx{display:grid;grid-template-columns:1fr auto;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.clist .v{color:var(--muted);text-align:right}
+.xdel{min-width:40px;min-height:40px;border:0;background:transparent;color:var(--muted);font-size:14px;margin:-8px -8px -8px 0}
+.rrow{display:block;width:100%;min-height:48px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;text-align:left}
 body.restopen .toast{bottom:auto;top:calc(60px + env(safe-area-inset-top))}
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -257,13 +305,15 @@ body.restopen .toast{bottom:auto;top:calc(60px + env(safe-area-inset-top))}
   <div class="card">
     <h2><span>Séries por músculo nas fichas</span><span>fracionadas</span></h2>
     <div class="scroll"><table class="ftab" id="fracTab"></table></div>
-    <div class="note">Cada série conta <b>1</b> para o músculo trabalhado diretamente e <b>½</b> para o indireto (séries fracionadas, Pelland 2025 · grau A; o ½ é convenção de contagem). Considera todas as séries com RIR ≤ 2, como prescritas. Semana = ciclo A→B→C→plantão × 1,75. Mapa músculo × exercício a conferir com o Davir; o app não muda a ficha.</div>
+    <div class="note" id="fracNote">Cada série conta <b>1</b> para o músculo trabalhado diretamente e <b>½</b> para o indireto (séries fracionadas, Pelland 2025 · grau A; o ½ é convenção de contagem). Considera todas as séries com RIR ≤ 2, como prescritas. Semana = ciclo A→B→C→plantão × 1,75. Mapa músculo × exercício a conferir com o Davir; o app não muda a ficha.</div>
   </div>
+  <div class="card" id="papelBox"></div>
+  <div class="card" id="calibBox"></div>
   <div class="card">
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v1.20</div>
+  <div class="foot" id="verFooter">Tracker · v1.40</div>
 </section>
 </main>
 
@@ -768,12 +818,298 @@ function exHistory(exId,sessoes){
   });
   return {pts,pr,temE1rm:hasE};
 }
+
+// ======================= F3 · volume e recuperação por grupo =======================
+// ---------- V1 · séries fracionadas ----------
+// Fração = papel (1 direta / 0,5 indireta; Pelland 2025, grau A — o 0,5 é convenção, a análise exploratória sugere ≤0,5)
+// × peso do RIR (0–2: 1; 3: 0,9; 4+: 0,6; 5+: 0 — proximidade da falha útil até RIR ~3, Robinson 2024, grau A).
+// O app registra até "4+", então RIR 4 vale 0,6. RIR não informado vale 1 (assume o prescrito, RIR ≤ 2).
+function rirWeight(rir){return rir==null||rir<=2?1:rir===3?.9:rir===4?.6:0;}
+// séries fracionadas de UMA sessão por músculo (só séries feitas; exercício sem papel — arquivado — não conta)
+function fracSets(s,exercicios){
+  const out={};
+  for(const it of s.itens||[]){
+    const ms=((exercicios||{})[it.ex]||{}).musculos;if(!ms)continue;
+    for(const x of it.series){if(!x.ts)continue;const w=rirWeight(x.rir);if(!w)continue;
+      for(const m in ms)out[m]=(out[m]||0)+ms[m]*w;}
+  }
+  return out;
+}
+// soma por músculo das sessões finalizadas que começaram em [de, ate)
+function volumeBy(sessoes,exercicios,de,ate){
+  const out={};
+  for(const s of sessoes||[]){
+    if(!s||!s.fim||s.inicio<de||s.inicio>=ate)continue;
+    const f=fracSets(s,exercicios);for(const m in f)out[m]=(out[m]||0)+f[m];
+  }
+  return out;
+}
+
+// ---------- V2 · faixa-alvo semanal ----------
+// padrão: ≥10/semana (ACSM 2026, grau A) · prioritário: 10–20 (Guia §9.7, grau D) · manutenção: ≥4 (~4 já supera o
+// menor efeito detectável, Pelland 2025, grau A). Em deload a faixa cai pela metade (Guia §9.8; o registro de deload é o P4).
+const FAIXAS={padrao:{min:10,max:null,nome:"Padrão ≥10"},prioritario:{min:10,max:20,nome:"Prioritário 10–20"},manutencao:{min:4,max:null,nome:"Manutenção ≥4"}};
+function faixaOf(modo,deload){
+  const f=FAIXAS[modo]||FAIXAS.padrao,k=deload?.5:1;
+  return {min:f.min*k,max:f.max==null?null:f.max*k};
+}
+// "abaixo" · "dentro" · "acima" (acima só existe com teto)
+function volStatus(v,faixa){return v<faixa.min?"abaixo":faixa.max!=null&&v>faixa.max?"acima":"dentro";}
+
+// ---------- V3 · teto por sessão ----------
+// Sem superioridade detectável acima de ~11 séries fracionadas por grupo numa sessão (Remmert 2025, preprint).
+const TETO_SESSAO=11;
+// músculos que passaram do teto com a série mais recente (antes ≤ teto, depois > teto) — o aviso sai uma vez por grupo
+function tetoNovos(antes,depois){return Object.keys(depois).filter(m=>depois[m]>TETO_SESSAO&&!((antes[m]||0)>TETO_SESSAO));}
+
+// ---------- V4 · dívida de recuperação ----------
+// D(t) = Σ séries fracionadas × e^(−Δt/τ_ef) (Guia §3.2). τ verdadeiro em treinados ≈ 12/18/30 h (PDF de τ, grau B/C):
+// rápido = panturrilha, abdômen, antebraço; lento = posteriores de coxa; intermediário = os demais (inclui glúteo e eretores).
+// τ_ef = τ × falha (RIR 0: ×1,75; PDF ×1,5–2) × alongado (×1,4 no músculo principal; PDF ×1,3–1,5) ÷ familiaridade
+// (o mesmo exercício nos 14 dias anteriores: ÷2 — efeito da carga repetida, Yu 2026; limiar de grau D).
+// De propósito, SEM: multiarticular ×2 (Soares 2015), idade (Fernandes 2025, grau A) e dívida "neural" (Thomas 2018).
+// Capacidade = teto da faixa (20/semana) ÷ sessões por semana (ciclo A→B→C→plantão: 3 em 4 dias = 5,25/semana).
+const TAU_CLASSE={panturrilha:"rapido",abdomen:"rapido",antebraco:"rapido",isquios:"lento"};
+const RECUP={tau:{rapido:12,inter:18,lento:30},falha:1.75,alongado:1.4,familiar:2,janelaFam:14,tetoSemana:20,sessoesSemana:5.25,horizonteDias:10};
+const RECUP_FAIXAS=[[90,"recuperado"],[70,"quase recuperado"],[45,"recuperação parcial"],[20,"fatigado"],[0,"muito fatigado"]];
+function recupFaixa(score){return RECUP_FAIXAS.find(([lim])=>score>=lim)[1];}
+// o exercício foi feito (≥1 série) em sessão finalizada nos `dias` dias anteriores ao início de s?
+function isFamiliar(exId,s,sessoes,dias){
+  const de=s.inicio-dias*864e5;
+  return (sessoes||[]).some(o=>o&&o.fim&&o.id!==s.id&&o.inicio<s.inicio&&o.inicio>=de&&(o.itens||[]).some(it=>it.ex===exId&&it.series.some(x=>x.ts)));
+}
+function tauOf(m,ex,x,familiar,P){
+  let t=P.tau[TAU_CLASSE[m]||"inter"];
+  if(x.rir===0)t*=P.falha;
+  if(ex.alongado&&principalMuscle(ex)===m)t*=P.alongado;
+  if(familiar)t/=P.familiar;
+  return t;
+}
+// Dívida e score de um músculo agora. contribs = por sessão: séries fracionadas feitas e quanto ainda resta.
+function recoveryDebt(m,sessoes,now,exercicios,params){
+  const P=Object.assign({},RECUP,params||{}),de=now-P.horizonteDias*864e5;
+  let D=0;const contribs=[];
+  for(const s of sessoes||[]){
+    if(!s||!s.fim||s.inicio<de||s.inicio>now)continue;
+    let frac=0,resto=0;
+    for(const it of s.itens||[]){
+      const ex=(exercicios||{})[it.ex];if(!ex||!ex.musculos||!ex.musculos[m])continue;
+      let fam=null;
+      for(const x of it.series){
+        if(!x.ts||x.ts>now)continue;const w=ex.musculos[m]*rirWeight(x.rir);if(!w)continue;
+        if(fam==null)fam=isFamiliar(it.ex,s,sessoes,P.janelaFam);
+        const r=w*Math.exp(-(now-x.ts)/3600000/tauOf(m,ex,x,fam,P));
+        frac+=w;resto+=r;
+      }
+    }
+    if(frac){D+=resto;contribs.push({sid:s.id,data:s.data,ficha:s.ficha,frac,resto});}
+  }
+  const cap=P.tetoSemana/P.sessoesSemana,score=Math.max(0,Math.min(100,Math.round(100*(1-D/cap))));
+  return {D,cap,score,faixa:recupFaixa(score),contribs:contribs.sort((a,b)=>b.resto-a.resto)};
+}
+// músculos sem nenhum exercício com papel 1 no catálogo: estimativa de baixa confiança (só trabalho indireto)
+function lowConfidence(exercicios,musculos){
+  const dir=new Set();for(const k in exercicios||{})for(const [m,v] of Object.entries(exercicios[k].musculos||{}))if(v===1)dir.add(m);
+  return Object.keys(musculos||{}).filter(m=>!dir.has(m));
+}
+// exercício sem série feita nos `dias` dias antes de `now`: "novo" (nunca feito) ou "volta" (feito antes disso); senão null
+function exNovidade(exId,sessoes,now,dias){
+  let ultimo=null;
+  for(const s of sessoes||[])if(s&&s.fim&&s.inicio<=now&&(s.itens||[]).some(it=>it.ex===exId&&it.series.some(x=>x.ts)))if(ultimo==null||s.inicio>ultimo)ultimo=s.inicio;
+  if(ultimo==null)return "novo";
+  return now-ultimo>dias*864e5?"volta":null;
+}
+
+// ---------- V6 · queda de e1RM ----------
+// Exercícios principais do músculo (papel 1): melhor e1RM dos últimos 14 dias mais de 8% abaixo do pico de 28 dias
+// (sinal de recuperação incompleta do v4.1; o Guia §7.4 usa a mesma lógica nos âncoras).
+const E1RM_QUEDA=.08;
+function e1rmDrop(m,sessoes,exercicios,now){
+  const out=[];
+  for(const id in exercicios||{}){
+    if((exercicios[id].musculos||{})[m]!==1)continue;
+    let rec=null,pico=null;
+    for(const s of sessoes||[]){
+      if(!s||!s.fim||s.inicio>now||s.inicio<now-28*864e5)continue;
+      for(const it of s.itens||[]){if(it.ex!==id||it.plan.unidade!=="rep")continue;
+        for(const x of it.series){if(!x.ts)continue;const v=e1rm(x.kg,x.reps,x.rir);if(v==null)continue;
+          if(pico==null||v>pico)pico=v;if(s.inicio>=now-14*864e5&&(rec==null||v>rec))rec=v;}}
+    }
+    if(rec!=null&&pico!=null&&rec<pico*(1-E1RM_QUEDA))out.push({ex:id,rec,pico,pct:Math.round((1-rec/pico)*100)});
+  }
+  return out;
+}
+
+// ======================= F4 · prontidão e regras do Guia =======================
+// 1ª série feita de um exercício numa sessão (pela ordem das séries) — {kg, reps, rir, ts} ou null
+function firstSet(s,exId){const it=(s.itens||[]).find(i=>i.ex===exId);if(!it)return null;const x=it.series.find(y=>y.ts);return x||null;}
+
+// ---------- P1 · teste de prontidão do âncora (Guia §9.4, grau B/D) ----------
+// Compara as reps da 1ª série do âncora com a da última sessão finalizada da MESMA ficha, com a mesma carga.
+// iguais ou mais → verde · 1–2 a menos → amarelo · ≥3 a menos, ou sono no plantão < 3 h → vermelho.
+// ordemDiferente: os exercícios feitos antes do âncora não são os que vêm antes dele na ficha (a ordem pesa — Nunes 2021).
+function anchorTest(s,ancora,sessoes){
+  const it=(s.itens||[]).find(i=>i.ex===ancora),x=firstSet(s,ancora);
+  if(!it||!x)return null;
+  const sg=preSignals(s.pre),idx=s.itens.indexOf(it);
+  const antes=s.itens.map((o,k)=>o.series.some(y=>y.ts&&y.ts<x.ts)?k:-1).filter(k=>k>=0);
+  const ordemDiferente=antes.length!==idx||antes.some(k=>k>idx);
+  let ref=null;
+  for(const o of sessoes||[]){
+    if(!o||!o.fim||o.id===s.id||o.ficha!==s.ficha||o.inicio>=s.inicio)continue;
+    const r=firstSet(o,ancora);if(r&&(!ref||o.inicio>ref.inicio))ref={inicio:o.inicio,data:o.data,sid:o.id,kg:r.kg,reps:r.reps};
+  }
+  const out={ex:ancora,kg:x.kg,reps:x.reps,ref,diff:null,nivel:null,motivo:null,ordemDiferente,sono:sg.sonoPlantao};
+  if(ref&&ref.kg===x.kg&&ref.reps!=null&&x.reps!=null){
+    out.diff=x.reps-ref.reps;out.nivel=out.diff>=0?"verde":out.diff>=-2?"amarelo":"vermelho";
+  }else out.motivo=!ref?"sem referência":"carga diferente";
+  if(sg.sonoPlantao){out.nivel="vermelho";out.motivo=out.motivo||null;}
+  return out;
+}
+// Conduta do Guia §9.4 por nível. Em B e C o amarelo só reduz séries (sem mexer no RIR).
+function testeConduta(nivel,letra){
+  if(nivel==="verde")return "Sessão conforme o papel da ficha (§9.3).";
+  if(nivel==="amarelo")return letra==="A"?"Exercícios de 3 séries passam a 2; RIR 3 em tudo; Zona 2 reduzida a 20 min.":"Exercícios de 3 séries passam a 2 (o RIR não muda).";
+  if(nivel==="vermelho")return "1 série por exercício a RIR 3, ou apenas Zona 2 leve e mobilidade.";
+  return "";
+}
+// Aplica a conduta SÓ na cópia da ficha da sessão (plan). Séries já feitas ficam; as não feitas além do novo total saem.
+// Devolve uma sessão nova; ajuste = {nivel, rir3} (RIR 3 em tudo: amarelo no A e vermelho).
+function applyTeste(s,nivel){
+  const o=JSON.parse(JSON.stringify(s));if(nivel!=="amarelo"&&nivel!=="vermelho")return o;
+  for(const it of o.itens){
+    const alvo=nivel==="vermelho"?1:it.plan.series===3?2:it.plan.series;
+    if(alvo>=it.plan.series)continue;
+    it.plan.series=alvo;
+    while(it.series.length>alvo&&!it.series[it.series.length-1].ts)it.series.pop();
+  }
+  o.ajuste={nivel,rir3:nivel==="vermelho"||o.ficha==="A"};
+  return o;
+}
+
+// ---------- P2 · RIR-alvo por classe e papel da ficha (Guia §9.2–9.3) ----------
+// compostos = classes I e II; isoladores = III e IV. [min, max] de RIR; "ultima" = última série do exercício.
+const PAPEIS={posplantao:{nome:"Pós-plantão (manutenção, custo mínimo)",comp:[3,3],iso:[2,2],isoUltima:[1,1]},
+  progressao:{nome:"Dia de progressão",comp:[1,2],iso:[1,1],isoUltima:[0,0]},
+  forte:{nome:"Segundo dia forte",comp:[2,2],iso:[1,1],isoUltima:[0,0]}};
+const PAPEL_PADRAO={A:"posplantao",B:"progressao",C:"forte"};
+function rirAlvo(classe,papel,ultima,rir3){
+  if(rir3)return [3,3];
+  const p=PAPEIS[papel]||PAPEIS.forte,comp=classe==="I"||classe==="II";
+  return comp?p.comp:ultima?p.isoUltima:p.iso;
+}
+// RIR registrado × alvo: "abaixo" = mais perto da falha que o alvo · "acima" = mais margem · "alvo" · null sem RIR
+function rirVsAlvo(rir,alvo){if(rir==null)return null;return rir<alvo[0]?"abaixo":rir>alvo[1]?"acima":"alvo";}
+
+// ---------- P3 · carga semanal pela PSE (Foster 2001, citado no Guia §7.2) ----------
+// carga = Σ PSE × minutos (UA) por dia; semana = 7 dias corridos terminando hoje. monotonia = média diária ÷ desvio-padrão
+// (populacional, dias sem treino contam 0); strain = carga × monotonia. Sem desvio (todos os dias iguais) → monotonia null.
+function weeklyLoad(sessoes,now,semanas){
+  semanas=semanas||8;
+  const dias=[];for(let k=0;k<semanas*7;k++)dias.push(dayKey(now-k*864e5));
+  const carga={},semPse={};
+  for(const s of sessoes||[]){
+    if(!s||!s.fim)continue;
+    if(s.pse==null){semPse[s.data]=(semPse[s.data]||0)+1;continue;}
+    const min=Math.max(0,Math.round((s.fim-s.inicio)/60000));carga[s.data]=(carga[s.data]||0)+s.pse*min;
+  }
+  const out=[];
+  for(let w=semanas-1;w>=0;w--){
+    const d=dias.slice(w*7,w*7+7).reverse(),v=d.map(k=>carga[k]||0);
+    const tot=v.reduce((a,b)=>a+b,0),m=tot/7,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)*(b-m),0)/7);
+    const mono=sd>0?Math.round(m/sd*100)/100:null;
+    out.push({de:d[0],ate:d[6],dias:v,carga:tot,monotonia:mono,strain:mono==null?null:Math.round(tot*mono),semPse:d.reduce((a,k)=>a+(semPse[k]||0),0)});
+  }
+  return out;
+}
+
+// ---------- P4 · deload por critério (Guia §9.8) ----------
+// reps da 1ª série do âncora com a MESMA carga nas 3 últimas sessões da ficha: caindo duas vezes seguidas?
+function anchorTrend(exId,letra,sessoes){
+  const h=(sessoes||[]).filter(s=>s&&s.fim&&s.ficha===letra).sort((a,b)=>b.inicio-a.inicio).map(s=>({s,x:firstSet(s,exId)})).filter(o=>o.x&&o.x.reps!=null);
+  if(h.length<3)return {caindo:false,n:h.length};
+  const [c,b,a]=h;
+  const mesma=a.x.kg===b.x.kg&&b.x.kg===c.x.kg;
+  return {caindo:mesma&&b.x.reps<a.x.reps&&c.x.reps<b.x.reps,n:3,kg:c.x.kg,reps:[a.x.reps,b.x.reps,c.x.reps],datas:[a.s.data,b.s.data,c.s.data]};
+}
+// Gatilhos do Guia §9.8 — qualquer um ativo sugere deload. Cada um traz a evidência (sessões ou valores).
+function deloadTriggers(sessoes,fichas,now){
+  const fins=(sessoes||[]).filter(s=>s&&s.fim&&s.inicio<=now).sort((a,b)=>b.inicio-a.inicio),out=[];
+  // 1) reps caindo em 2 âncoras por 2 ciclos
+  const tr=(fichas||[]).filter(f=>f.ancora).map(f=>({f,t:anchorTrend(f.ancora,f.letra,fins)}));
+  const cai=tr.filter(o=>o.t.caindo);
+  out.push({id:"ancoras",nome:"Reps de 2 âncoras caindo por 2 ciclos",ativo:cai.length>=2,disponivel:true,
+    evid:cai.map(o=>({letra:o.f.letra,ex:o.f.ancora,kg:o.t.kg,reps:o.t.reps,datas:o.t.datas})),falta:tr.filter(o=>o.t.n<3).length});
+  // 2) teste do A amarelo ou vermelho em 3 ciclos seguidos
+  const as=fins.filter(s=>s.ficha==="A"&&s.teste&&s.teste.nivel).slice(0,3);
+  out.push({id:"teste",nome:"Teste do A amarelo ou vermelho em 3 ciclos seguidos",ativo:as.length===3&&as.every(s=>s.teste.nivel!=="verde"),disponivel:true,
+    evid:as.map(s=>({data:s.data,nivel:s.teste.nivel})),falta:Math.max(0,3-as.length)});
+  // 3) dor articular > 3 que não cede entre sessões (mesma região nas 2 últimas sessões com pré-treino)
+  const pr=fins.filter(s=>s.pre).slice(0,2),reg=pr.length===2?PRE_REGIOES.map(r=>r[0]).filter(k=>pr.every(s=>(s.pre.dor||{})[k]>DOR_LIMITE)):[];
+  out.push({id:"dor",nome:"Dor articular > 3 que não cede entre sessões",ativo:reg.length>0,disponivel:true,
+    evid:reg.map(k=>({regiao:k,valores:pr.map(s=>s.pre.dor[k]),datas:pr.map(s=>s.data)})),falta:Math.max(0,2-pr.length)});
+  // 4) motivação ≤ 2 por 2 ciclos (média de cada um dos 2 últimos blocos de 4 dias)
+  const bloco=k=>fins.filter(s=>s.pre&&s.pre.motiv!=null&&s.inicio>now-(k+1)*4*864e5&&s.inicio<=now-k*4*864e5).map(s=>s.pre.motiv);
+  const b0=bloco(0),b1=bloco(1),med=v=>v.reduce((a,c)=>a+c,0)/v.length;
+  out.push({id:"motivacao",nome:"Motivação ≤ 2 por 2 ciclos",ativo:b0.length>0&&b1.length>0&&med(b0)<=2&&med(b1)<=2,disponivel:true,
+    evid:[b1,b0].filter(v=>v.length).map(v=>Math.round(med(v)*10)/10),falta:(b0.length?0:1)+(b1.length?0:1)});
+  // 5) FC de repouso ≥ 5 bpm acima da média de 7 dias por ≥ 3 dias — vem do Control (F6, C3)
+  out.push({id:"fc",nome:"FC de repouso +5 bpm por 3 dias",ativo:false,disponivel:false,evid:[],falta:null});
+  return out;
+}
+// Deload ativo em `now`: períodos {inicio:"AAAA-MM-DD", fim:"AAAA-MM-DD"} (inclusivos)
+function deloadAtivo(deloads,now){const k=dayKey(now);return (deloads||[]).find(d=>d&&d.inicio<=k&&k<=d.fim)||null;}
+
+// ---------- P5 · calibração pessoal (Guia §12) ----------
+// 1) Teste de RIR: erro = reps reais até a falha − RIR declarado, separado pelas reps da série em que o RIR foi declarado
+// (até 12; acima — a precisão cai em séries longas, Russo 2025). Erro médio acima de 2 pede recalibração (Guia §12).
+const CALIB_MIN={rir:3,base:3,plantao:2};
+function rirCalib(testes){
+  const g={ate12:[],acima12:[]};
+  for(const t of testes||[]){if(t==null||t.reps==null||t.rir==null||t.extra==null)continue;(t.reps<=12?g.ate12:g.acima12).push(t.extra-t.rir);}
+  const r=v=>({n:v.length,erro:v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length*10)/10:null,falta:Math.max(0,CALIB_MIN.rir-v.length)});
+  return {ate12:r(g.ate12),acima12:r(g.acima12)};
+}
+// 2) Linha de base do âncora: reps da 1ª série nas sessões mais recentes da ficha com a carga da última (até 3)
+function anchorBaseline(exId,letra,sessoes){
+  const h=(sessoes||[]).filter(s=>s&&s.fim&&s.ficha===letra).sort((a,b)=>b.inicio-a.inicio).map(s=>firstSet(s,exId)).filter(x=>x&&x.reps!=null);
+  if(!h.length)return {n:0,falta:CALIB_MIN.base};
+  const kg=h[0].kg,reps=[];for(const x of h){if(x.kg!==kg)break;reps.push(x.reps);if(reps.length===CALIB_MIN.base)break;}
+  return {kg,reps,n:reps.length,min:Math.min(...reps),max:Math.max(...reps),media:Math.round(reps.reduce((a,b)=>a+b,0)/reps.length*10)/10,falta:CALIB_MIN.base-reps.length};
+}
+// 3) Taxa do plantão: 1ª série da puxada no A (pós-plantão) × no B (descansado), na carga mais usada nas duas fichas
+function plantaoTaxa(sessoes,exId,la,lb){
+  exId=exId||"puxada_media_supinada";la=la||"A";lb=lb||"B";
+  const col=l=>(sessoes||[]).filter(s=>s&&s.fim&&s.ficha===l).map(s=>firstSet(s,exId)).filter(x=>x&&x.reps!=null);
+  const A=col(la),B=col(lb),cont={};
+  A.forEach(x=>{if(B.some(y=>y.kg===x.kg))cont[x.kg]=(cont[x.kg]||0)+1;});
+  const kg=Object.keys(cont).sort((a,b)=>cont[b]-cont[a])[0];
+  if(kg==null)return {n:[0,0],falta:[CALIB_MIN.plantao,CALIB_MIN.plantao],kg:null,taxa:null};
+  const k=+kg,ra=A.filter(x=>x.kg===k).map(x=>x.reps),rb=B.filter(x=>x.kg===k).map(x=>x.reps),m=v=>v.reduce((a,b)=>a+b,0)/v.length;
+  return {kg:k,n:[ra.length,rb.length],mediaA:Math.round(m(ra)*10)/10,mediaB:Math.round(m(rb)*10)/10,taxa:Math.round((m(rb)-m(ra))*10)/10,
+    falta:[Math.max(0,CALIB_MIN.plantao-ra.length),Math.max(0,CALIB_MIN.plantao-rb.length)]};
+}
+// 4) Tempo de recuperação local: depois de uma sessão com RIR 0 na última série de um exercício, a 1ª sessão seguinte
+// (mesmo exercício, mesma carga na 1ª série) em que a 1ª série volta às reps de referência → horas. τ ≈ tempo ÷ 3.
+// O valor é um teto (só se vê o retorno no dia em que o exercício é refeito).
+function recoveryObs(sessoes,exercicios){
+  const out=[],fins=(sessoes||[]).filter(s=>s&&s.fim).sort((a,b)=>a.inicio-b.inicio);
+  fins.forEach((s,k)=>{for(const it of s.itens||[]){
+    const d=it.series.filter(x=>x.ts);if(!d.length||d[d.length-1].rir!==0||it.plan.unidade!=="rep")continue;
+    const ref=d[0];if(ref.reps==null)continue;
+    for(const o of fins.slice(k+1)){const x=firstSet(o,it.ex);if(!x||x.kg!==ref.kg)continue;
+      if(x.reps>=ref.reps){const m=principalMuscle((exercicios||{})[it.ex]);out.push({ex:it.ex,musculo:m,classe:TAU_CLASSE[m]||"inter",horas:Math.round((x.ts-ref.ts)/3600000),de:s.data,ate:o.data});break;}}
+  }});
+  return out;
+}
+// τ pessoal (h) por classe a partir do tempo até a base informado: τ ≈ tempo ÷ 3; vazio = padrão do V4
+function tauPessoal(tempos){const t={};for(const k of ["rapido","inter","lento"])if(tempos&&tempos[k]>0)t[k]=Math.round(tempos[k]/3*10)/10;return t;}
 </script>
 
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="1.20";
+const APP_VERSION="1.40";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -827,7 +1163,10 @@ function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=gKeyOf(it.ex);if(
 // ---------- estado: mutar db → save() → render ----------
 // pre: rascunho do pré-treino antes de começar (vale só no dia) · arquivados: exercícios importados que saíram do catálogo
 // settings.ultimoBackup: ts da última exportação · settings.importV41: resumo da última importação do v4.1
-function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,vibrar:true,ultimoBackup:null,importV41:null}};}
+// settings.faixas: {músculo: "padrao"|"prioritario"|"manutencao"} (V2; ausente = padrão)
+// settings.papelFicha: {letra: papel} (P2; ausente = PAPEL_PADRAO) · settings.deloads: [{inicio, fim}] (P4, "AAAA-MM-DD")
+// settings.calib: {rir:[{id, ts, ex, reps, rir, extra}], tempos:{rapido, inter, lento} em h} (P5)
+function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,vibrar:true,ultimoBackup:null,importV41:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}}}};}
 function migrate(r){
   if(!r||typeof r!=="object")return fresh();
   r.schemaVersion=1;
@@ -835,7 +1174,13 @@ function migrate(r){
   if(!r.ativa||!Array.isArray(r.ativa.itens))r.ativa=null;
   if(!r.pre||typeof r.pre!=="object"||!r.pre.dor)r.pre=null;
   if(!r.arquivados||typeof r.arquivados!=="object"||Array.isArray(r.arquivados))r.arquivados={};
-  r.settings=Object.assign({som:true,vibrar:true,ultimoBackup:null,importV41:null},r.settings||{});
+  r.settings=Object.assign({som:true,vibrar:true,ultimoBackup:null,importV41:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}}},r.settings||{});
+  if(!r.settings.papelFicha||typeof r.settings.papelFicha!=="object")r.settings.papelFicha={};
+  if(!Array.isArray(r.settings.deloads))r.settings.deloads=[];
+  if(!r.settings.calib||typeof r.settings.calib!=="object")r.settings.calib={};
+  if(!Array.isArray(r.settings.calib.rir))r.settings.calib.rir=[];
+  if(!r.settings.calib.tempos||typeof r.settings.calib.tempos!=="object")r.settings.calib.tempos={};
+  if(!r.settings.faixas||typeof r.settings.faixas!=="object")r.settings.faixas={};
   return r;
 }
 function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.schemaVersion)return migrate(raw);}catch(e){}return fresh();}
@@ -942,6 +1287,40 @@ function preCard(){
   }
   return h+preAlerts(p)+SAFETY+"</div>";
 }
+// P2: papel de cada ficha (configurável em Dados; padrão do Guia §9.3)
+const papelOf=l=>PAPEIS[db.settings.papelFicha[l]]?db.settings.papelFicha[l]:(PAPEL_PADRAO[l]||"forte");
+// P5: τ pessoal (tempo até a base ÷ 3) substitui o padrão do V4 por classe
+function recupParams(){return {tau:Object.assign({},RECUP.tau,tauPessoal(db.settings.calib.tempos))};}
+const NIVEL_TXT={verde:"verde",amarelo:"amarelo",vermelho:"vermelho"};
+// P1: cartão do teste de prontidão no topo da sessão
+function testeCard(s){
+  const t=s.teste;if(!t)return "";
+  const f=fichaBy(s.ficha),nm=exName(t.ex);
+  let h=`<div class="card teste ${t.nivel||""}"><h2><span>Teste de prontidão</span><span>${t.nivel?NIVEL_TXT[t.nivel]:"sem comparação"}</span></h2>
+    <div style="font-size:13.5px">${esc(nm)} · 1ª série <span class="num">${fmtKg(t.kg)} × ${t.reps}</span>`;
+  if(t.ref)h+=` · último Treino ${esc(s.ficha)} (${fmtDay(t.ref.data)}): <span class="num">${fmtKg(t.ref.kg)} × ${t.ref.reps}</span>`;
+  if(t.diff!=null)h+=` → <b>${t.diff>=0?(t.diff?"+"+t.diff:"igual"):"−"+Math.abs(t.diff)+" "+(t.diff===-1?"rep":"reps")}</b>`;
+  h+='</div>';
+  if(t.motivo==="carga diferente")h+='<div class="note">Carga diferente da última vez: as reps não são comparáveis (o teste usa a mesma carga).</div>';
+  if(t.motivo==="sem referência")h+=`<div class="note">Primeiro registro do âncora no Treino ${esc(s.ficha)}: a próxima sessão terá referência.</div>`;
+  if(t.sono)h+='<div class="note warn">Sono no plantão abaixo de 3 h: o Guia classifica o dia como vermelho.</div>';
+  if(t.ordemDiferente)h+='<div class="note warn">Ressalva: âncora feito fora da posição de costume — a ordem pesa no desempenho (Nunes 2021) e a fadiga passa de um grupo para outro (Behm 2021).</div>';
+  if(t.nivel)h+=`<div class="note sig">O Guia sugere (§9.4): ${esc(testeConduta(t.nivel,s.ficha))}</div>`;
+  if(s.ajuste)h+=`<div class="note">Aplicado nesta sessão (${s.ajuste.nivel}): séries ajustadas${s.ajuste.rir3?" e RIR-alvo 3 em tudo":""}. A ficha não mudou.</div>`;
+  else if(t.nivel==="amarelo"||t.nivel==="vermelho")h+=`<button type="button" class="btn btn-ghost btn-sm" data-act="aplicar" style="margin-top:10px">Aplicar nesta sessão</button>`;
+  return h+'</div>';
+}
+// P2: linha do RIR-alvo no card do exercício + registrado × alvo
+function rirAlvoHtml(s,it){
+  const cls=classOf(it.ex);if(!cls||it.plan.unidade!=="rep")return "";
+  const pp=papelOf(s.ficha),r3=!!(s.ajuste&&s.ajuste.rir3),a=rirAlvo(cls,pp,false,r3),u=rirAlvo(cls,pp,true,r3);
+  const tx=v=>v[0]===v[1]?String(v[0]):v[0]+"–"+v[1];
+  let h=`RIR-alvo <b class="num">${tx(a)}</b>${tx(u)!==tx(a)?` · última série <b class="num">${tx(u)}</b>`:""} <span class="muted">(${r3?"teste do dia · Guia §9.4":esc(PAPEIS[pp].nome)+" · Guia §9.3"})</span>`;
+  const n=it.plan.series,abaixo=it.series.filter((x,j)=>x.ts&&rirVsAlvo(x.rir,j>=n-1?u:a)==="abaixo").length;
+  if(abaixo)h+=`<br><span class="warn">${abaixo} ${abaixo===1?"série":"séries"} mais perto da falha que o alvo.</span>`;
+  return h;
+}
+
 // D5: resumo depois de salvar (fica no topo da tela Treino até fechar)
 let resumoId=null;
 function resumoCard(){
@@ -965,6 +1344,13 @@ function backupCard(){
     <button type="button" class="btn btn-ghost btn-sm" data-act="backup" style="margin-top:10px">Exportar backup agora</button></div>`;
 }
 
+// V5: recuperação estimada dos músculos que a ficha trabalha diretamente (papel 1)
+function recupStrip(f){
+  if(!db.sessoes.some(x=>x.fim))return "";
+  const ms=[];f.itens.forEach(it=>{const mm=(X[it.ex]||{}).musculos||{};for(const m in mm)if(mm[m]===1&&!ms.includes(m))ms.push(m);});
+  const now=Date.now();
+  return `<div class="card"><h2><span>Recuperação estimada</span><span>agora</span></h2><div class="chips">${ms.map(m=>{const r=recoveryDebt(m,db.sessoes,now,X,recupParams());return `<span class="chip">${mDot(m)}${esc(M[m].nome)} <b class="num">${r.score}%</b></span>`;}).join("")}</div><div class="note">Estimativa descritiva (dívida de recuperação, Histórico › Recuperação). Não é comando: a decisão é sua e do Davir.</div></div>`;
+}
 function renderTreino(){
   if(db.ativa)return renderSessao();
   const box=$("#treinoBox");
@@ -975,20 +1361,23 @@ function renderTreino(){
   const why=l!==sug?"escolhida por você · a sugerida é a "+sug
     :lastDone?"sugerida · depois do Treino "+esc(lastDone.ficha)+" de "+fmtDay(lastDone.data):"sugerida · primeira da rotação";
   const sets=f.itens.reduce((a,it)=>a+it.series,0),gs=groupsOf(f);
-  let h=resumoCard()+backupCard()+`<div class="card"><h2><span>Próximo treino</span></h2>
+  const dlA=deloadAtivo(db.settings.deloads,Date.now());
+  let h=resumoCard()+backupCard()+(dlA?`<div class="card backup"><div style="font-size:13.5px"><b>Deload em curso</b> até ${fmtDay(dlA.fim)}. O Guia (§9.8) sugere metade das séries, mesmas cargas, RIR 3–4.</div></div>`:"")+`<div class="card"><h2><span>Próximo treino</span></h2>
     <div class="fhead"><div class="letter">${esc(f.letra)}</div><div><h3>${esc(f.nome)}</h3><div class="s">${why}</div></div></div>
     <div class="seg" role="tablist">${LETRAS.map(x=>`<button type="button" data-act="pick" data-l="${esc(x)}" class="${x===l?"on":""}">${esc(x)}</button>`).join("")}</div>
     <div class="kpis"><div class="kpi"><b class="num">${f.itens.length}</b><span>exercícios</span></div><div class="kpi"><b class="num">${sets}</b><span>séries</span></div>
     <div class="kpi"><b class="num">${lastSame?fmtDay(lastSame.data):"—"}</b><span>última vez</span></div></div>
     <div class="chips">${gs.map(g=>`<span class="chip"><i class="dot" style="background:${G[g].cor}"></i>${esc(G[g].nome)}</span>`).join("")}</div></div>`;
   h+='<div class="card"><h2><span>Exercícios</span><span>última vez · toque = gráfico</span></h2>';
+  const temHist=db.sessoes.some(x=>x.fim);let algumNovo=false;
   f.itens.forEach((it,i)=>{
     const g=grOf(it.ex),lp=lastPerformance(it.ex,db.sessoes);
     const lt=lp?lp.sets.map(x=>setTxt(x,it.unidade)).join(" · ")+" ("+fmtDay(lp.data)+")":"sem registro";
-    const ps=progressSignal(it.ex,db.sessoes,classOf(it.ex));
-    h+=`<button type="button" class="pv" data-act="chart" data-ex="${esc(it.ex)}" style="--g:${g.cor}" aria-label="Gráfico de ${esc(exName(it.ex))}"><span class="nm">${i+1}. ${esc(exName(it.ex))}${isAnchor(f,it.ex)?'<span class="badge">âncora</span>':""}</span><span class="pr">${prescHtml(it)}</span><span class="lt${lp?" num":""}">${lt}</span>${ps?`<span class="ps">${progressHtml(ps)}</span>`:""}</button>`;
+    const ps=progressSignal(it.ex,db.sessoes,classOf(it.ex)),nv=temHist?exNovidade(it.ex,db.sessoes,Date.now(),14):null;if(nv)algumNovo=true;
+    h+=`<button type="button" class="pv" data-act="chart" data-ex="${esc(it.ex)}" style="--g:${g.cor}" aria-label="Gráfico de ${esc(exName(it.ex))}"><span class="nm">${i+1}. ${esc(exName(it.ex))}${isAnchor(f,it.ex)?'<span class="badge">âncora</span>':""}${nv?`<span class="badge">${nv==="novo"?"novo":"de volta"}</span>`:""}</span><span class="pr">${prescHtml(it)}</span><span class="lt${lp?" num":""}">${lt}</span>${ps?`<span class="ps">${progressHtml(ps)}</span>`:""}</button>`;
   });
-  h+=`</div>`+preCard()+`<button type="button" class="btn" data-act="start" data-l="${esc(l)}">Começar ${esc(f.nome)}</button>`;
+  if(algumNovo)h+='<div class="note">Novo ou de volta = sem registro nos últimos 14 dias: as primeiras 1–2 sessões costumam custar mais (efeito da carga repetida, Yu 2026).</div>';
+  h+=`</div>`+recupStrip(f)+preCard()+`<button type="button" class="btn" data-act="start" data-l="${esc(l)}">Começar ${esc(f.nome)}</button>`;
   box.innerHTML=h;
 }
 
@@ -1023,6 +1412,7 @@ function renderSessao(){
   }
   h+='</div>';
   if(preOpen)h+=preCard();
+  h+=testeCard(s);
   s.itens.forEach((it,i)=>{h+=exCard(s,it,i);});
   if(finishing)h+=finishCard(s,st);
   else h+=`<button type="button" class="btn" data-act="finish" style="margin-top:14px">Finalizar ${esc(s.nome)}</button>
@@ -1045,6 +1435,7 @@ function exCard(s,it,i){
     const pl=prLine(prOf(it.ex,db.sessoes),p.unidade,lp&&lp.sets[0]?lp.sets[0].kg:null),ss=stopSignals(it,cls);
     h+='<div class="exbody">';
     h+=`<div class="last">${lp?`Última vez (${fmtDay(lp.data)}, Treino ${esc(lp.ficha)}): <span class="num">${lp.sets.map(x=>setTxt(x,p.unidade)+(x.rir!=null?" R"+x.rir:"")).join(" · ")}</span>`:"Primeira vez registrada deste exercício."}${pl?"<br>"+pl:""}</div>`;
+    const ra=rirAlvoHtml(s,it);if(ra)h+=`<div class="ralvo">${ra}</div>`;
     h+=progressHtml(progressSignal(it.ex,db.sessoes,cls));
     if(ss.queda)h+='<div class="note warn">Reps caíram mais de 30% desde a 1ª série: critério de parada do Guia atingido (§9.5). A decisão de parar é sua.</div>';
     if(ss.falha)h+=`<div class="note warn">RIR 0 em exercício de classe ${cls}: o Guia sugere evitar a falha em compostos (§8.5, §9.2).</div>`;
@@ -1087,17 +1478,21 @@ function readInputs(i,j,box="#treinoBox"){
 function markSet(i,j){
   const s=db.ativa,it=s.itens[i],x=it.series[j];
   if(x.ts){
-    const prev={...x};x.ts=null;save();renderTreino();
-    toast("Série "+(j+1)+" desmarcada",()=>{Object.assign(x,prev);save();renderTreino();});return;
+    const prev={...x},tPrev=s.teste;x.ts=null;
+    if(isAnchor(fichaBy(s.ficha),it.ex)&&!it.series.some(y=>y.ts)&&!s.ajuste)delete s.teste; // âncora sem série feita: o teste sai
+    save();renderTreino();
+    toast("Série "+(j+1)+" desmarcada",()=>{Object.assign(x,prev);s.teste=tPrev;save();renderTreino();});return;
   }
   const v=readInputs(i,j),sg=suggestSet(it,j,lastPerformance(it.ex,db.sessoes,s.id));
   const kg=v.kg!=null?v.kg:sg.kg,reps=v.reps!=null?v.reps:sg.reps;
   const err=checkSet(kg,reps,it.plan.unidade);
   if(err){toast(err);const el=$(`#treinoBox [data-f="${reps==null?"reps":"kg"}"][data-i="${i}"][data-j="${j}"]`);if(el)el.focus();return;}
-  const cls=classOf(it.ex),antes=stopSignals(it,cls);
+  const cls=classOf(it.ex),antes=stopSignals(it,cls),fracAntes=fracSets(s,X),primeiraAncora=isAnchor(fichaBy(s.ficha),it.ex)&&!it.series.some(y=>y.ts);
   // R3: campo vazio confirmado com o valor sugerido → auto:true (dá para medir o planejado × o feito)
   x.kg=kg;x.reps=reps;x.rir=v.rir;x.ts=Date.now();
   x.auto=(v.kg==null&&sg.kg!=null)||(v.reps==null&&sg.reps!=null);
+  // P1: 1ª série do âncora → teste de prontidão gravado na sessão
+  if(primeiraAncora)s.teste=anchorTest(s,it.ex,db.sessoes);
   audioUnlock();
   const doneEx=it.series.filter(y=>y.ts).length>=it.plan.series;
   const st=sessionStats(s,Date.now());
@@ -1109,8 +1504,10 @@ function markSet(i,j){
   // D4 (uma vez por exercício: só quando o sinal aparece) e D1 (PR contra o histórico e as séries anteriores desta sessão)
   const depois=stopSignals(it,cls),avisos=[];
   if(depois.queda&&!antes.queda)avisos.push("Reps caíram mais de 30% desde a 1ª série: critério de parada do Guia atingido (§9.5). A decisão é sua.");
+  tetoNovos(fracAntes,fracSets(s,X)).forEach(m=>avisos.push((M[m]?M[m].nome:m)+" passou de "+TETO_SESSAO+" séries fracionadas nesta sessão: retorno decrescente acima de ~11 (Remmert 2025, preprint)."));
   if(depois.falha&&!antes.falha)avisos.push("RIR 0 em exercício de classe "+cls+": o Guia sugere evitar a falha em compostos (§8.5, §9.2).");
   if(avisos.length)toast(avisos.join(" "),null,null,6000);
+  else if(primeiraAncora&&s.teste&&s.teste.nivel)toast("Teste de prontidão: "+s.teste.nivel+" — a conduta do Guia está no topo da sessão",null,null,4000);
   else{const m=prMsg(prCheck(x,it.plan.unidade,prOf(it.ex,db.sessoes,{ativa:s,semSerie:x})),it.plan.unidade);if(m)toast(m,null,null,3500);}
   if(doneEx&&openEx!=null){const el=$(`#treinoBox [data-act="toggle"][data-i="${openEx}"]`);if(el)el.closest(".ex").scrollIntoView({behavior:"smooth",block:"start"});}
 }
@@ -1137,6 +1534,11 @@ $("#treinoBox").addEventListener("click",e=>{
   else if(a==="backup")exportBackup();
   else if(a==="chart")openChart(b.dataset.ex);
   else if(a==="resumoclose"){resumoId=null;renderTreino();}
+  else if(a==="aplicar"){
+    const prev=db.ativa;if(!prev||!prev.teste)return;
+    db.ativa=applyTeste(prev,prev.teste.nivel);save();renderTreino();
+    toast("Conduta aplicada só nesta sessão",()=>{db.ativa=prev;save();renderTreino();});
+  }
   else if(a==="finish"){
     if(!sessionStats(db.ativa,Date.now()).done)return toast("Nenhuma série marcada — use Limpar sessão para descartar");
     finishing=true;openEx=null;renderTreino();
@@ -1324,8 +1726,102 @@ let histOpen=null;
 let ed=null;      // editor (R4): {orig:id|null, s:cópia da sessão, data, hIni, hFim} — só grava ao salvar
 let novo=null;    // "treino esquecido": {l, data} enquanto escolhe ficha e data
 const setTxtH=(x,unid)=>(x.auto?"≈":"")+setTxt(x,unid)+(x.rir!=null?" R"+x.rir:"");
+// ---------- P3 · carga semanal (PSE × min) ----------
+function cargaCard(now){
+  const w=weeklyLoad(db.sessoes,now,8),cur=w[w.length-1],mx=Math.max(1,...w.map(x=>x.carga));
+  let h='<div class="card"><h2><span>Carga semanal</span><span>PSE × min</span></h2>';
+  if(!w.some(x=>x.carga))return h+'<div class="empty">Sem PSE registrada nas últimas 8 semanas.</div></div>';
+  h+=`<div class="wbars">${w.map(x=>`<div class="wb" title="${fmtDay(x.de)}–${fmtDay(x.ate)}: ${fmtN(x.carga)} UA"><span class="wv num">${x.carga?fmtN(x.carga):""}</span><i style="height:${Math.round(x.carga/mx*100)}%"></i><span class="wl num">${fmtDay(x.ate)}</span></div>`).join("")}</div>
+    <div class="kpis"><div class="kpi"><b class="num">${fmtN(cur.carga)}</b><span>carga · 7 d (UA)</span></div><div class="kpi"><b class="num">${cur.monotonia!=null?fmtN(cur.monotonia,2):"—"}</b><span>monotonia</span></div><div class="kpi"><b class="num">${cur.strain!=null?fmtN(cur.strain):"—"}</b><span>strain</span></div></div>
+    <div class="note">Semanas de 7 dias terminando hoje. Monotonia = média diária ÷ desvio-padrão (dias sem treino contam 0); strain = carga × monotonia (Foster 2001, Guia §7.2). Serve para ver a tendência, não é meta.${cur.semPse?` Nesta semana, <span class="num">${cur.semPse}</span> ${cur.semPse===1?"treino ficou":"treinos ficaram"} sem PSE e não ${cur.semPse===1?"entra":"entram"} na conta.`:""}</div></div>`;
+  return h;
+}
+// ---------- P4 · deload por critério ----------
+function trigEvid(t){
+  if(!t.disponivel)return "vem do Control (fase F6)";
+  if(t.id==="ancoras")return t.evid.length?t.evid.map(e=>`${e.letra}: ${esc(exName(e.ex))} ${fmtKg(e.kg)} kg · ${e.reps.join(" → ")}`).join("; "):(t.falta?`${t.falta} ${t.falta===1?"âncora ainda sem":"âncoras ainda sem"} 3 sessões`:"nenhum âncora caindo");
+  if(t.id==="teste")return t.evid.length?t.evid.map(e=>`${fmtDay(e.data)} ${e.nivel}`).join(" · ")+(t.falta?` · ${t.falta===1?"falta":"faltam"} ${t.falta}`:""):"nenhum teste registrado no A";
+  if(t.id==="dor")return t.evid.length?t.evid.map(e=>`${regName(e.regiao)} ${e.valores.join(" e ")} (${e.datas.map(fmtDay).join(", ")})`).join("; "):(t.falta?"precisa de 2 sessões com pré-treino":"sem dor > 3 persistente");
+  if(t.id==="motivacao")return t.evid.length?"médias: "+t.evid.map(v=>fmtN(v,Number.isInteger(v)?0:1)).join(" → "):"sem motivação registrada";
+  return "";
+}
+function deloadCard(now){
+  const tr=deloadTriggers(db.sessoes,FICHAS,now),dl=deloadAtivo(db.settings.deloads,now),ativos=tr.filter(t=>t.ativo);
+  const ult=[...db.settings.deloads].sort((a,b)=>a.fim<b.fim?1:-1)[0];
+  let h=`<div class="card${ativos.length&&!dl?" backup":""}"><h2><span>Deload por critério</span><span>${dl?"em curso":ativos.length?"gatilho ativo":"sem gatilho"}</span></h2>`;
+  if(dl)h+=`<div class="note warn" style="margin-top:0">Deload até ${fmtDay(dl.fim)}. Formato do Guia (§9.8): um ciclo (4 dias) com metade das séries, mesmas cargas, RIR 3–4. A faixa de volume cai pela metade.</div>`;
+  tr.forEach(t=>{h+=`<div class="trg"><i class="tdot ${t.ativo?"on":t.disponivel?"":"na"}"></i><span><b>${esc(t.nome)}</b><br><span class="muted">${trigEvid(t)}</span></span></div>`;});
+  if(ativos.length&&!dl)h+='<div class="note sig">Qualquer gatilho ativo: o Guia sugere um deload (§9.8). A decisão é sua e do Davir.</div>';
+  h+=dl?'<button type="button" class="btn btn-ghost btn-sm" data-act="dlend" style="margin-top:10px">Encerrar o deload hoje</button>'
+    :'<button type="button" class="btn btn-ghost btn-sm" data-act="dlstart" style="margin-top:10px">Registrar deload (1 ciclo · 4 dias)</button>';
+  if(ult&&!dl){const dias=Math.floor((now-new Date(ult.fim+"T12:00:00").getTime())/864e5),cic=Math.floor(dias/4);
+    h+=`<div class="note">Último deload: ${fmtDay(ult.inicio)}–${fmtDay(ult.fim)} (${cic?`há <span class="num">${cic}</span> ${cic===1?"ciclo":"ciclos"}`:"há menos de um ciclo"}).${cic>=6?" Sem gatilho, o Guia sugere revisar a cada ~6 ciclos (~3,5 semanas).":""}</div>`;}
+  else if(!dl)h+='<div class="note">Nenhum deload registrado. Sem gatilho, o Guia sugere revisar a cada ~6 ciclos (~3,5 semanas).</div>';
+  return h+'</div>';
+}
+
+// ---------- abas do Histórico: Treinos · Volume (V2) · Recuperação (V5) ----------
+let histTab="treinos",faixasEdit=false,recOpen=null;
+function histTabs(){
+  return `<div class="seg htabs" role="tablist">${[["treinos","Treinos"],["volume","Volume"],["recup","Recuperação"]].map(([k,n])=>
+    `<button type="button" role="tab" aria-selected="${histTab===k}" data-act="htab" data-t="${k}" class="${histTab===k?"on":""}">${n}</button>`).join("")}</div>`;
+}
+const modoOf=m=>FAIXAS[db.settings.faixas[m]]?db.settings.faixas[m]:"padrao";
+const f1=v=>fmtN(v,Number.isInteger(Math.round(v*10)/10)?0:1);
+const mDot=m=>`<i class="dot" style="background:${(G[(M[m]||{}).grupo]||{cor:"#8A93A0"}).cor}"></i>`;
+// plano semanal das fichas (séries fracionadas do ciclo × 1,75)
+function planWeek(){const out={};FICHAS.forEach(f=>{const p=fracPlan(f,X);for(const m in p)out[m]=(out[m]||0)+p[m];});for(const m in out)out[m]*=SEMANA_POR_CICLO;return out;}
+function renderVolume(){
+  const now=Date.now(),v7=volumeBy(db.sessoes,X,now-7*864e5,now+1),v4=volumeBy(db.sessoes,X,now-4*864e5,now+1),pl=planWeek();
+  const fins=db.sessoes.filter(s=>s.fim),low=new Set(lowConfidence(X,M));
+  // a semana só é comparada com a faixa quando há registro de pelo menos 7 dias (senão ela ainda está incompleta)
+  const tem=fins.some(s=>s.inicio>=now-7*864e5)&&fins.some(s=>s.inicio<=now-7*864e5+864e5);
+  const dl=deloadAtivo(db.settings.deloads,now);
+  const fx=m=>{const f=faixaOf(modoOf(m),!!dl);return f.max!=null?`${f.min}–${f.max}`:`≥${f.min}`;};
+  let h=histTabs()+`<div class="card"><h2><span>Volume por músculo</span><span>séries fracionadas</span></h2>
+    <div class="vleg"><span><i class="lg bar"></i>últimos 7 dias</span><span><i class="lg zone"></i>faixa semanal</span><span><i class="lg tick"></i>plano das fichas</span></div>`;
+  if(dl)h+=`<div class="note warn">Deload até ${fmtDay(dl.fim)}: a faixa está pela metade (Guia §9.8).</div>`;
+  if(!fins.some(s=>s.inicio>=now-7*864e5))h+='<div class="note">Nenhum treino nos últimos 7 dias: por enquanto só aparecem a faixa e o plano das fichas.</div>';
+  else if(!tem)h+='<div class="note">Registros de menos de 7 dias: a semana ainda está incompleta, então ela não é comparada com a faixa.</div>';
+  Object.keys(M).forEach(m=>{
+    const f=faixaOf(modoOf(m),!!dl),a=v7[m]||0,c=v4[m]||0,p=pl[m]||0,st=volStatus(a,f),sp=volStatus(p,f);
+    const sc=Math.max(24,a,p,f.max||0),pc=v=>Math.min(100,v/sc*100);
+    h+=`<div class="vrow"><div class="vh"><span>${mDot(m)}${esc(M[m].nome)}${low.has(m)?'<span class="badge">só indireto</span>':""}</span>
+      <span class="num">${f1(a)}<small> / ${fx(m)}</small></span></div>
+      <div class="vbar"><span class="vz" style="left:${pc(f.min)}%;width:${pc(f.max!=null?f.max:sc)-pc(f.min)}%"></span><i class="${tem?st:""}" style="width:${pc(a)}%"></i><b style="left:${pc(p)}%"></b></div>
+      <div class="vm">ciclo (4 d) <span class="num">${f1(c)}</span> · plano <span class="num">${f1(p)}</span>/sem${sp!=="dentro"?` <span class="${sp}">(${sp==="abaixo"?"abaixo":"acima"} da faixa)</span>`:""}${tem&&st!=="dentro"?` · semana <span class="${st}">${st==="abaixo"?"abaixo":"acima"} da faixa</span>`:""}</div>`;
+    if(faixasEdit)h+=`<select class="fsel" data-faixa="${m}" aria-label="Faixa de ${esc(M[m].nome)}">${Object.entries(FAIXAS).map(([k,v])=>`<option value="${k}"${modoOf(m)===k?" selected":""}>${v.nome}</option>`).join("")}</select>`;
+    h+='</div>';
+  });
+  h+=`<button type="button" class="btn btn-ghost btn-sm" data-act="faixasedit" style="margin-top:12px">${faixasEdit?"Pronto":"Ajustar faixas por músculo"}</button>
+    <div class="note">Série fracionada: 1 direta, ½ indireta (Pelland 2025 · A), × peso do RIR (0–2: 1 · 3: 0,9 · 4+: 0,6; Robinson 2024 · A). Faixas: padrão ≥10/semana (ACSM 2026 · A); prioritário 10–20 (Guia §9.7 · D); manutenção ≥4 (Pelland 2025). Ciclo de 4 dias comparado à faixa da semana. Em deload a faixa cai pela metade (o registro do deload chega no P4). "Só indireto" = nenhum exercício das fichas trabalha o músculo diretamente. Quais grupos são prioritários é conversa com o Davir (roadmap, pergunta 4).</div></div>`;
+  $("#histBox").innerHTML=h;
+}
+function renderRecup(){
+  const now=Date.now(),low=new Set(lowConfidence(X,M)),tem=db.sessoes.some(s=>s.fim&&s.inicio>=now-RECUP.horizonteDias*864e5);
+  let h=histTabs()+`<div class="card"><h2><span>Recuperação estimada</span><span>agora</span></h2>`;
+  if(!tem)h+=`<div class="note">Nenhum treino nos últimos ${RECUP.horizonteDias} dias: todos os grupos aparecem recuperados.</div>`;
+  Object.keys(M).forEach(m=>{
+    const r=recoveryDebt(m,db.sessoes,now,X,recupParams()),dr=e1rmDrop(m,db.sessoes,X,now),open=recOpen===m;
+    h+=`<button type="button" class="rrow" data-act="mopen" data-m="${m}" aria-expanded="${open}"><span class="vh"><span>${mDot(m)}${esc(M[m].nome)}${low.has(m)?'<span class="badge">baixa confiança</span>':""}</span>
+      <span><b class="num">${r.score}%</b> <small>${r.faixa}</small></span></span>
+      <span class="vbar"><i class="${r.score>=70?"dentro":"abaixo"}" style="width:${r.score}%"></i></span></button>`;
+    dr.forEach(d=>{h+=`<div class="note warn" style="margin:2px 0 8px">e1RM de ${esc(exName(d.ex))}: melhor das 2 últimas semanas <span class="num">${fmtKg(d.rec)}</span> kg, <span class="num">${d.pct}%</span> abaixo do pico de 4 semanas (<span class="num">${fmtKg(d.pico)}</span> kg) — sinal de recuperação incompleta (Guia §7.4).</div>`;});
+    if(open){
+      h+='<div class="hdet" style="margin:0 0 10px">';
+      h+=r.contribs.length?r.contribs.map(c=>`<div class="lx"><span>${fmtWDay(c.data)} · Treino ${esc(c.ficha)}</span><span class="v num">${f1(c.frac)} séries · resta ${fmtN(c.resto,2)}</span></div>`).join("")
+        :'<div class="muted" style="font-size:12.5px">Sem trabalho neste grupo nos últimos 10 dias.</div>';
+      h+=`<div class="note">Dívida <span class="num">${fmtN(r.D,2)}</span> de uma capacidade de <span class="num">${fmtN(r.cap,1)}</span> séries por sessão · τ base <span class="num">${RECUP.tau[TAU_CLASSE[m]||"inter"]}</span> h.</div></div>`;
+    }
+  });
+  h+=`<div class="note">Estimativa descritiva, não comando. Dívida = séries fracionadas × e<sup>−Δt/τ</sup>, com τ ≈ 12 h (panturrilha, abdômen, antebraço), 30 h (posteriores de coxa) e 18 h (demais), que é o τ verdadeiro em treinados (PDF de τ · B/C). τ × 1,75 em série à falha, × 1,4 no músculo principal de exercício em posição alongada e ÷ 2 se o mesmo exercício foi feito nos 14 dias anteriores (efeito da carga repetida). Score = 100 × (1 − dívida ÷ capacidade), capacidade = 20 séries/semana ÷ 5,25 sessões. A variação entre pessoas é de 3–5×: a calibração pessoal chega no P5. "Baixa confiança" = grupo sem exercício direto nas fichas.</div></div>`;
+  $("#histBox").innerHTML=h;
+}
+
 function renderHist(){
   if(ed)return renderEditor();
+  if(histTab==="volume")return renderVolume();
+  if(histTab==="recup")return renderRecup();
   const box=$("#histBox"),list=[...db.sessoes].sort((a,b)=>b.inicio-a.inicio),now=Date.now();
   const inDays=d=>list.filter(s=>now-s.inicio<d*864e5);
   const w7=inDays(7),w28=inDays(28);
@@ -1334,17 +1830,19 @@ function renderHist(){
     <div class="kpi"><b class="num">${w7.length}</b><span>treinos · 7 d</span></div>
     <div class="kpi"><b class="num">${w28.length}</b><span>treinos · 28 d</span></div>
     <div class="kpi"><b class="num">${pses.length?fmtN(pses.reduce((a,b)=>a+b,0)/pses.length,1):"—"}</b><span>PSE média · 28 d</span></div></div></div>`;
+  h=histTabs()+h+cargaCard(now)+deloadCard(now);
   h+=novo?novoCard():`<button type="button" class="btn btn-ghost btn-sm" data-act="novo" style="margin-bottom:12px">+ Registrar treino esquecido</button>`;
   if(!list.length){box.innerHTML=h+'<div class="card"><div class="empty">Nenhum treino salvo ainda.</div></div>';return;}
   list.forEach(s=>{
     const st=sessionStats(s,now),open=histOpen===s.id;
     h+=`<button type="button" class="hs" data-act="open" data-id="${esc(s.id)}" aria-expanded="${open}"><span class="letter">${esc(s.ficha)}</span><span>
-      <span class="t" style="display:block">${fmtWDay(s.data)} · ${esc(s.nome)}${s.personal?'<span class="badge">personal</span>':""}</span>
+      <span class="t" style="display:block">${fmtWDay(s.data)} · ${esc(s.nome)}${s.personal?'<span class="badge">personal</span>':""}${s.teste&&s.teste.nivel?`<span class="badge t-${s.teste.nivel}">teste ${s.teste.nivel}</span>`:""}</span>
       <span class="m" style="display:block"><span class="num">${st.min}</span> min · <span class="num">${st.done}/${st.plan}</span> séries${s.pse!=null?` · PSE <span class="num">${s.pse}</span> · <span class="num">${fmtN(st.cargaInterna)}</span> UA`:" · sem PSE"}</span></span></button>`;
     if(open){
       const au=autoStats(s),ps=preSummary(s.pre);
       h+='<div class="hdet">';
       if(ps)h+=`<div class="note" style="margin:0 0 8px">Pré-treino: ${ps}</div>`;
+      if(s.teste){const t=s.teste;h+=`<div class="note" style="margin:0 0 8px">Teste de prontidão: <b>${t.nivel||"sem comparação"}</b> · ${esc(exName(t.ex))} <span class="num">${fmtKg(t.kg)} × ${t.reps}</span>${t.ref?` (antes <span class="num">${fmtKg(t.ref.kg)} × ${t.ref.reps}</span>, ${fmtDay(t.ref.data)})`:""}${t.ordemDiferente?" · ordem diferente":""}${t.sono?" · sono no plantão < 3 h":""}${s.ajuste?" · conduta aplicada":""}</div>`;}
       s.itens.forEach(it=>{const d=it.series.filter(x=>x.ts);
         h+=`<div class="lx"><button type="button" class="lxn" data-act="chart" data-ex="${esc(it.ex)}"><i class="dot" style="background:${grOf(it.ex).cor};margin-right:6px"></i>${esc(exName(it.ex))}</button><span class="v${d.length?" num":""}">${d.length?d.map(x=>setTxtH(x,it.plan.unidade)).join(" · "):"não feito"}</span></div>`;});
       if(au.auto)h+=`<div class="note">≈ <span class="num">${au.auto}</span> de <span class="num">${au.done}</span> séries (<span class="num">${au.pct}%</span>) confirmadas sem digitar, com o valor sugerido.</div>`;
@@ -1421,6 +1919,18 @@ $("#histBox").addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;
   const a=b.dataset.act,i=+b.dataset.i,j=+b.dataset.j;
   if(a==="chart")return openChart(b.dataset.ex);
+  if(a==="htab"){histTab=b.dataset.t;window.scrollTo(0,0);return renderHist();}
+  if(a==="faixasedit"){faixasEdit=!faixasEdit;return renderHist();}
+  if(a==="dlstart"||a==="dlend"){
+    const prev=JSON.parse(JSON.stringify(db.settings.deloads)),now=Date.now(),hoje=dayKey(now);
+    if(a==="dlstart"){db.settings.deloads.push({inicio:hoje,fim:dayKey(now+3*864e5)});toast("Deload registrado até "+fmtDay(dayKey(now+3*864e5)),()=>{db.settings.deloads=prev;save();render();});}
+    else{ // termina ontem (as datas são inclusivas); se começou hoje, o registro sai
+      const d=deloadAtivo(db.settings.deloads,now),ontem=dayKey(now-864e5);
+      if(d){if(d.inicio>ontem)db.settings.deloads.splice(db.settings.deloads.indexOf(d),1);else d.fim=ontem;}
+      toast("Deload encerrado",()=>{db.settings.deloads=prev;save();render();});}
+    save();return renderHist();
+  }
+  if(a==="mopen"){recOpen=recOpen===b.dataset.m?null:b.dataset.m;return renderHist();}
   // ---- treino esquecido ----
   if(a==="novo"){novo={l:nextFichaLetter(LETRAS,db.sessoes),data:dayKey(Date.now())};return renderHist();}
   if(a==="nl"){novo.l=b.dataset.l;return renderHist();}
@@ -1467,6 +1977,7 @@ $("#histBox").addEventListener("click",e=>{
 $("#histBox").addEventListener("change",e=>{
   const el=e.target;
   if(el.id==="nData"&&novo){novo.data=el.value;return;}
+  if(el.dataset.faixa){const m=el.dataset.faixa;if(el.value==="padrao")delete db.settings.faixas[m];else db.settings.faixas[m]=el.value;save();renderHist();return;}
   if(!ed)return;
   if(el.id==="eData")ed.data=el.value;
   else if(el.id==="eIni")ed.hIni=el.value;
@@ -1493,10 +2004,68 @@ function renderDados(){
   const iv=db.settings.importV41;
   $("#v41Info").innerHTML=iv?`Última importação do v4.1 (${fmtDay(dayKey(iv.ts))}): arquivo com <span class="num">${iv.noArquivo}</span> sessões · <span class="num">${iv.novas}</span> importadas, <span class="num">${iv.series}</span> séries${iv.repetidas?` · <span class="num">${iv.repetidas}</span> já estavam aqui`:""}${iv.ignoradas?` · <span class="num">${iv.ignoradas}</span> sem séries (versões antigas)`:""}${iv.arquivados?` · <span class="num">${iv.arquivados}</span> exercícios arquivados`:""}.`:"";
   $("#fichasInfo").textContent="Fichas "+LETRAS.join(", ")+" · vigentes desde "+(FD.vigente_desde?fmtDay(FD.vigente_desde)+"/"+FD.vigente_desde.slice(0,4):"—")+" · âncoras: "+FICHAS.map(f=>f.letra+" "+exName(f.ancora)).join(" · ");
-  renderFracTab();
+  renderFracTab();renderPapel();renderCalib();
   $("#verFooter").textContent="Tracker · v"+APP_VERSION;
 }
 // R1: tabela de séries fracionadas por músculo, calculada das fichas (fracPlan)
+// P2: papel de cada ficha (define o RIR-alvo; padrão = Guia §9.3)
+function renderPapel(){
+  let h='<h2><span>Papel de cada ficha</span><span>RIR-alvo</span></h2>';
+  FICHAS.forEach(f=>{const p=papelOf(f.letra);
+    h+=`<div class="prow"><span class="letter sm">${esc(f.letra)}</span><select data-papel="${esc(f.letra)}" aria-label="Papel do ${esc(f.nome)}">${Object.entries(PAPEIS).map(([k,v])=>`<option value="${k}"${p===k?" selected":""}>${esc(v.nome)}${PAPEL_PADRAO[f.letra]===k?" (padrão)":""}</option>`).join("")}</select></div>`;
+    const tx=v=>v[0]===v[1]?String(v[0]):v[0]+"–"+v[1];
+    h+=`<div class="vm" style="margin:2px 0 8px 52px">compostos (I–II) RIR ${tx(PAPEIS[p].comp)} · isoladores RIR ${tx(PAPEIS[p].iso)}, última série ${tx(PAPEIS[p].isoUltima)}</div>`;});
+  h+='<div class="note">Guia §9.3: A pós-plantão (manutenção, custo mínimo) · B dia de progressão · C segundo dia forte. Mude se o ciclo mudar; a prescrição é do Davir.</div>';
+  $("#papelBox").innerHTML=h;
+}
+$("#papelBox").addEventListener("change",e=>{const l=e.target.dataset.papel;if(!l)return;if(e.target.value===PAPEL_PADRAO[l])delete db.settings.papelFicha[l];else db.settings.papelFicha[l]=e.target.value;save();renderPapel();toast("Papel do Treino "+l+" atualizado");});
+// P5: calibração pessoal (Guia §12) — cada bloco diz quantos dados ainda faltam
+function renderCalib(){
+  const c=db.settings.calib,r=rirCalib(c.rir),exs=Object.keys(X).filter(k=>X[k].classe!=="I");
+  const fx=v=>fmtN(v,Number.isInteger(v)?0:1);
+  let h='<h2><span>Calibração pessoal</span><span>Guia §12</span></h2>';
+  h+=`<div class="cb"><b>1. Precisão do RIR</b><div class="muted">Em máquina ou isolador: declare o RIR ao fim da série e continue até a falha. Erro = reps que ainda saíram − RIR declarado.</div>
+    <div class="field"><label for="calEx">Exercício</label><select id="calEx">${exs.map(k=>`<option value="${k}">${esc(X[k].nome)}</option>`).join("")}</select></div>
+    <div class="cgrid"><div class="field"><label for="calReps">Reps da série</label><input id="calReps" type="text" inputmode="numeric" autocomplete="off" placeholder="—"></div>
+      <div class="field"><label for="calRir">RIR declarado</label><select id="calRir">${[0,1,2,3,4,5].map(k=>`<option value="${k}"${k===2?" selected":""}>${k}</option>`).join("")}</select></div>
+      <div class="field"><label for="calExtra">Reps até a falha</label><input id="calExtra" type="text" inputmode="numeric" autocomplete="off" placeholder="—"></div></div>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="calrir" style="margin-top:10px">Registrar teste</button>`;
+  [["ate12","Séries de até 12 reps"],["acima12","Séries de mais de 12 reps"]].forEach(([k,n])=>{const g=r[k];
+    h+=`<div class="cres">${n}: ${g.n?`<span class="num">${g.n}</span> ${g.n===1?"teste":"testes"} · erro médio <b class="num">${g.erro>0?"+":""}${fx(g.erro)}</b> ${g.erro>0?"(subestima)":g.erro<0?"(superestima)":""}`:"sem testes"}${g.falta?` · ${g.falta===1?"falta":"faltam"} <span class="num">${g.falta}</span>`:""}</div>`;
+    if(g.erro!=null&&Math.abs(g.erro)>2)h+='<div class="note warn">Erro médio acima de 2: o Guia pede recalibrar antes de confiar nas regras pelo RIR.</div>';});
+  if(c.rir.length)h+=`<div class="clist">${c.rir.slice(-5).reverse().map(t=>`<div class="lx"><span>${fmtDay(dayKey(t.ts))} · ${esc(exName(t.ex))}</span><span class="v num">${t.reps} reps · R${t.rir} → +${t.extra} <button type="button" class="xdel" data-act="caldel" data-id="${esc(t.id)}" aria-label="Apagar teste">✕</button></span></div>`).join("")}</div>`;
+  h+='</div><div class="cb"><b>2. Linha de base dos âncoras</b><div class="muted">3 sessões da mesma ficha com a carga fixa mostram a variação normal de reps; só é sinal o que passar dela.</div>';
+  FICHAS.forEach(f=>{const b=anchorBaseline(f.ancora,f.letra,db.sessoes);
+    h+=`<div class="cres"><b>${esc(f.letra)}</b> · ${esc(exName(f.ancora))}: ${b.n?`<span class="num">${fmtKg(b.kg)}</span> kg — <span class="num">${b.reps.join(", ")}</span> reps${b.n>1?(b.min===b.max?" (sem variação)":` (média <span class="num">${fx(b.media)}</span>; variação <span class="num">${b.min}–${b.max}</span>)`):""}`:"sem registro"}${b.falta?` · ${b.falta===1?"falta":"faltam"} <span class="num">${b.falta}</span> ${b.falta===1?"sessão":"sessões"} com a mesma carga`:""}</div>`;});
+  const p=plantaoTaxa(db.sessoes,FICHAS[0]&&FICHAS[0].ancora,"A","B");
+  h+=`</div><div class="cb"><b>3. Taxa do plantão</b><div class="muted">1ª série da ${esc(exName(FICHAS[0]?FICHAS[0].ancora:""))} no A (pós-plantão) × no B (descansado), na mesma carga.</div>
+    <div class="cres">${p.taxa!=null?`${fmtKg(p.kg)} kg: A <span class="num">${fx(p.mediaA)}</span> reps × B <span class="num">${fx(p.mediaB)}</span> reps → taxa <b class="num">${p.taxa>0?"−":p.taxa<0?"+":""}${fx(Math.abs(p.taxa))}</b> ${Math.abs(p.taxa)===1?"rep":"reps"} no pós-plantão`:"sem pares com a mesma carga"}${p.falta[0]||p.falta[1]?` · faltam A <span class="num">${p.falta[0]}</span>, B <span class="num">${p.falta[1]}</span>`:""}</div>`;
+  const ob=recoveryObs(db.sessoes,X),tp=tauPessoal(c.tempos),cl={rapido:"Rápido (panturrilha, abdômen, antebraço)",inter:"Intermediário (demais)",lento:"Lento (posteriores de coxa)"};
+  h+=`</div><div class="cb"><b>4. Tempo de recuperação local → τ pessoal</b><div class="muted">Depois de levar um exercício a RIR 0 na última série: em quantas horas a 1ª série volta às reps de referência. τ ≈ tempo ÷ 3; vazio = padrão (12/18/30 h).</div>`;
+  h+=ob.length?`<div class="clist">${ob.slice(-5).reverse().map(o=>`<div class="lx"><span>${esc(exName(o.ex))} (${fmtDay(o.de)} → ${fmtDay(o.ate)})</span><span class="v num">≤ ${o.horas} h · ${o.classe==="rapido"?"rápido":o.classe==="lento"?"lento":"interm."}</span></div>`).join("")}</div><div class="vm">Observado só no dia em que o exercício é refeito: é um teto.</div>`
+    :'<div class="cres">Sem observações ainda (precisa de um exercício com RIR 0 na última série e de sessões seguintes com a mesma carga).</div>';
+  Object.entries(cl).forEach(([k,n])=>{h+=`<div class="cgrid2"><div class="field"><label for="tp_${k}">${n} · tempo até a base (h)</label><input id="tp_${k}" data-tempo="${k}" type="text" inputmode="decimal" autocomplete="off" value="${c.tempos[k]>0?fmtN(c.tempos[k]):""}" placeholder="—"></div><div class="tpv">τ <b class="num">${tp[k]!=null?fmtN(tp[k],1):RECUP.tau[k]}</b> h<br><span class="muted">${tp[k]!=null?"pessoal":"padrão"}</span></div></div>`;});
+  h+='<div class="note">O τ pessoal entra na recuperação estimada (Histórico › Recuperação e prévia da ficha). A variação entre pessoas é de 3–5×: a calibração vale mais que o τ da literatura.</div></div>';
+  $("#calibBox").innerHTML=h;
+}
+$("#calibBox").addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const c=db.settings.calib;
+  if(b.dataset.act==="calrir"){
+    const reps=parseNum($("#calReps").value),extra=parseNum($("#calExtra").value),rir=+$("#calRir").value;
+    if(reps==null||reps<1||reps>100||extra==null||extra<0||extra>50)return toast("Informe as reps da série e as reps até a falha");
+    c.rir.push({id:uid(),ts:Date.now(),ex:$("#calEx").value,reps,rir,extra});save();renderCalib();toast("Teste de RIR registrado");
+  }else if(b.dataset.act==="caldel"){
+    const k=c.rir.findIndex(t=>t.id===b.dataset.id);if(k<0)return;const t=c.rir.splice(k,1)[0];save();renderCalib();
+    toast("Teste apagado",()=>{c.rir.splice(k,0,t);save();renderCalib();});
+  }
+});
+$("#calibBox").addEventListener("change",e=>{
+  const k=e.target.dataset.tempo;if(!k)return;
+  const v=parseNum(e.target.value);
+  if(e.target.value.trim()!==""&&(v==null||v<6||v>240)){toast("Tempo entre 6 e 240 h");e.target.value="";return;}
+  if(v==null)delete db.settings.calib.tempos[k];else db.settings.calib.tempos[k]=v;save();renderCalib();
+});
 function renderFracTab(){
   const por=FICHAS.map(f=>fracPlan(f,X)),f1=v=>v?fmtN(v,Number.isInteger(v)?0:1):"·";
   let h=`<thead><tr><th>Músculo</th>${FICHAS.map(f=>`<th>${esc(f.letra)}</th>`).join("")}<th>Ciclo</th><th>Semana</th></tr></thead><tbody>`;
