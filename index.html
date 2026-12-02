@@ -234,6 +234,19 @@ body.noscroll{overflow:hidden}
 .clist .v{color:var(--muted);text-align:right}
 .xdel{min-width:40px;min-height:40px;border:0;background:transparent;color:var(--muted);font-size:14px;margin:-8px -8px -8px 0}
 .rrow{display:block;width:100%;min-height:48px;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;text-align:left}
+/* F5 · abas do histórico, calendário, gráficos, exportar */
+.htabs{gap:3px}.htabs button{font-size:13px;padding:0 2px;min-width:0}
+.cal{display:grid;grid-template-columns:24px repeat(26,minmax(0,1fr));grid-template-rows:16px;grid-auto-rows:auto;gap:2px;margin-top:2px}
+.cal .mo{grid-row:1;font-size:11px;line-height:16px;color:var(--muted);white-space:nowrap;overflow:visible}
+.cal .wd{grid-column:1;font-size:11px;line-height:1;color:var(--muted);align-self:center}
+.cd{display:block;aspect-ratio:1;border-radius:2px;background:var(--panel-2);border:1px solid var(--line)}
+.cd.l1{background:rgba(63,194,138,.35);border-color:transparent}.cd.l2{background:rgba(63,194,138,.65);border-color:transparent}.cd.l3{background:var(--green);border-color:transparent}
+.cd.hj{outline:1.5px solid var(--txt)}
+.cd.fu{visibility:hidden}
+.calleg{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);margin-top:8px;flex-wrap:wrap}.calleg .cd{width:10px;height:10px}
+.kpi small{font-size:12px;color:var(--muted)}
+.gx{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:48px;border:0;border-bottom:1px solid var(--line);background:transparent;color:inherit;text-align:left;font-size:13.5px;padding:0}
+.gx:last-child{border-bottom:0}.gx .v{color:var(--muted);font-size:12px;white-space:nowrap}
 body.restopen .toast{bottom:auto;top:calc(60px + env(safe-area-inset-top))}
 .sheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 .sheet[hidden]{display:none}
@@ -313,7 +326,7 @@ body.restopen .toast{bottom:auto;top:calc(60px + env(safe-area-inset-top))}
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v1.40</div>
+  <div class="foot" id="verFooter">Tracker · v1.50</div>
 </section>
 </main>
 
@@ -1004,21 +1017,24 @@ function rirVsAlvo(rir,alvo){if(rir==null)return null;return rir<alvo[0]?"abaixo
 // ---------- P3 · carga semanal pela PSE (Foster 2001, citado no Guia §7.2) ----------
 // carga = Σ PSE × minutos (UA) por dia; semana = 7 dias corridos terminando hoje. monotonia = média diária ÷ desvio-padrão
 // (populacional, dias sem treino contam 0); strain = carga × monotonia. Sem desvio (todos os dias iguais) → monotonia null.
+// pse = média da PSE das sessões da semana (H2), n = quantas têm PSE.
 function weeklyLoad(sessoes,now,semanas){
   semanas=semanas||8;
   const dias=[];for(let k=0;k<semanas*7;k++)dias.push(dayKey(now-k*864e5));
-  const carga={},semPse={};
+  const carga={},semPse={},pse={};
   for(const s of sessoes||[]){
     if(!s||!s.fim)continue;
     if(s.pse==null){semPse[s.data]=(semPse[s.data]||0)+1;continue;}
     const min=Math.max(0,Math.round((s.fim-s.inicio)/60000));carga[s.data]=(carga[s.data]||0)+s.pse*min;
+    (pse[s.data]||(pse[s.data]=[])).push(s.pse);
   }
   const out=[];
   for(let w=semanas-1;w>=0;w--){
     const d=dias.slice(w*7,w*7+7).reverse(),v=d.map(k=>carga[k]||0);
     const tot=v.reduce((a,b)=>a+b,0),m=tot/7,sd=Math.sqrt(v.reduce((a,b)=>a+(b-m)*(b-m),0)/7);
-    const mono=sd>0?Math.round(m/sd*100)/100:null;
-    out.push({de:d[0],ate:d[6],dias:v,carga:tot,monotonia:mono,strain:mono==null?null:Math.round(tot*mono),semPse:d.reduce((a,k)=>a+(semPse[k]||0),0)});
+    const mono=sd>0?Math.round(m/sd*100)/100:null,ps=d.flatMap(k=>pse[k]||[]);
+    out.push({de:d[0],ate:d[6],dias:v,carga:tot,monotonia:mono,strain:mono==null?null:Math.round(tot*mono),semPse:d.reduce((a,k)=>a+(semPse[k]||0),0),
+      pse:ps.length?Math.round(ps.reduce((a,b)=>a+b,0)/ps.length*10)/10:null,n:ps.length});
   }
   return out;
 }
@@ -1104,12 +1120,118 @@ function recoveryObs(sessoes,exercicios){
 }
 // τ pessoal (h) por classe a partir do tempo até a base informado: τ ≈ tempo ÷ 3; vazio = padrão do V4
 function tauPessoal(tempos){const t={};for(const k of ["rapido","inter","lento"])if(tempos&&tempos[k]>0)t[k]=Math.round(tempos[k]/3*10)/10;return t;}
+
+// ======================= F5 · histórico e exportação =======================
+// ---------- H1 · calendário de consistência ----------
+// Grade de `semanas` semanas (segunda a domingo), a última é a semana de hoje. Só sessões finalizadas.
+// nível do dia: 0 sem treino · 1/2/3 = carga interna (PSE × min) abaixo de 0,75×, entre, ou acima de 1,25× a mediana
+// dos dias com PSE no período; dia com treino sem PSE = 2. É só para enxergar a consistência, não meta.
+function consistencyGrid(sessoes,now,semanas){
+  semanas=semanas||26;
+  const hoje=new Date(now);hoje.setHours(12,0,0,0);
+  const ini=new Date(hoje);ini.setDate(hoje.getDate()-(hoje.getDay()+6)%7-(semanas-1)*7);
+  const por={};
+  for(const s of sessoes||[]){
+    if(!s||!s.fim)continue;const o=por[s.data]||(por[s.data]={n:0,carga:0,comPse:0});o.n++;
+    if(s.pse!=null){o.comPse++;o.carga+=s.pse*Math.max(0,Math.round((s.fim-s.inicio)/60000));}
+  }
+  const hojeK=dayKey(now),out=[];
+  for(let w=0;w<semanas;w++){
+    const dias=[];
+    for(let k=0;k<7;k++){
+      const d=new Date(ini);d.setDate(ini.getDate()+w*7+k);const dia=dayKey(d.getTime()),o=por[dia];
+      dias.push({dia,n:o?o.n:0,carga:o&&o.comPse?o.carga:null,futuro:dia>hojeK,hoje:dia===hojeK});
+    }
+    out.push({de:dias[0].dia,dias});
+  }
+  const todos=out.flatMap(w=>w.dias),cargas=todos.filter(d=>d.carga!=null).map(d=>d.carga).sort((a,b)=>a-b);
+  const med=cargas.length?(cargas.length%2?cargas[(cargas.length-1)/2]:(cargas[cargas.length/2-1]+cargas[cargas.length/2])/2):null;
+  for(const d of todos)d.nivel=!d.n?0:d.carga==null||!med?2:d.carga<.75*med?1:d.carga>1.25*med?3:2;
+  const total=todos.reduce((a,d)=>a+d.n,0),ativas=out.filter(w=>w.dias.some(d=>d.n)).length;
+  return {semanas:out,total,ativas,media:Math.round(total/semanas*10)/10,mediana:med};
+}
+
+// ---------- H2 · dados dos gráficos ----------
+// séries feitas, tonelagem (kg × reps, só exercícios em reps) e carga interna das últimas `n` sessões finalizadas
+function volSessoes(sessoes,n){
+  const fins=(sessoes||[]).filter(s=>s&&s.fim).sort((a,b)=>a.inicio-b.inicio);
+  return (n?fins.slice(-n):fins).map(s=>{const st=sessionStats(s,s.fim);return {id:s.id,data:s.data,ficha:s.ficha,series:st.done,ton:st.volume,pse:s.pse,carga:st.cargaInterna};});
+}
+// os k músculos com mais séries fracionadas em [de, ate) (só os que têm volume)
+function topMuscles(sessoes,exercicios,de,ate,k){
+  const v=volumeBy(sessoes,exercicios,de,ate);
+  return Object.keys(v).filter(m=>v[m]>0).sort((a,b)=>v[b]-v[a]||(a<b?-1:1)).slice(0,k);
+}
+// linha do tempo do score de recuperação (V4) de cada músculo: um ponto a cada `passoH` horas nos últimos `dias` dias
+function recupTimeline(ms,sessoes,now,exercicios,params,dias,passoH){
+  dias=dias||14;passoH=passoH||6;
+  const t=[],series={};ms.forEach(m=>series[m]=[]);
+  for(let x=now-dias*864e5;x<=now+1;x+=passoH*3600000){
+    t.push(x);ms.forEach(m=>series[m].push(recoveryDebt(m,sessoes,x,exercicios,params).score));
+  }
+  return {t,series};
+}
+
+// ---------- H3 · CSV (abre certo no Excel pt-BR: separador ";", vírgula decimal, BOM, linhas CRLF) ----------
+function csvCell(v){
+  if(v==null||v==="")return "";
+  if(typeof v==="number")return isFinite(v)?String(Math.round(v*1000)/1000).replace(".",","):"";
+  if(typeof v==="boolean")return v?"sim":"não";
+  const s=String(v);return /[;"\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+}
+const csvData=k=>k?k.slice(8,10)+"/"+k.slice(5,7)+"/"+k.slice(0,4):"";
+// Uma linha por série feita das sessões finalizadas. ctx = {exercicios, musculos, grupos, nome(id), params (τ da P5)}.
+// Séries fracionadas: uma coluna por músculo (papel × peso do RIR, V1). recup_inicio_pct = score (V4) do músculo
+// principal no início da sessão. Pré-treino só com o que o app registra — sem dados de protocolo.
+function csvSeries(sessoes,ctx){
+  const X=ctx.exercicios||{},Ms=Object.keys(ctx.musculos||{}),nome=ctx.nome||(id=>X[id]?X[id].nome:id);
+  const REG=["ombro","cotovelo","lombar","joelho","quadril"];
+  const cols=["data","hora","sessao","ficha","exercicio","exercicio_id","grupo","musculo_principal","classe","alongado","serie",
+    "carga_kg","reps","unidade","rir","auto","e1rm_kg","peso_rir",...Ms.map(m=>"fr_"+m),"recup_inicio_pct",
+    "pse_sessao","minutos_sessao","carga_sessao_ua","personal","teste_ancora","sono_h","plantao","recuperacao_0_10","motivacao_1_5","zona2_min",...REG.map(r=>"dor_"+r)];
+  const lines=[cols.join(";")];
+  const fins=(sessoes||[]).filter(s=>s&&s.fim).sort((a,b)=>a.inicio-b.inicio);
+  for(const s of fins){
+    const st=sessionStats(s,s.fim),p=s.pre||null,d=(p&&p.dor)||{},rec={};
+    const tail=[s.pse,st.min,st.cargaInterna,!!s.personal,s.teste&&s.teste.nivel||"",p?p.sono:null,p?!!p.plantao:"",p?p.recup:null,p?p.motiv:null,p?p.z2:null,...REG.map(r=>p?(d[r]||0):null)];
+    (s.itens||[]).forEach(it=>{
+      const ex=X[it.ex],pm=ex?principalMuscle(ex):null,g=pm&&ctx.musculos[pm]?(ctx.grupos||{})[ctx.musculos[pm].grupo]:null;
+      if(pm&&rec[pm]==null)rec[pm]=recoveryDebt(pm,fins,s.inicio,X,ctx.params).score;
+      it.series.forEach((x,j)=>{
+        if(!x.ts)return;
+        const w=rirWeight(x.rir),rep=it.plan.unidade!=="s";
+        const row=[csvData(s.data),hmOf(x.ts),s.id,s.ficha,nome(it.ex),it.ex,g?g.nome:(ex?"":"arquivado"),pm?ctx.musculos[pm].nome:"",ex?ex.classe:"",ex?!!ex.alongado:"",j+1,
+          x.kg,x.reps,rep?"rep":"s",x.rir,!!x.auto,rep?e1rm(x.kg,x.reps,x.rir):null,w,
+          ...Ms.map(m=>ex&&ex.musculos&&ex.musculos[m]?ex.musculos[m]*w:null),pm?rec[pm]:null,...tail];
+        lines.push(row.map(csvCell).join(";"));
+      });
+    });
+  }
+  return "﻿"+lines.join("\r\n")+"\r\n";
+}
+
+// ---------- H3 · arquivar ficha ----------
+// sessões finalizadas com dia em [de, ate] (chaves "aaaa-mm-dd", inclusivas; vazio = sem limite)
+function sessoesPeriodo(sessoes,de,ate){return (sessoes||[]).filter(s=>s&&s.fim&&(!de||s.data>=de)&&(!ate||s.data<=ate)).sort((a,b)=>a.inicio-b.inicio);}
+// treinos de antes da ficha vigente que nenhum arquivo registrado cobre
+function pendentesArquivo(sessoes,vigenteDesde,vigencias){
+  if(!vigenteDesde)return [];
+  return sessoesPeriodo(sessoes,null,null).filter(s=>s.data<vigenteDesde&&!(vigencias||[]).some(v=>s.data>=v.desde&&s.data<=v.ate));
+}
+function diaAntes(k){const d=new Date(k+"T12:00:00");d.setDate(d.getDate()-1);return dayKey(d.getTime());}
+// prescrição de cada ficha reconstruída das sessões (a da sessão mais recente de cada letra) — para o período anterior,
+// cuja ficha não está mais embutida no app
+function fichasDeSessoes(sessoes){
+  const out={};
+  for(const s of [...(sessoes||[])].sort((a,b)=>b.inicio-a.inicio))if(!out[s.ficha])out[s.ficha]={letra:s.ficha,nome:s.nome,itens:s.itens.map(it=>Object.assign({ex:it.ex},it.plan))};
+  return Object.values(out).sort((a,b)=>a.letra<b.letra?-1:1);
+}
 </script>
 
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="1.40";
+const APP_VERSION="1.50";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -1166,7 +1288,7 @@ function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=gKeyOf(it.ex);if(
 // settings.faixas: {músculo: "padrao"|"prioritario"|"manutencao"} (V2; ausente = padrão)
 // settings.papelFicha: {letra: papel} (P2; ausente = PAPEL_PADRAO) · settings.deloads: [{inicio, fim}] (P4, "AAAA-MM-DD")
 // settings.calib: {rir:[{id, ts, ex, reps, rir, extra}], tempos:{rapido, inter, lento} em h} (P5)
-function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,vibrar:true,ultimoBackup:null,importV41:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}}}};}
+function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,vibrar:true,ultimoBackup:null,importV41:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]}};}
 function migrate(r){
   if(!r||typeof r!=="object")return fresh();
   r.schemaVersion=1;
@@ -1174,7 +1296,8 @@ function migrate(r){
   if(!r.ativa||!Array.isArray(r.ativa.itens))r.ativa=null;
   if(!r.pre||typeof r.pre!=="object"||!r.pre.dor)r.pre=null;
   if(!r.arquivados||typeof r.arquivados!=="object"||Array.isArray(r.arquivados))r.arquivados={};
-  r.settings=Object.assign({som:true,vibrar:true,ultimoBackup:null,importV41:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}}},r.settings||{});
+  r.settings=Object.assign({som:true,vibrar:true,ultimoBackup:null,importV41:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]},r.settings||{});
+  if(!Array.isArray(r.settings.vigencias))r.settings.vigencias=[];
   if(!r.settings.papelFicha||typeof r.settings.papelFicha!=="object")r.settings.papelFicha={};
   if(!Array.isArray(r.settings.deloads))r.settings.deloads=[];
   if(!r.settings.calib||typeof r.settings.calib!=="object")r.settings.calib={};
@@ -1760,11 +1883,11 @@ function deloadCard(now){
   return h+'</div>';
 }
 
-// ---------- abas do Histórico: Treinos · Volume (V2) · Recuperação (V5) ----------
-let histTab="treinos",faixasEdit=false,recOpen=null;
+// ---------- abas do Histórico (H1): Resumo · Volume (V2) · Recuperação (V5) · Gráficos (H2) · Exportar (H3) ----------
+let histTab="resumo",faixasEdit=false,recOpen=null;
 function histTabs(){
-  return `<div class="seg htabs" role="tablist">${[["treinos","Treinos"],["volume","Volume"],["recup","Recuperação"]].map(([k,n])=>
-    `<button type="button" role="tab" aria-selected="${histTab===k}" data-act="htab" data-t="${k}" class="${histTab===k?"on":""}">${n}</button>`).join("")}</div>`;
+  return `<div class="seg htabs" role="tablist">${[["resumo","Resumo"],["volume","Volume"],["recup","Recup.","Recuperação"],["graf","Gráficos"],["exp","Exportar"]].map(([k,n,al])=>
+    `<button type="button" role="tab" aria-selected="${histTab===k}" data-act="htab" data-t="${k}" class="${histTab===k?"on":""}"${al?` aria-label="${al}"`:""}>${n}</button>`).join("")}</div>`;
 }
 const modoOf=m=>FAIXAS[db.settings.faixas[m]]?db.settings.faixas[m]:"padrao";
 const f1=v=>fmtN(v,Number.isInteger(Math.round(v*10)/10)?0:1);
@@ -1818,10 +1941,145 @@ function renderRecup(){
   $("#histBox").innerHTML=h;
 }
 
+// ---------- H1 · calendário de consistência (26 semanas) ----------
+const MES_C=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+function calCard(now){
+  const g=consistencyGrid(db.sessoes,now,26),W=g.semanas;
+  let h='<div class="cal" role="img" aria-label="Calendário de treinos das últimas 26 semanas">';
+  // mês escrito na semana que contém o dia 1 (e na primeira coluna, se o próximo mês não começar logo em seguida)
+  const ini=W.map((w,c)=>w.dias.some(d=>d.dia.slice(8)==="01")?c:-1).filter(c=>c>=0);
+  W.forEach((w,c)=>{
+    const d1=w.dias.find(d=>d.dia.slice(8)==="01");
+    if(d1||(c===0&&!(ini[0]<=3)))h+=`<span class="mo" style="grid-column:${c+2}">${MES_C[+(d1||w.dias[6]).dia.slice(5,7)-1]}</span>`;
+    w.dias.forEach((d,r)=>{
+      const t=d.futuro?"":`${fmtWDay(d.dia)}: ${d.n?d.n+(d.n===1?" treino":" treinos")+(d.carga!=null?" · "+fmtN(d.carga)+" UA":" · sem PSE"):"sem treino"}`;
+      h+=`<i class="cd l${d.nivel}${d.hoje?" hj":""}${d.futuro?" fu":""}" style="grid-column:${c+2};grid-row:${r+2}"${t?` title="${t}"`:""}></i>`;
+    });
+  });
+  [["seg",2],["qua",4],["sex",6],["dom",8]].forEach(([n,r])=>{h+=`<span class="wd" style="grid-row:${r}">${n}</span>`;});
+  h+='</div>';
+  return `<div class="card"><h2><span>Consistência</span><span>26 semanas</span></h2>${h}
+    <div class="calleg"><span>carga do dia</span><i class="cd l1"></i><i class="cd l2"></i><i class="cd l3"></i><span>menor → maior</span><i class="cd l0" style="margin-left:8px"></i><span>sem treino</span></div>
+    <div class="kpis"><div class="kpi"><b class="num">${g.total}</b><span>treinos · 26 sem</span></div><div class="kpi"><b class="num">${fmtN(g.media,1)}</b><span>por semana</span></div><div class="kpi"><b class="num">${g.ativas}<small>/26</small></b><span>semanas com treino</span></div></div>
+    <div class="note">Tom do dia pela carga interna (PSE × min) comparada à mediana do período; treino sem PSE fica no tom do meio. Plantões e descansos são do Control.</div></div>`;
+}
+
+// ---------- H2 · gráficos cadastrados numa lista ----------
+// Cada gráfico: {id, titulo, sub, min, falta, alto?, nota?, dados(now) → {n, …}, desenho(canvas, d) → Chart}.
+// Acrescentar ou tirar um gráfico = uma entrada nesta lista. Com n < min, o cartão diz "poucos dados" em vez de ficar vazio.
+const CH={tick:{color:"#A3ABB6",font:{family:"IBM Plex Mono",size:11}},grid:{color:"rgba(46,52,61,.7)"},txt:"#ECEFF3",mut:"#A3ABB6"};
+const chX=()=>({ticks:{...CH.tick,maxRotation:0,autoSkip:true,autoSkipPadding:8},grid:CH.grid});
+const chY=(t,ex)=>Object.assign({beginAtZero:true,ticks:CH.tick,grid:CH.grid,title:t?{display:true,text:t,color:CH.mut,font:{size:11}}:undefined},ex||{});
+const chOpts=sc=>({responsive:true,maintainAspectRatio:false,animation:false,interaction:{mode:"index",intersect:false},
+  plugins:{legend:{labels:{color:CH.mut,boxWidth:12,font:{size:11}}}},scales:sc});
+const DASH=[[],[6,4],[2,3],[10,3,2,3]];
+const sLbl=v=>fmtDay(v.data)+" "+v.ficha;
+// rótulo curto para o radar (17 músculos no celular): "Deltoide posterior" → "Delt. pos.", "Posteriores de coxa" → "Posteriores"
+const nomeCurto=n=>n.startsWith("Deltoide ")?"Delt. "+n.split(" ")[1].slice(0,3)+".":n.split(" ")[0];
+const GRAFICOS=[
+  {id:"volsessao",titulo:"Volume por sessão",sub:"últimas 20",min:2,falta:"é preciso ter 2 treinos salvos",
+    dados:()=>{const v=volSessoes(db.sessoes,20);return {n:v.length,v};},
+    desenho:(cv,d)=>new Chart(cv,{data:{labels:d.v.map(sLbl),datasets:[
+      {type:"bar",label:"séries feitas",data:d.v.map(x=>x.series),backgroundColor:"rgba(163,171,182,.45)",yAxisID:"y",order:2},
+      {type:"line",label:"tonelagem (t)",data:d.v.map(x=>x.ton/1000),borderColor:CH.txt,backgroundColor:CH.txt,pointRadius:2,borderWidth:2,tension:.2,yAxisID:"y2",order:1}]},
+      options:chOpts({x:chX(),y:chY("séries"),y2:chY("t",{position:"right",grid:{display:false}})})}),
+    nota:"Tonelagem = kg × reps dos exercícios em repetições (a prancha fica de fora)."},
+  {id:"porficha",titulo:"Tonelagem por ficha",sub:"por sessão",min:2,falta:"é preciso ter 2 treinos da mesma ficha",
+    dados:()=>{const v=volSessoes(db.sessoes,30),L=[...new Set(v.map(x=>x.ficha))].sort();return {n:Math.max(0,...L.map(l=>v.filter(x=>x.ficha===l).length)),v,L};},
+    desenho:(cv,d)=>new Chart(cv,{type:"line",data:{labels:d.v.map(sLbl),datasets:d.L.map((l,k)=>({label:"Treino "+l,data:d.v.map(x=>x.ficha===l?x.ton/1000:null),
+      borderColor:k?CH.mut:CH.txt,backgroundColor:k?CH.mut:CH.txt,borderDash:DASH[k%4],pointStyle:["circle","rect","triangle","rectRot"][k%4],pointRadius:3,borderWidth:2,tension:.2,spanGaps:true}))},
+      options:chOpts({x:chX(),y:chY("t")})}),
+    nota:"Mesma tonelagem do gráfico acima, separada por ficha: mostra se a carga de cada treino está subindo."},
+  {id:"recup",titulo:"Recuperação ao longo do tempo",sub:"14 dias",min:1,falta:"nenhum treino nos últimos 14 dias",alto:260,
+    dados:now=>{const ms=topMuscles(db.sessoes,X,now-14*864e5,now+1,4);return {n:ms.length,ms,tl:recupTimeline(ms,db.sessoes,now,X,recupParams(),14,6)};},
+    desenho:(cv,d)=>new Chart(cv,{type:"line",data:{labels:d.tl.t.map(t=>fmtDay(dayKey(t))),datasets:d.ms.map((m,k)=>{const c=(G[(M[m]||{}).grupo]||{cor:CH.mut}).cor;
+      return {label:M[m].nome,data:d.tl.series[m],borderColor:c,backgroundColor:c,borderDash:DASH[k%4],pointRadius:0,borderWidth:2,tension:.15};})},
+      options:chOpts({x:chX(),y:chY("score",{max:100})})}),
+    nota:"Score de recuperação estimado (aba Recup.), um ponto a cada 6 h, dos 4 músculos com mais séries fracionadas nos últimos 14 dias. A cor é a do grupo muscular; o nome está na legenda."},
+  {id:"radar",titulo:"Volume × faixa",sub:"últimos 7 dias",min:1,falta:"nenhum treino nos últimos 7 dias",alto:380,
+    dados:now=>{const v=volumeBy(db.sessoes,X,now-7*864e5,now+1),dl=!!deloadAtivo(db.settings.deloads,now),ms=Object.keys(M),f=ms.map(m=>faixaOf(modoOf(m),dl));
+      return {n:db.sessoes.filter(s=>s.fim&&s.inicio>=now-7*864e5).length,ms,v:ms.map(m=>Math.round((v[m]||0)*10)/10),f};},
+    desenho:(cv,d)=>{const st=d.ms.map((m,k)=>volStatus(d.v[k],d.f[k]));
+      const ds=[{label:"séries fracionadas",data:d.v,borderColor:CH.txt,backgroundColor:"rgba(236,239,243,.08)",borderWidth:2,fill:true,
+        pointBackgroundColor:st.map(x=>x==="dentro"?"#3FC28A":"#F0B44C"),pointBorderColor:st.map(x=>x==="dentro"?"#3FC28A":"#F0B44C"),pointRadius:3},
+        {label:"mínimo da faixa",data:d.f.map(f=>f.min),borderColor:CH.mut,borderDash:[5,4],borderWidth:1.5,pointRadius:0,fill:false}];
+      if(d.f.some(f=>f.max!=null))ds.push({label:"teto (prioritário)",data:d.f.map(f=>f.max),borderColor:CH.mut,borderDash:[2,3],borderWidth:1.5,pointRadius:0,fill:false,spanGaps:false});
+      return new Chart(cv,{type:"radar",data:{labels:d.ms.map(m=>nomeCurto(M[m].nome)),datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,
+        plugins:{legend:{labels:{color:CH.mut,boxWidth:12,font:{size:11}}},tooltip:{callbacks:{title:c=>M[d.ms[c[0].dataIndex]].nome}}},
+        scales:{r:{beginAtZero:true,suggestedMax:12,grid:CH.grid,angleLines:CH.grid,ticks:{...CH.tick,backdropColor:"transparent",stepSize:5},pointLabels:{color:CH.mut,font:{size:11}}}}}});},
+    nota:"Ponto verde = dentro da faixa; âmbar = fora. Com menos de 7 dias de registro a semana está incompleta (veja a aba Volume)."},
+  {id:"carga",titulo:"PSE e carga semanal",sub:"12 semanas",min:2,falta:"é preciso ter PSE registrada em 2 semanas",
+    dados:now=>{const w=weeklyLoad(db.sessoes,now,12);return {n:w.filter(x=>x.carga>0).length,w};},
+    desenho:(cv,d)=>new Chart(cv,{data:{labels:d.w.map(x=>fmtDay(x.ate)),datasets:[
+      {type:"bar",label:"carga (UA)",data:d.w.map(x=>x.carga),backgroundColor:"rgba(163,171,182,.45)",yAxisID:"y",order:2},
+      {type:"line",label:"PSE média",data:d.w.map(x=>x.pse),borderColor:CH.txt,backgroundColor:CH.txt,pointRadius:3,borderWidth:2,tension:.2,spanGaps:true,yAxisID:"y2",order:1}]},
+      options:chOpts({x:chX(),y:chY("UA"),y2:chY("PSE",{position:"right",max:10,grid:{display:false}})})}),
+    nota:"Semanas de 7 dias terminando hoje (como no Resumo). Carga = Σ PSE × min (Foster 2001, Guia §7.2)."},
+];
+let grafObjs=[];
+function killGraf(){grafObjs.forEach(c=>{try{c.destroy();}catch(e){}});grafObjs=[];}
+function renderGraf(){
+  const now=Date.now(),ds=GRAFICOS.map(g=>g.dados(now)),ok=g=>!!window.Chart;
+  let h=histTabs();
+  GRAFICOS.forEach((g,k)=>{const d=ds[k],tem=d.n>=g.min&&ok(g);
+    h+=`<div class="card"><h2><span>${g.titulo}</span><span>${g.sub}</span></h2>${tem?`<div class="chwrap"${g.alto?` style="height:${g.alto}px"`:""}><canvas id="gr_${g.id}"></canvas></div>`:`<div class="empty">Poucos dados: ${g.falta}.</div>`}${g.nota?`<div class="note">${g.nota}</div>`:""}</div>`;});
+  // D6: um gráfico por exercício (abre a folha com e1RM e melhor série)
+  const cnt={};db.sessoes.forEach(s=>{if(s.fim)new Set(s.itens.filter(it=>it.series.some(x=>x.ts)).map(it=>it.ex)).forEach(id=>cnt[id]=(cnt[id]||0)+1);});
+  const ord=[...new Set([...FICHAS.flatMap(f=>f.itens.map(it=>it.ex)),...Object.keys(cnt)])].filter(id=>cnt[id]);
+  h+=`<div class="card"><h2><span>Por exercício</span><span>e1RM e melhor série</span></h2>${ord.length?ord.map(id=>`<button type="button" class="gx" data-act="chart" data-ex="${esc(id)}"><span><i class="dot" style="background:${grOf(id).cor};margin-right:6px"></i>${esc(exName(id))}</span><span class="v"><span class="num">${cnt[id]}</span> ${cnt[id]===1?"sessão":"sessões"} ›</span></button>`).join(""):'<div class="empty">Nenhum exercício registrado ainda.</div>'}</div>`;
+  $("#histBox").innerHTML=h;
+  GRAFICOS.forEach((g,k)=>{if(ds[k].n>=g.min&&ok(g))grafObjs.push(g.desenho($("#gr_"+g.id),ds[k]));});
+}
+
+// ---------- H3 · exportar: CSV por série e arquivar ficha ----------
+const fmtDayY=k=>fmtDay(k)+"/"+k.slice(2,4);
+const csvCtx=()=>({exercicios:X,musculos:M,grupos:G,nome:exName,params:recupParams()});
+const nSeries=ss=>ss.reduce((a,s)=>a+s.itens.reduce((b,it)=>b+it.series.filter(x=>x.ts).length,0),0);
+function renderExp(){
+  const fins=sessoesPeriodo(db.sessoes,null,null),vd=FD.vigente_desde||null,hoje=dayKey(Date.now());
+  const atual=sessoesPeriodo(db.sessoes,vd,null),pend=pendentesArquivo(db.sessoes,vd,db.settings.vigencias);
+  const reg=vd?db.settings.vigencias.find(v=>v.desde===vd):null;
+  let h=histTabs()+`<div class="card"><h2><span>CSV das séries</span><span>Excel pt-BR</span></h2>
+    <div class="muted" style="font-size:13px"><span class="num">${fmtN(nSeries(fins))}</span> séries de <span class="num">${fmtN(fins.length)}</span> ${fins.length===1?"treino":"treinos"}. Uma linha por série: data, ficha, exercício, grupo, classe, carga, reps, RIR, e1RM, séries fracionadas por músculo, recuperação estimada no início da sessão, PSE e pré-treino.</div>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="csv" style="margin-top:12px"${fins.length?"":" disabled"}>Exportar CSV</button>
+    <div class="note">Separador ";" e vírgula decimal: abre direto no Excel em português. Para análise numa planilha ou com o Claude.</div></div>`;
+  h+=`<div class="card"><h2><span>Arquivar ficha</span><span>vigência</span></h2>
+    <div class="muted" style="font-size:13px">Fichas atuais vigentes desde ${vd?fmtDayY(vd):"—"} · <span class="num">${atual.length}</span> ${atual.length===1?"treino":"treinos"} desde então.${reg?` Arquivada em ${fmtDayY(dayKey(reg.em))} (<span class="num">${reg.sessoes}</span> até ${fmtDayY(reg.ate)}).`:""}</div>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="arqatual" style="margin-top:12px"${atual.length?"":" disabled"}>${reg?"Arquivar de novo (JSON + CSV)":"Arquivar a ficha vigente (JSON + CSV)"}</button>`;
+  if(pend.length)h+=`<div class="note warn"><span class="num">${pend.length}</span> ${pend.length===1?"treino":"treinos"} de antes da ficha atual (${fmtDayY(pend[0].data)} a ${fmtDayY(pend[pend.length-1].data)}) sem arquivo.</div>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="arqant" style="margin-top:8px">Arquivar o período anterior (JSON + CSV)</button>`;
+  if(db.settings.vigencias.length)h+=`<div class="clist">${db.settings.vigencias.map(v=>`<div class="lx"><span>${fmtDayY(v.desde)} a ${fmtDayY(v.ate)}${v.fichaDesde?"":" · ficha anterior"}</span><span class="v"><span class="num">${v.sessoes}</span> ${v.sessoes===1?"treino":"treinos"} · arquivada ${fmtDay(dayKey(v.em))}</span></div>`).join("")}</div>`;
+  h+=`<div class="note">Use ao trocar de treino, antes de atualizar as fichas: guarda a prescrição e os treinos do período num JSON (para guardar) e num CSV (para análise) e registra a vigência. Nada é apagado do aparelho.</div></div>
+    <div class="card"><h2><span>Backup completo</span></h2><div class="muted" style="font-size:13px">Para restaurar ou trocar de aparelho, use o backup JSON em Dados.</div>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="godados" style="margin-top:12px">Abrir Dados</button></div>`;
+  $("#histBox").innerHTML=h;
+}
+function arquivarFicha(desde,ate,fichaDesde){
+  const ss=sessoesPeriodo(db.sessoes,desde,ate),now=Date.now();if(!ss.length)return toast("Nenhum treino nesse período");
+  const ids=new Set(ss.flatMap(s=>s.itens.map(it=>it.ex)));
+  const fichas=fichaDesde?FICHAS:fichasDeSessoes(ss);fichas.forEach(f=>f.itens.forEach(it=>ids.add(it.ex)));
+  const cat={};ids.forEach(id=>{cat[id]=X[id]||db.arquivados[id]||{nome:id};});
+  const base="tracker_ficha_"+desde+"_a_"+ate;
+  const pkg={formato:"tracker-ficha-arquivada",versao_formato:1,app:"Tracker",versao_app:APP_VERSION,exportado_em:new Date(now).toISOString(),
+    vigencia:{desde,ate,fichas_vigentes_desde:fichaDesde||null,origem_da_prescricao:fichaDesde?"fichas.json":"sessões do período"},
+    fichas,catalogo:cat,musculos:M,grupos:G,sessoes:ss};
+  download(base+".json",JSON.stringify(pkg,null,1));
+  setTimeout(()=>download(base+".csv",csvSeries(ss,csvCtx()),"text/csv;charset=utf-8"),800);
+  const prev=JSON.parse(JSON.stringify(db.settings.vigencias));
+  db.settings.vigencias=db.settings.vigencias.filter(v=>v.desde!==desde);
+  db.settings.vigencias.push({desde,ate,fichaDesde:fichaDesde||null,em:now,sessoes:ss.length});
+  db.settings.vigencias.sort((a,b)=>a.desde<b.desde?-1:1);
+  save();render();
+  toast("Ficha arquivada: "+ss.length+(ss.length===1?" treino":" treinos")+" (JSON + CSV)",()=>{db.settings.vigencias=prev;save();render();});
+}
+
 function renderHist(){
+  killGraf();
   if(ed)return renderEditor();
   if(histTab==="volume")return renderVolume();
   if(histTab==="recup")return renderRecup();
+  if(histTab==="graf")return renderGraf();
+  if(histTab==="exp")return renderExp();
   const box=$("#histBox"),list=[...db.sessoes].sort((a,b)=>b.inicio-a.inicio),now=Date.now();
   const inDays=d=>list.filter(s=>now-s.inicio<d*864e5);
   const w7=inDays(7),w28=inDays(28);
@@ -1830,7 +2088,7 @@ function renderHist(){
     <div class="kpi"><b class="num">${w7.length}</b><span>treinos · 7 d</span></div>
     <div class="kpi"><b class="num">${w28.length}</b><span>treinos · 28 d</span></div>
     <div class="kpi"><b class="num">${pses.length?fmtN(pses.reduce((a,b)=>a+b,0)/pses.length,1):"—"}</b><span>PSE média · 28 d</span></div></div></div>`;
-  h=histTabs()+h+cargaCard(now)+deloadCard(now);
+  h=histTabs()+h+calCard(now)+cargaCard(now)+deloadCard(now);
   h+=novo?novoCard():`<button type="button" class="btn btn-ghost btn-sm" data-act="novo" style="margin-bottom:12px">+ Registrar treino esquecido</button>`;
   if(!list.length){box.innerHTML=h+'<div class="card"><div class="empty">Nenhum treino salvo ainda.</div></div>';return;}
   list.forEach(s=>{
@@ -1931,6 +2189,11 @@ $("#histBox").addEventListener("click",e=>{
     save();return renderHist();
   }
   if(a==="mopen"){recOpen=recOpen===b.dataset.m?null:b.dataset.m;return renderHist();}
+  // ---- exportar (H3) ----
+  if(a==="csv"){const ss=sessoesPeriodo(db.sessoes,null,null);if(!ss.length)return;download("tracker_series_"+dayKey(Date.now())+".csv",csvSeries(ss,csvCtx()),"text/csv;charset=utf-8");return toast("CSV exportado: "+fmtN(nSeries(ss))+" séries");}
+  if(a==="arqatual"){const vd=FD.vigente_desde,ss=sessoesPeriodo(db.sessoes,vd,null);if(!ss.length)return;return arquivarFicha(vd||ss[0].data,dayKey(Date.now()),vd||null);}
+  if(a==="arqant"){const vd=FD.vigente_desde,p=pendentesArquivo(db.sessoes,vd,db.settings.vigencias);if(!p.length)return;return arquivarFicha(p[0].data,diaAntes(vd),null);}
+  if(a==="godados"){goView("dados");return window.scrollTo(0,0);}
   // ---- treino esquecido ----
   if(a==="novo"){novo={l:nextFichaLetter(LETRAS,db.sessoes),data:dayKey(Date.now())};return renderHist();}
   if(a==="nl"){novo.l=b.dataset.l;return renderHist();}
@@ -2078,8 +2341,8 @@ function renderFracTab(){
 }
 $("#tglSom").onclick=()=>{db.settings.som=!db.settings.som;save();renderDados();if(db.settings.som){audioUnlock();beep();}};
 $("#tglVib").onclick=()=>{db.settings.vibrar=!db.settings.vibrar;save();renderDados();if(db.settings.vibrar&&navigator.vibrate)navigator.vibrate(150);};
-function download(name,text){
-  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;
+function download(name,text,type){
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.download=name;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
 // Exporta o backup e marca a data (R5). resumo_sessoes traz a % de séries confirmadas sem digitar (R3).
