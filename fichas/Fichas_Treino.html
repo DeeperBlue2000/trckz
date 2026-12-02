@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#121417">
+<title>Fichas de treino — A · B · C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Tokens da identidade do Control (A · Grafite & Azul, v6.20) — manter em sincronia com C:\claude\control */
+:root{
+  --bg:#121417; --panel:#1B1F24; --panel-2:#161A1F; --line:#2E343D;
+  --txt:#ECEFF3; --muted:#A3ABB6;
+  --act:#6FA8FF; --act-soft:#9CC3FF; --on-act:#0B1526; --act-bg:rgba(111,168,255,.14);
+  --r:16px; --r-sm:11px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;line-height:1.4;-webkit-text-size-adjust:100%}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.wrap{max-width:560px;margin:0 auto;padding:16px 14px calc(28px + env(safe-area-inset-bottom))}
+header{margin:4px 2px 14px}
+header h1{font-size:20px;margin:0 0 2px;font-weight:700;letter-spacing:-.01em}
+header .sub{font-size:12.5px;color:var(--muted)}
+
+/* abas (azul = ação/seleção) */
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:14px;position:sticky;top:8px;z-index:5}
+.seg button{min-height:48px;border:0;border-radius:10px;background:transparent;color:var(--muted);font:600 14px "IBM Plex Sans",sans-serif;cursor:pointer}
+.seg button.on{background:var(--act-bg);color:var(--act-soft);box-shadow:inset 0 0 0 1.5px var(--act)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card h2{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 12px}
+
+/* cabeçalho da ficha */
+.fhead{display:flex;align-items:center;gap:14px}
+.letter{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--panel-2);border:1px solid var(--line);font:700 26px "IBM Plex Sans",sans-serif}
+.fhead h3{margin:0;font-size:22px;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px;text-align:center}
+.kpi b{display:block;font-size:20px;font-weight:600}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:5px 10px;border-radius:20px;background:var(--panel-2);border:1px solid var(--line)}
+.dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+
+/* exercícios: marca de cor discreta por grupo (faixa à esquerda + ponto), sempre com o nome do grupo escrito */
+.ex{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:var(--r-sm);padding:12px 12px 12px 10px;margin-bottom:8px}
+.ex .n{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--panel-2);border:1px solid var(--line);font-size:13px;font-weight:600}
+.ex .nm{font-size:15px;font-weight:600;line-height:1.25}
+.ex .gr{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:3px}
+.ex .pres{text-align:right;white-space:nowrap}
+.ex .sr{font-size:19px;font-weight:600}
+.ex .sr small{font-size:13px;color:var(--muted);font-weight:500;margin-right:1px}
+.ex .rest{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* resumo */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+th{font-size:11.5px;color:var(--muted);font-weight:600}
+th:first-child,td:first-child{text-align:left}
+tfoot td{font-weight:700;border-bottom:0}
+td.z{color:var(--line)}
+.note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.45}
+.rep-list{margin:0;padding:0;list-style:none}
+.rep-list li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.rep-list li:last-child{border-bottom:0}
+
+.actions{display:flex;gap:8px;margin-top:4px}
+.btn{flex:1;min-height:48px;border-radius:12px;border:1.5px solid var(--act);background:transparent;color:var(--act-soft);font:600 14px "IBM Plex Sans",sans-serif;cursor:pointer}
+footer{font-size:11.5px;color:var(--muted);text-align:center;margin-top:16px}
+
+.view{display:none}.view.on{display:block}
+.print-only{display:none}
+
+/* ---------- impressão: folha A4, fundo branco, as três fichas (uma por página) + colunas para anotar carga ---------- */
+@media print{
+  @page{size:A4;margin:12mm}
+  html,body{background:#fff;color:#111;font-size:11pt}
+  .wrap{max-width:none;padding:0}
+  .seg,.actions,footer,.screen-only{display:none!important}
+  .view{display:block!important}
+  .print-only{display:block}
+  .pficha{page-break-after:always;break-after:page}
+  .pficha:last-child{page-break-after:auto;break-after:auto}
+  .pficha h2{font-size:16pt;margin:0 0 2mm}
+  .pficha .meta{font-size:9.5pt;color:#444;margin-bottom:4mm}
+  .ptab{width:100%;border-collapse:collapse;font-size:9.5pt}
+  .ptab th,.ptab td{border:1px solid #999;padding:2.2mm 1.6mm;text-align:center;color:#111}
+  .ptab th{background:#eee;font-size:8.5pt}
+  .ptab td.l{text-align:left}
+  .ptab .gm{display:inline-block;width:2.4mm;height:2.4mm;border-radius:50%;margin-right:1.4mm;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .ptab td.w{width:14mm}
+  .pfoot{font-size:8.5pt;color:#555;margin-top:3mm}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Fichas de treino</h1>
+    <div class="sub" id="sub">—</div>
+  </header>
+
+  <nav class="seg" id="tabs" aria-label="Fichas"></nav>
+  <main id="screen" class="screen-only"></main>
+  <section id="print" class="print-only"></section>
+
+  <footer>Fonte: <span class="num">fichas/fichas.json</span> · gerado por <span class="num">scripts/fichas.mjs</span></footer>
+</div>
+
+<!-- DADOS: cópia de fichas/fichas.json. Não editar aqui — edite o .json e rode: node scripts/fichas.mjs -->
+<script type="application/json" id="fichas-data">
+{
+  "formato": "tracker-fichas",
+  "versao_formato": 1,
+  "vigente_desde": "2026-12-01",
+  "origem": "Transcrito das capturas do app antigo (referencias/fotos_app_antigo/treino_A|B|C.jpeg) em 02/12/2026.",
+  "grupos": {
+    "peito":        { "nome": "Peito",               "cor": "#E07BB0" },
+    "costas":       { "nome": "Costas",              "cor": "#00A78B" },
+    "ombro_antlat": { "nome": "Ombros (ant/lat)",    "cor": "#C267BF" },
+    "ombro_post":   { "nome": "Ombros (posterior)",  "cor": "#8E7CE0" },
+    "biceps":       { "nome": "Bíceps",              "cor": "#5BB8C9" },
+    "triceps":      { "nome": "Tríceps",             "cor": "#D1740D" },
+    "quadriceps":   { "nome": "Quadríceps",          "cor": "#AD8B00" },
+    "posteriores":  { "nome": "Posteriores de coxa", "cor": "#B97A4E" },
+    "gluteos":      { "nome": "Glúteos",             "cor": "#D08C9A" },
+    "panturrilhas": { "nome": "Panturrilhas",        "cor": "#7FA65A" },
+    "abdomen":      { "nome": "Abdômen",             "cor": "#8A93A0" }
+  },
+  "exercicios": {
+    "puxada_media_supinada":         { "nome": "Puxada Média com Pegada Supinada",                     "grupo": "costas" },
+    "supino_reto_maquina":           { "nome": "Supino Reto na Máquina",                               "grupo": "peito" },
+    "cadeira_extensora":             { "nome": "Cadeira Extensora",                                    "grupo": "quadriceps" },
+    "rosca_maquina_45_supinada":     { "nome": "Rosca na Máquina 45° com Pegada Supinada",             "grupo": "biceps" },
+    "panturrilha_sentado":           { "nome": "Panturrilha Sentado",                                  "grupo": "panturrilhas" },
+    "abdominal_maquina":             { "nome": "Abdominal na Máquina",                                 "grupo": "abdomen" },
+    "peck_deck_invertido":           { "nome": "Peck Deck Invertido",                                  "grupo": "ombro_post" },
+    "triceps_maquina":               { "nome": "Tríceps na Máquina",                                   "grupo": "triceps" },
+    "elevacao_lateral_polia":        { "nome": "Elevação Lateral na Polia",                            "grupo": "ombro_antlat" },
+    "supino_reto_barra":             { "nome": "Supino Reto com Barra",                                "grupo": "peito" },
+    "cadeira_flexora":               { "nome": "Cadeira Flexora",                                      "grupo": "posteriores" },
+    "desenvolvimento_maquina":       { "nome": "Desenvolvimento na Máquina",                           "grupo": "ombro_antlat" },
+    "leg_press_45":                  { "nome": "Leg Press 45°",                                        "grupo": "quadriceps" },
+    "panturrilha_leg_horizontal":    { "nome": "Panturrilha no Leg Press Horizontal (180°)",           "grupo": "panturrilhas" },
+    "peck_deck_polia_media":         { "nome": "Peck Deck na Polia Média",                             "grupo": "peito" },
+    "prancha_bola_suica":            { "nome": "Prancha na Bola Suíça",                                "grupo": "abdomen" },
+    "agachamento_smith":             { "nome": "Agachamento no Smith",                                 "grupo": "quadriceps" },
+    "levantamento_terra":            { "nome": "Levantamento Terra",                                   "grupo": "posteriores" },
+    "pulldown_polia_alta":           { "nome": "Pull Down na Polia Alta",                              "grupo": "costas" },
+    "triceps_frances_polia_corda":   { "nome": "Tríceps Francês na Polia com Corda",                   "grupo": "triceps" },
+    "mesa_flexora":                  { "nome": "Mesa Flexora",                                         "grupo": "posteriores" },
+    "remada_banco_longo_supinada":   { "nome": "Remada na Máquina de Banco Longo com Pegada Supinada", "grupo": "costas" },
+    "cadeira_abdutora":              { "nome": "Cadeira Abdutora",                                     "grupo": "gluteos" },
+    "elevacao_pelvica_maquina":      { "nome": "Elevação Pélvica na Máquina",                          "grupo": "gluteos" }
+  },
+  "fichas": [
+    {
+      "letra": "A",
+      "nome": "Treino A",
+      "itens": [
+        { "ex": "puxada_media_supinada",     "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "supino_reto_maquina",       "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_extensora",         "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "rosca_maquina_45_supinada", "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "panturrilha_sentado",       "series": 3, "reps": [20, 25], "unidade": "rep", "descanso": 60 },
+        { "ex": "abdominal_maquina",         "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
+        { "ex": "peck_deck_invertido",       "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "triceps_maquina",           "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "elevacao_lateral_polia",    "series": 3, "reps": [10, 12], "unidade": "rep", "descanso": 90 }
+      ]
+    },
+    {
+      "letra": "B",
+      "nome": "Treino B",
+      "itens": [
+        { "ex": "supino_reto_barra",          "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_flexora",            "series": 3, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "puxada_media_supinada",      "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "desenvolvimento_maquina",    "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "leg_press_45",               "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "triceps_maquina",            "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "peck_deck_invertido",        "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "panturrilha_leg_horizontal", "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
+        { "ex": "peck_deck_polia_media",      "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "prancha_bola_suica",         "series": 2, "reps": [30, 60], "unidade": "s",   "descanso": 60 },
+        { "ex": "agachamento_smith",          "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 }
+      ]
+    },
+    {
+      "letra": "C",
+      "nome": "Treino C",
+      "itens": [
+        { "ex": "peck_deck_polia_media",       "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "levantamento_terra",          "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "pulldown_polia_alta",         "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_extensora",           "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "triceps_frances_polia_corda", "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "mesa_flexora",                "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "panturrilha_leg_horizontal",  "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
+        { "ex": "peck_deck_invertido",         "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "prancha_bola_suica",          "series": 2, "reps": [30, 60], "unidade": "s",   "descanso": 60 },
+        { "ex": "remada_banco_longo_supinada", "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_abdutora",            "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "elevacao_pelvica_maquina",    "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 }
+      ]
+    }
+  ]
+}
+</script>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const D=JSON.parse($("#fichas-data").textContent);
+const G=D.grupos,X=D.exercicios;
+const exOf=it=>X[it.ex], grOf=it=>G[X[it.ex].grupo];
+const fmtDate=iso=>{const [y,m,d]=iso.split("-");return d+"/"+m+"/"+y;};
+// "3×8–10" · prancha em segundos: "2×30–60 s"
+const range=it=>it.reps[0]===it.reps[1]?String(it.reps[0]):it.reps[0]+"–"+it.reps[1];
+const presc=it=>`<small>${it.series}×</small>${range(it)}${it.unidade==="s"?'<small> s</small>':""}`;
+const prescTxt=it=>`${it.series}×${range(it)}${it.unidade==="s"?" s":""}`;
+
+// grupos na ordem em que aparecem na ficha
+function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=X[it.ex].grupo;if(!out.includes(g))out.push(g);});return out;}
+function setsOf(f){return f.itens.reduce((a,it)=>a+it.series,0);}
+function restsOf(f){return [...new Set(f.itens.map(it=>it.descanso))].sort((a,b)=>a-b);}
+
+function fichaHtml(f){
+  const gs=groupsOf(f),rs=restsOf(f);
+  let h=`<div class="card"><div class="fhead"><div class="letter">${esc(f.letra)}</div><div><h3>${esc(f.nome)}</h3>
+    <div class="muted" style="font-size:12.5px">descanso ${rs.map(r=>`<span class="num">${r}</span> s`).join(" ou ")}</div></div></div>
+    <div class="kpis"><div class="kpi"><b class="num">${f.itens.length}</b><span>exercícios</span></div>
+    <div class="kpi"><b class="num">${setsOf(f)}</b><span>séries</span></div>
+    <div class="kpi"><b class="num">${gs.length}</b><span>grupos</span></div></div>
+    <div class="chips">${gs.map(g=>`<span class="chip"><i class="dot" style="background:${G[g].cor}"></i>${esc(G[g].nome)}</span>`).join("")}</div></div>`;
+  f.itens.forEach((it,i)=>{const g=grOf(it);
+    h+=`<div class="ex" style="--g:${g.cor}"><div class="n num">${i+1}</div>
+      <div><div class="nm">${esc(exOf(it).nome)}</div><div class="gr"><i class="dot" style="background:${g.cor}"></i>${esc(g.nome)}</div></div>
+      <div class="pres"><div class="sr num">${presc(it)}</div><div class="rest"><span class="num">${it.descanso}</span> s descanso</div></div></div>`;});
+  return h;
+}
+
+function resumoHtml(){
+  const F=D.fichas,order=Object.keys(G);
+  // séries por grupo × ficha
+  const tab={};order.forEach(g=>tab[g]=F.map(()=>0));
+  F.forEach((f,fi)=>f.itens.forEach(it=>{tab[X[it.ex].grupo][fi]+=it.series;}));
+  let h=`<div class="card"><h2>Séries por grupo muscular</h2><table><thead><tr><th>Grupo</th>${F.map(f=>`<th>${esc(f.letra)}</th>`).join("")}<th>Ciclo</th></tr></thead><tbody>`;
+  order.filter(g=>tab[g].some(v=>v)).sort((a,b)=>tab[b].reduce((x,y)=>x+y,0)-tab[a].reduce((x,y)=>x+y,0)).forEach(g=>{
+    const tot=tab[g].reduce((a,b)=>a+b,0);
+    h+=`<tr><td><span style="display:inline-flex;align-items:center;gap:7px"><i class="dot" style="background:${G[g].cor}"></i>${esc(G[g].nome)}</span></td>${tab[g].map(v=>`<td class="num${v?"":" z"}">${v||"·"}</td>`).join("")}<td class="num"><b>${tot}</b></td></tr>`;});
+  const tf=F.map(setsOf);
+  h+=`</tbody><tfoot><tr><td>Total</td>${tf.map(v=>`<td class="num">${v}</td>`).join("")}<td class="num">${tf.reduce((a,b)=>a+b,0)}</td></tr></tfoot></table>
+    <div class="note">“Ciclo” soma uma passada por A, B e C. Para séries por <b>semana</b>, multiplique pela frequência com que cada ficha cai na semana (depende do ciclo de treino configurado no Control).</div></div>`;
+  // exercícios que aparecem em mais de uma ficha
+  const seen={};F.forEach(f=>f.itens.forEach(it=>{(seen[it.ex]=seen[it.ex]||[]).push(f.letra+" "+prescTxt(it));}));
+  const rep=Object.keys(seen).filter(k=>seen[k].length>1);
+  h+=`<div class="card"><h2>Exercícios em mais de uma ficha</h2><ul class="rep-list">${rep.map(k=>`<li><span>${esc(X[k].nome)}</span><span class="num muted">${seen[k].map(esc).join(" · ")}</span></li>`).join("")}</ul></div>`;
+  h+=`<div class="actions"><button class="btn" onclick="window.print()">Imprimir as três fichas</button></div>`;
+  return h;
+}
+
+function printHtml(){
+  return D.fichas.map(f=>`<div class="pficha"><h2>${esc(f.nome)}</h2>
+    <div class="meta">${f.itens.length} exercícios · ${setsOf(f)} séries · ${groupsOf(f).map(g=>esc(G[g].nome)).join(", ")} · vigente desde ${fmtDate(D.vigente_desde)}</div>
+    <table class="ptab"><thead><tr><th>#</th><th>Exercício</th><th>Grupo</th><th>Séries×reps</th><th>Desc.</th><th>Carga<br>sem 1</th><th>Carga<br>sem 2</th><th>Carga<br>sem 3</th><th>Carga<br>sem 4</th></tr></thead><tbody>
+    ${f.itens.map((it,i)=>{const g=grOf(it);return `<tr><td>${i+1}</td><td class="l">${esc(exOf(it).nome)}</td><td class="l"><i class="gm" style="background:${g.cor}"></i>${esc(g.nome)}</td><td>${prescTxt(it)}</td><td>${it.descanso} s</td><td class="w"></td><td class="w"></td><td class="w"></td><td class="w"></td></tr>`;}).join("")}
+    </tbody></table><div class="pfoot">Anote a carga usada na última série válida (kg) e, se quiser, as reps: ex. “40 / 10”.</div></div>`).join("");
+}
+
+const TABS=[...D.fichas.map(f=>({id:f.letra,label:"Treino "+f.letra})),{id:"resumo",label:"Resumo"}];
+function show(id){
+  if(!TABS.some(t=>t.id===id))id=TABS[0].id;
+  [...$("#tabs").children].forEach(b=>b.classList.toggle("on",b.dataset.id===id));
+  const f=D.fichas.find(x=>x.letra===id);
+  $("#screen").innerHTML=f?fichaHtml(f):resumoHtml();
+  if(location.hash.slice(1)!==id)history.replaceState(null,"","#"+id);
+  window.scrollTo(0,0);
+}
+$("#tabs").innerHTML=TABS.map(t=>`<button type="button" data-id="${t.id}">${esc(t.label)}</button>`).join("");
+$("#tabs").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.id);};
+window.addEventListener("hashchange",()=>show(location.hash.slice(1)));
+$("#sub").textContent="vigentes desde "+fmtDate(D.vigente_desde)+" · "+D.fichas.map(f=>f.letra).join(" · ")+" · "+D.fichas.reduce((a,f)=>a+f.itens.length,0)+" exercícios";
+$("#print").innerHTML=printHtml();
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
