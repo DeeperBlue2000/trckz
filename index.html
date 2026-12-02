@@ -290,9 +290,10 @@ body.restopen .toast{bottom:auto;top:calc(60px + env(safe-area-inset-top))}
 <!-- ============ DADOS ============ -->
 <section class="view" id="v-dados">
   <div id="backupBox"></div>
+  <div class="card" id="syncBox"></div>
   <div class="card">
     <h2>Backup</h2>
-    <div class="muted" style="font-size:13px">Os treinos ficam <b>só neste aparelho</b> até a sincronização (fase 3). Exporte um backup de vez em quando.</div>
+    <div class="muted" style="font-size:13px">Sem a sincronização (acima), os treinos ficam <b>só neste aparelho</b>. Com ela, um backup seu ainda protege contra exclusões por engano.</div>
     <div class="row2" style="margin-top:12px">
       <button class="btn btn-ghost btn-sm" id="btnExport">Exportar JSON</button>
       <button class="btn btn-ghost btn-sm" id="btnImport">Importar JSON</button>
@@ -326,7 +327,7 @@ body.restopen .toast{bottom:auto;top:calc(60px + env(safe-area-inset-top))}
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v1.50</div>
+  <div class="foot" id="verFooter">Tracker · v1.60</div>
 </section>
 </main>
 
@@ -1049,7 +1050,7 @@ function anchorTrend(exId,letra,sessoes){
   return {caindo:mesma&&b.x.reps<a.x.reps&&c.x.reps<b.x.reps,n:3,kg:c.x.kg,reps:[a.x.reps,b.x.reps,c.x.reps],datas:[a.s.data,b.s.data,c.s.data]};
 }
 // Gatilhos do Guia §9.8 — qualquer um ativo sugere deload. Cada um traz a evidência (sessões ou valores).
-function deloadTriggers(sessoes,fichas,now){
+function deloadTriggers(sessoes,fichas,now,noites){
   const fins=(sessoes||[]).filter(s=>s&&s.fim&&s.inicio<=now).sort((a,b)=>b.inicio-a.inicio),out=[];
   // 1) reps caindo em 2 âncoras por 2 ciclos
   const tr=(fichas||[]).filter(f=>f.ancora).map(f=>({f,t:anchorTrend(f.ancora,f.letra,fins)}));
@@ -1069,8 +1070,10 @@ function deloadTriggers(sessoes,fichas,now){
   const b0=bloco(0),b1=bloco(1),med=v=>v.reduce((a,c)=>a+c,0)/v.length;
   out.push({id:"motivacao",nome:"Motivação ≤ 2 por 2 ciclos",ativo:b0.length>0&&b1.length>0&&med(b0)<=2&&med(b1)<=2,disponivel:true,
     evid:[b1,b0].filter(v=>v.length).map(v=>Math.round(med(v)*10)/10),falta:(b0.length?0:1)+(b1.length?0:1)});
-  // 5) FC de repouso ≥ 5 bpm acima da média de 7 dias por ≥ 3 dias — vem do Control (F6, C3)
-  out.push({id:"fc",nome:"FC de repouso +5 bpm por 3 dias",ativo:false,disponivel:false,evid:[],falta:null});
+  // 5) FC de repouso ≥ 5 bpm acima da média de 7 dias por ≥ 3 dias — FC mínima no sono, lida do Control (C3)
+  const fc=noites?trFcTrigger(noites,now):null;
+  out.push(fc?{id:"fc",nome:"FC de repouso +5 bpm por 3 dias",ativo:fc.ativo,disponivel:true,evid:fc.ultimas,falta:fc.falta,base:fc.base}
+    :{id:"fc",nome:"FC de repouso +5 bpm por 3 dias",ativo:false,disponivel:false,evid:[],falta:null});
   return out;
 }
 // Deload ativo em `now`: períodos {inicio:"AAAA-MM-DD", fim:"AAAA-MM-DD"} (inclusivos)
@@ -1226,12 +1229,134 @@ function fichasDeSessoes(sessoes){
   for(const s of [...(sessoes||[])].sort((a,b)=>b.inicio-a.inicio))if(!out[s.ficha])out[s.ficha]={letra:s.ficha,nome:s.nome,itens:s.itens.map(it=>Object.assign({ex:it.ex},it.plan))};
   return Object.values(out).sort((a,b)=>a.letra<b.letra?-1:1);
 }
+
+// ======================= F6 · ponte com o Control =======================
+// ---------- C1 · mesclagem de 3 vias (mesma regra do merge3 do Control, F3.9) ----------
+// Iguais nos dois lados → mantém · só um lado mudou → vale esse lado · arrays de registros → por id · objetos → campo a
+// campo · apagado num lado × editado no outro → mantém a edição · conflito real no mesmo campo → pref ("l" ou "r").
+function trStable(v){
+  if(v===undefined)return "~u";if(v===null||typeof v!=="object")return JSON.stringify(v);
+  if(Array.isArray(v))return "["+v.map(trStable).join(",")+"]";
+  return "{"+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+":"+trStable(v[k])).join(",")+"}";
+}
+const trSame=(a,b)=>trStable(a)===trStable(b);
+const trKeyOf=o=>o&&typeof o==="object"&&!Array.isArray(o)&&o.id!=null?"id:"+o.id:null;
+const trKeyed=a=>Array.isArray(a)&&a.length>0&&a.every(o=>trKeyOf(o)!=null);
+const trIsObj=v=>!!v&&typeof v==="object"&&!Array.isArray(v);
+const trClone=v=>v===undefined?undefined:JSON.parse(JSON.stringify(v));
+function trMerge3(b,l,r,pref){
+  if(trSame(l,r))return trClone(l);
+  if(trSame(l,b))return trClone(r);
+  if(trSame(r,b))return trClone(l);
+  const lk=Array.isArray(l)&&(l.length===0||trKeyed(l)),rk=Array.isArray(r)&&(r.length===0||trKeyed(r));
+  if(lk&&rk&&(trKeyed(l)||trKeyed(r))){
+    const map=a=>{const m=new Map();(Array.isArray(a)?a:[]).forEach(o=>{const k=trKeyOf(o);if(k)m.set(k,o);});return m;};
+    const B=map(b),L=map(l),R=map(r),out=[],seen=new Set();
+    [...L.keys(),...R.keys()].forEach(k=>{if(seen.has(k))return;seen.add(k);const v=trMerge3(B.get(k),L.get(k),R.get(k),pref);if(v!==undefined)out.push(v);});
+    return out;
+  }
+  if(trIsObj(l)&&trIsObj(r)){
+    const out={},bb=trIsObj(b)?b:{};
+    new Set([...Object.keys(l),...Object.keys(r)]).forEach(k=>{const v=trMerge3(bb[k],l[k],r[k],pref);if(v!==undefined)out[k]=v;});
+    return out;
+  }
+  if(l===undefined)return trClone(r);
+  if(r===undefined)return trClone(l);
+  return trClone(pref==="l"?l:r);
+}
+
+// ---------- C1 · motor de sincronização (offline-first; testado com cliente falso) ----------
+// Uma linha por usuário em o.table (tracker_data), RLS por user_id. Chaves locais com o.prefix (tracker_sb_…):
+// pending = há mudança local não enviada · seen = _syncTs remoto da última sincronização · base = documento dessa
+// sincronização (base da mesclagem). Remoto mudou desde "seen": sem pendência → adota o remoto; com pendência (ou
+// primeira vez com dados dos dois lados) → mescla de 3 vias e envia. Aparelho sem dados na primeira vez → adota.
+// o = {client, table, prefix, storage:{get,set,del}, user() → Promise<{id}|null>, getDb(), adopt(doc, "remoto"|"mesclado"),
+//      isEmpty(doc), device, onState(estado)}. Só usa select e upsert em o.table.
+function trSync(o){
+  const K={pend:o.prefix+"pending",seen:o.prefix+"seen",base:o.prefix+"base",ok:o.prefix+"lastok"},S=o.storage;
+  let inFlight=false,again=false;
+  const st={err:false,lastOk:+S.get(K.ok)||0,user:null};
+  const pending=()=>!!S.get(K.pend);
+  const state=()=>({err:st.err,lastOk:st.lastOk,pending:pending(),busy:inFlight,user:st.user});
+  const emit=()=>{if(o.onState)o.onState(state());};
+  const base=()=>{try{return JSON.parse(S.get(K.base)||"null");}catch(e){return null;}};
+  const settle=d=>{S.set(K.seen,String(d._syncTs||0));S.set(K.base,JSON.stringify(d));};
+  async function remoteTs(u){
+    const {data,error}=await o.client.from(o.table).select("ts:data->_syncTs").eq("user_id",u.id).maybeSingle();
+    if(error)throw error;return data?String(data.ts??0):null;
+  }
+  async function pull(u){
+    const {data,error}=await o.client.from(o.table).select("data").eq("user_id",u.id).maybeSingle();
+    if(error)throw error;return data?data.data:null;
+  }
+  // resultado: "nada" · "enviado" · "remoto" (adotou) · "mesclado" (mesclou e enviou) · "sem login" · "erro" · "ocupado"
+  async function sync(){
+    if(inFlight){again=true;return "ocupado";}
+    inFlight=true;again=false;emit();let res="nada";
+    try{
+      const u=await o.user();st.user=u||null;if(!u){res="sem login";return res;}
+      const rts=await remoteTs(u),seen=S.get(K.seen);
+      let send=pending()||rts===null;
+      if(rts!==null&&rts!==seen){
+        const r=await pull(u);
+        if(r){
+          const l=o.getDb();
+          if((seen===null&&o.isEmpty(l))||(seen!==null&&!pending())){S.del(K.pend);settle(r);o.adopt(trClone(r),"remoto");res="remoto";send=false;}
+          else{
+            const m=trMerge3(seen===null?null:base(),l,r,(l._syncTs||0)>=(r._syncTs||0)?"l":"r");
+            S.set(K.seen,String(r._syncTs||0));o.adopt(m,"mesclado");res="mesclado";send=true;
+          }
+        }
+      }
+      if(send){
+        const d=trClone(o.getDb());
+        const {error}=await o.client.from(o.table).upsert({user_id:u.id,data:d,updated_by_device:o.device||null},{onConflict:"user_id"});
+        if(error)throw error;
+        settle(d);if((o.getDb()._syncTs||0)===(d._syncTs||0))S.del(K.pend);
+        if(res==="nada")res="enviado";
+      }
+      st.err=false;st.lastOk=Date.now();S.set(K.ok,String(st.lastOk));
+      return res;
+    }catch(e){st.err=true;res="erro";return res;}
+    finally{inFlight=false;emit();if(again&&res!=="erro"){again=false;sync();}}
+  }
+  return {sync,state,pending,markDirty(){S.set(K.pend,"1");emit();},
+    reset(){[K.pend,K.seen,K.base,K.ok].forEach(k=>S.del(k));st.lastOk=0;st.err=false;st.user=null;emit();}};
+}
+
+// ---------- C3 · o que o Tracker lê do Control (somente leitura) ----------
+// Do diário do Control só saem sono (h e qualidade), FC média e mínima no sono e VFC; da biometria, o último peso.
+// Nada de protocolo (fase, aplicações, exames). Guarda os últimos `dias` dias.
+function trCtlExtract(daily,bio,now,dias){
+  dias=dias||45;const de=dayKey(now-dias*864e5),ate=dayKey(now),noites={},num=v=>typeof v==="number"&&isFinite(v)?v:null;
+  for(const k of Object.keys(daily||{})){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||k<de||k>ate)continue;const d=daily[k]||{};
+    const n={sono:num(d.sleepH),q:num(d.sleepQ),fc:num(d.sleepHr),fcMin:num(d.sleepHrMin),vfc:num(d.sleepHrv)};
+    if(Object.values(n).some(v=>v!=null))noites[k]=n;
+  }
+  let peso=null;
+  for(const b of Array.isArray(bio)?bio:[]){const kg=num(b&&b.weight),dt=b&&typeof b.date==="string"?b.date.slice(0,10):null;
+    if(kg&&dt&&(!peso||dt>peso.data))peso={data:dt,kg};}
+  return {noites,peso};
+}
+// Guia §9.8: FC de repouso ≥ 5 bpm acima da média de 7 dias por ≥ 3 dias. FC de repouso = FC mínima no sono (relógio).
+// Janela = hoje e os 2 dias anteriores; média = os 7 dias antes da janela (pelo menos 5 com registro).
+function trFcTrigger(noites,now){
+  const k=d=>dayKey(now-d*864e5),fc=d=>{const n=(noites||{})[k(d)];return n&&n.fcMin!=null?n.fcMin:null;};
+  const ant=[3,4,5,6,7,8,9].map(fc).filter(v=>v!=null),ultimas=[2,1,0].map(d=>({dia:k(d),fc:fc(d)}));
+  const base=ant.length>=5?Math.round(ant.reduce((a,b)=>a+b,0)/ant.length*10)/10:null;
+  const faltaBase=Math.max(0,5-ant.length),faltaJan=ultimas.filter(u=>u.fc==null).length;
+  const ativo=base!=null&&!faltaJan&&ultimas.every(u=>u.fc>=base+5);
+  return {ativo,base,ultimas,falta:faltaBase||faltaJan?{base:faltaBase,janela:faltaJan}:null};
+}
+// sono de hoje para o pré-treino (C3): a noite registrada no Control com a data de hoje
+function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:null;return n&&n.sono!=null?n.sono:null;}
 </script>
 
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="1.50";
+const APP_VERSION="1.60";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -1309,9 +1434,11 @@ function migrate(r){
 function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.schemaVersion)return migrate(raw);}catch(e){}return fresh();}
 let db=load(), lastSnap=0;
 function save(){
+  db._syncTs=Date.now();
   try{localStorage.setItem(KEY,JSON.stringify(db));}
   catch(e){toast("Não foi possível salvar neste aparelho — exporte um backup");}
   const now=Date.now();if(now-lastSnap>120000){lastSnap=now;pushSnap();}
+  syncDirty();
 }
 function pushSnap(){
   try{
@@ -1371,7 +1498,7 @@ const regName=k=>(PRE_REGIOES.find(r=>r[0]===k)||[k,k])[1].toLowerCase();
 function preSummary(p){
   if(!p||!preSignals(p).filled)return "";
   const out=[],d=p.dor||{};
-  if(p.sono!=null)out.push(`<span class="num">${fmtN(p.sono,Number.isInteger(p.sono)?0:1)}</span> h de sono`);
+  if(p.sono!=null)out.push(`<span class="num">${fmtN(p.sono,Number.isInteger(p.sono)?0:1)}</span> h de sono${p.sonoCtl?" (do Control)":""}`);
   if(p.plantao)out.push("pós-plantão");
   if(p.recup!=null)out.push(`recuperação <span class="num">${p.recup}</span>/10`);
   if(p.motiv!=null)out.push(`motivação <span class="num">${p.motiv}</span>/5`);
@@ -1408,7 +1535,15 @@ function preCard(){
       <div class="dor">${PRE_REGIOES.map(([k,n])=>`<label><span>${n}</span><select data-pre="dor" data-r="${k}" aria-label="Dor no ${n.toLowerCase()} (0–10)">${Array.from({length:11},(_,v)=>`<option value="${v}"${(d[k]||0)===v?" selected":""}>${v}</option>`).join("")}</select></label>`).join("")}</div>
       <div class="row2" style="margin-top:12px"><button type="button" class="btn btn-sm" data-act="preopen">Pronto</button><button type="button" class="btn btn-ghost btn-sm" data-act="preclear">Limpar</button></div>`;
   }
-  return h+preAlerts(p)+SAFETY+"</div>";
+  return h+ctlPreLine()+preAlerts(p)+SAFETY+"</div>";
+}
+// C3: o que o Control registrou da noite de hoje (só leitura)
+function ctlPreLine(){
+  const n=ctl&&ctl.noites?ctl.noites[dayKey(Date.now())]:null;if(!n)return "";
+  const o=[];if(n.sono!=null)o.push(`sono <span class="num">${fmtN(n.sono,Number.isInteger(n.sono)?0:1)}</span> h`);
+  if(n.fc!=null||n.fcMin!=null)o.push(`FC no sono <span class="num">${n.fc!=null?n.fc:"—"}</span>${n.fcMin!=null?` (mín <span class="num">${n.fcMin}</span>)`:""} bpm`);
+  if(n.vfc!=null)o.push(`VFC <span class="num">${n.vfc}</span> ms`);
+  return o.length?`<div class="note">Do Control, noite de hoje: ${o.join(" · ")}.</div>`:"";
 }
 // P2: papel de cada ficha (configurável em Dados; padrão do Guia §9.3)
 const papelOf=l=>PAPEIS[db.settings.papelFicha[l]]?db.settings.papelFicha[l]:(PAPEL_PADRAO[l]||"forte");
@@ -1463,7 +1598,7 @@ function resumoCard(){
 }
 function backupCard(){
   const n=backupDue(db.sessoes,db.settings.ultimoBackup);if(!n)return "";
-  return `<div class="card backup"><div style="font-size:13.5px"><b class="num">${n}</b> treinos desde o último backup${db.settings.ultimoBackup?" ("+fmtDay(dayKey(db.settings.ultimoBackup))+")":""}. Os dados vivem só neste aparelho.</div>
+  return `<div class="card backup"><div style="font-size:13.5px"><b class="num">${n}</b> treinos desde o último backup${db.settings.ultimoBackup?" ("+fmtDay(dayKey(db.settings.ultimoBackup))+")":""}. ${_sbUser&&syncSt.lastOk&&!syncSt.err?"A nuvem guarda uma cópia, mas um backup seu protege contra exclusões por engano.":"Os dados vivem só neste aparelho."}</div>
     <button type="button" class="btn btn-ghost btn-sm" data-act="backup" style="margin-top:10px">Exportar backup agora</button></div>`;
 }
 
@@ -1681,7 +1816,7 @@ $("#treinoBox").addEventListener("change",e=>{
   if(el.dataset.pre){ // pré-treino (antes ou durante a sessão)
     const p=preTarget(true),k=el.dataset.pre;
     if(k==="dor")p.dor[el.dataset.r]=+el.value;
-    else{const v=parseNum(el.value),lim=k==="sono"?24:600;
+    else{const v=parseNum(el.value),lim=k==="sono"?24:600;if(k==="sono")delete p.sonoCtl;
       if(el.value.trim()!==""&&(v==null||v<0||v>lim)){toast(k==="sono"?"Sono entre 0 e 24 h":"Minutos fora do esperado");el.value="";p[k]=null;}
       else p[k]=v;}
     save();
@@ -1861,7 +1996,9 @@ function cargaCard(now){
 }
 // ---------- P4 · deload por critério ----------
 function trigEvid(t){
-  if(!t.disponivel)return "vem do Control (fase F6)";
+  if(!t.disponivel)return "vem do Control: entre em Dados › Sincronização com o mesmo e-mail do Control";
+  if(t.id==="fc"){const f=t.falta,ult=t.evid.map(u=>u.fc==null?"—":u.fc).join(" · ");
+    return (t.base!=null?`média de 7 dias ${fmtN(t.base,1)} bpm · últimos 3 dias: ${ult}`:`últimos 3 dias: ${ult}`)+(f?" · faltam "+[f.base?f.base+(f.base===1?" noite":" noites")+" com FC para a média":"",f.janela?f.janela+(f.janela===1?" noite":" noites")+" nos últimos 3 dias":""].filter(Boolean).join(" e "):"")+" (FC mínima no sono, do Control)";}
   if(t.id==="ancoras")return t.evid.length?t.evid.map(e=>`${e.letra}: ${esc(exName(e.ex))} ${fmtKg(e.kg)} kg · ${e.reps.join(" → ")}`).join("; "):(t.falta?`${t.falta} ${t.falta===1?"âncora ainda sem":"âncoras ainda sem"} 3 sessões`:"nenhum âncora caindo");
   if(t.id==="teste")return t.evid.length?t.evid.map(e=>`${fmtDay(e.data)} ${e.nivel}`).join(" · ")+(t.falta?` · ${t.falta===1?"falta":"faltam"} ${t.falta}`:""):"nenhum teste registrado no A";
   if(t.id==="dor")return t.evid.length?t.evid.map(e=>`${regName(e.regiao)} ${e.valores.join(" e ")} (${e.datas.map(fmtDay).join(", ")})`).join("; "):(t.falta?"precisa de 2 sessões com pré-treino":"sem dor > 3 persistente");
@@ -1869,7 +2006,7 @@ function trigEvid(t){
   return "";
 }
 function deloadCard(now){
-  const tr=deloadTriggers(db.sessoes,FICHAS,now),dl=deloadAtivo(db.settings.deloads,now),ativos=tr.filter(t=>t.ativo);
+  const tr=deloadTriggers(db.sessoes,FICHAS,now,ctl&&ctl.tem?ctl.noites:null),dl=deloadAtivo(db.settings.deloads,now),ativos=tr.filter(t=>t.ativo);
   const ult=[...db.settings.deloads].sort((a,b)=>a.fim<b.fim?1:-1)[0];
   let h=`<div class="card${ativos.length&&!dl?" backup":""}"><h2><span>Deload por critério</span><span>${dl?"em curso":ativos.length?"gatilho ativo":"sem gatilho"}</span></h2>`;
   if(dl)h+=`<div class="note warn" style="margin-top:0">Deload até ${fmtDay(dl.fim)}. Formato do Guia (§9.8): um ciclo (4 dias) com metade das séries, mesmas cargas, RIR 3–4. A faixa de volume cai pela metade.</div>`;
@@ -2267,7 +2404,7 @@ function renderDados(){
   const iv=db.settings.importV41;
   $("#v41Info").innerHTML=iv?`Última importação do v4.1 (${fmtDay(dayKey(iv.ts))}): arquivo com <span class="num">${iv.noArquivo}</span> sessões · <span class="num">${iv.novas}</span> importadas, <span class="num">${iv.series}</span> séries${iv.repetidas?` · <span class="num">${iv.repetidas}</span> já estavam aqui`:""}${iv.ignoradas?` · <span class="num">${iv.ignoradas}</span> sem séries (versões antigas)`:""}${iv.arquivados?` · <span class="num">${iv.arquivados}</span> exercícios arquivados`:""}.`:"";
   $("#fichasInfo").textContent="Fichas "+LETRAS.join(", ")+" · vigentes desde "+(FD.vigente_desde?fmtDay(FD.vigente_desde)+"/"+FD.vigente_desde.slice(0,4):"—")+" · âncoras: "+FICHAS.map(f=>f.letra+" "+exName(f.ancora)).join(" · ");
-  renderFracTab();renderPapel();renderCalib();
+  renderFracTab();renderPapel();renderCalib();renderSync();
   $("#verFooter").textContent="Tracker · v"+APP_VERSION;
 }
 // R1: tabela de séries fracionadas por músculo, calculada das fichas (fracPlan)
@@ -2387,9 +2524,136 @@ $("#btnWipe").onclick=()=>{
 };
 
 // ============================================================
+// SINCRONIZAÇÃO (C1) e LEITURA DO CONTROL (C3)
+// Mesmo projeto Supabase do Control, tabela própria tracker_data (RLS por user_id). Login por link mágico com sessão
+// em tracker_sb_session — nunca nas chaves control_*. Da control_data só se LÊ (select), nunca se escreve.
+// ============================================================
+const SB_URL="https://ggsevlxwqcbybuybeibz.supabase.co";
+const SB_KEY="sb_publishable_ZefrNwErFR8r3fs6u6y8Yw_purpot0R";   // chave publicável (a mesma do Control; o RLS protege os dados)
+const SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+const SB_SESSION_KEY="tracker_sb_session", CTL_KEY="tracker_ctl", CTL_EVERY=30*60000, SYNC_DEBOUNCE=2000;
+// var (não let): save() pode rodar antes desta linha no boot e só confere se o motor existe
+var _sb=null,_sbUser=null,_sbLib="carregando",syncEng=null,_pushTimer=null,syncSt={err:false,lastOk:0,pending:false,busy:false,user:null};
+let ctl=(()=>{try{return JSON.parse(localStorage.getItem(CTL_KEY)||"null");}catch(e){return null;}})();
+function sbClient(){
+  if(!_sb&&window.supabase)_sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:SB_SESSION_KEY,detectSessionInUrl:true}});
+  return _sb;
+}
+async function sbUser(){const c=sbClient();if(!c)return null;try{const {data:{session}}=await c.auth.getSession();return session?session.user:null;}catch(e){return null;}}
+function trAdoptDoc(doc,motivo){
+  if(motivo==="mesclado")pushSnap();
+  const vazio=!db.sessoes.length;
+  db=migrate(doc);
+  if(motivo==="mesclado")db._syncTs=Date.now();
+  try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}
+  render();if(db.ativa)wakeOn();
+  toast(motivo==="mesclado"?"Treinos de outro aparelho mesclados com os deste ✓":vazio?"Treinos baixados da nuvem ✓":"Atualizado com dados de outro aparelho");
+}
+function syncInit(){
+  const c=sbClient();if(!c){_sbLib="indisponível";return renderSync();}
+  _sbLib="ok";
+  syncEng=trSync({client:c,table:"tracker_data",prefix:"tracker_sb_",device:navigator.userAgent.slice(0,80),
+    storage:{get:k=>localStorage.getItem(k),set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},del:k=>localStorage.removeItem(k)},
+    user:sbUser,getDb:()=>db,isEmpty:d=>!d.sessoes.length&&!d.ativa,adopt:trAdoptDoc,
+    onState:s=>{syncSt=s;renderSync();}});
+  syncSt=syncEng.state();
+  c.auth.onAuthStateChange((ev,session)=>{
+    const u=session?session.user:null,mudou=(u&&u.id)!==(_sbUser&&_sbUser.id);_sbUser=u;
+    if(location.hash.includes("access_token"))history.replaceState(null,"",location.pathname);
+    renderSync();
+    if(u&&mudou){syncNow();ctlFetch(true);}
+  });
+}
+async function syncNow(manual){
+  clearTimeout(_pushTimer);_pushTimer=null;
+  if(!syncEng)return;
+  const r=await syncEng.sync();
+  if(manual)toast(r==="erro"?"Sem conexão — os dados ficam neste aparelho":r==="sem login"?"Entre com o link de acesso primeiro":"Sincronizado ✓");
+}
+// save() chama: marca pendência e envia ~2 s depois do último toque (só com login)
+function syncDirty(){
+  if(!syncEng||!_sbUser)return;
+  syncEng.markDirty();clearTimeout(_pushTimer);_pushTimer=setTimeout(()=>{_pushTimer=null;syncNow();},SYNC_DEBOUNCE);
+}
+document.addEventListener("visibilitychange",()=>{
+  if(!syncEng||!_sbUser)return;
+  if(document.visibilityState==="hidden"){if(syncEng.pending())syncNow();}
+  else{syncNow();ctlFetch(false);}
+});
+window.addEventListener("online",()=>{if(syncEng&&_sbUser)syncNow();});
+// ---- C3: sono, FC no sono, VFC e peso do Control (somente leitura) ----
+async function ctlFetch(force){
+  const c=sbClient();if(!c||!_sbUser)return;
+  if(!force&&ctl&&Date.now()-(ctl.ts||0)<CTL_EVERY)return fillPreSono();
+  try{
+    const {data,error}=await c.from("control_data").select("daily:data->daily,bio:data->biometrics").eq("user_id",_sbUser.id).maybeSingle();
+    if(error)return;
+    ctl=Object.assign(trCtlExtract(data?data.daily:null,data?data.bio:null,Date.now(),45),{ts:Date.now(),tem:!!data});
+    try{localStorage.setItem(CTL_KEY,JSON.stringify(ctl));}catch(e){}
+    fillPreSono();render();
+  }catch(e){}
+}
+// pré-treino: o sono da noite vem do Control quando o campo está vazio (ou já veio de lá); digitar substitui
+function fillPreSono(){
+  const v=trSonoHoje(ctl,Date.now());if(v==null)return;
+  const p=preTarget(false);
+  if(p&&p.sono!=null&&!p.sonoCtl)return;
+  if(p&&p.sonoCtl&&p.sono===v)return;
+  const q=preTarget(true);q.sono=v;q.sonoCtl=true;save();
+}
+// ---- cartão em Dados ----
+const fmtAgo=ts=>{const m=Math.round((Date.now()-ts)/60000);return m<1?"agora":m<60?"há "+m+" min":m<1440?"há "+Math.round(m/60)+" h":fmtDay(dayKey(ts));};
+function renderSync(){
+  const box=$("#syncBox");if(!box)return;
+  let h='<h2><span>Sincronização</span><span>nuvem</span></h2>';
+  if(_sbLib!=="ok"){
+    h+=`<div class="muted" style="font-size:13px">${_sbLib==="carregando"?"Carregando…":"Sem acesso ao serviço de sincronização agora (sem internet?). Os treinos continuam salvos neste aparelho."}</div>`;
+    return void(box.innerHTML=h);
+  }
+  if(!_sbUser){
+    h+=`<div class="muted" style="font-size:13px">Guarde os treinos na nuvem e use o app em mais de um aparelho. Entre com o <b>mesmo e-mail do Control</b>: assim o Tracker também lê de lá o sono, a FC no sono, a VFC e o peso (só leitura).</div>
+      <div class="field"><label for="sbEmail">E-mail</label><input id="sbEmail" type="email" inputmode="email" autocomplete="email" placeholder="voce@exemplo.com"></div>
+      <button type="button" class="btn btn-sm" data-act="sblink" style="margin-top:12px">Enviar link de acesso</button>
+      <div class="note">O link chega por e-mail; abra-o neste aparelho. Treinos já salvos aqui são mesclados com os da nuvem, sem perder nenhum.</div>`;
+    return void(box.innerHTML=h);
+  }
+  const s=syncSt,lin=s.busy?"Sincronizando…":s.err?"Sem conexão — envio pendente":s.pending?"Alterações a enviar":s.lastOk?"Sincronizado "+fmtAgo(s.lastOk):"Ainda não sincronizado";
+  h+=`<div style="font-size:13.5px"><i class="tdot ${s.err||s.pending?"on":""}" style="display:inline-block;margin:0 6px -1px 0;${!s.err&&!s.pending&&s.lastOk?"background:var(--green);border-color:var(--green)":""}"></i>${lin}</div>
+    <div class="muted" style="font-size:12.5px;margin-top:4px">Conectado como ${esc(_sbUser.email||"—")}</div>
+    <div class="row2" style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" data-act="sbnow">Sincronizar agora</button><button type="button" class="btn btn-ghost btn-sm" data-act="sbout">Sair</button></div>`;
+  const n=ctl&&ctl.noites?Object.keys(ctl.noites).length:0;
+  h+=`<div class="note">Do Control (só leitura): ${!ctl?"ainda não lido":!ctl.tem?"nenhum dado do Control neste e-mail":`<span class="num">${n}</span> ${n===1?"noite":"noites"} com sono/FC/VFC nos últimos 45 dias${ctl.peso?` · peso <span class="num">${fmtN(ctl.peso.kg,1)}</span> kg (${fmtDay(ctl.peso.data)})`:""} · lido ${fmtAgo(ctl.ts)}`}. Nada de protocolo é lido.</div>`;
+  box.innerHTML=h;
+}
+$("#syncBox").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act;
+  if(a==="sblink"){
+    const em=($("#sbEmail").value||"").trim();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return toast("Confira o e-mail");
+    const c=sbClient();if(!c)return;b.disabled=true;
+    try{const {error}=await c.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});if(error)throw error;toast("Link enviado — abra o e-mail neste aparelho");}
+    catch(err){toast("Não foi possível enviar o link agora");}
+    b.disabled=false;return;
+  }
+  if(a==="sbnow"){syncNow(true);ctlFetch(true);return;}
+  if(a==="sbout"){
+    const c=sbClient();try{await c.auth.signOut();}catch(err){}
+    _sbUser=null;if(syncEng)syncEng.reset();ctl=null;localStorage.removeItem(CTL_KEY);renderSync();render();
+    toast("Saiu da sincronização — os treinos continuam neste aparelho");
+  }
+});
+function loadSbLib(){
+  if(!/^https?:$/.test(location.protocol)){_sbLib="indisponível";return renderSync();}
+  const sc=document.createElement("script");sc.src=SB_LIB;sc.async=true;
+  sc.onload=syncInit;sc.onerror=()=>{_sbLib="indisponível";renderSync();};
+  document.head.appendChild(sc);
+}
+
+// ============================================================
 // BOOT
 // ============================================================
+fillPreSono();
 render();
+loadSbLib();
 if(db.ativa)wakeOn();
 // PWA: manifest + ícone gerados em runtime; service worker só em http(s)
 (function(){
