@@ -138,6 +138,33 @@ nav button.on{color:var(--act-soft)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
 .toast button{flex:none;background:#0a2018;color:var(--green);border:0;padding:6px 12px;border-radius:20px;font-weight:600;font-size:12.5px}
 a{color:var(--act-soft)}
+
+/* F1 · pré-treino, segurança, backup, editor, tabela de séries */
+.note.safety{color:var(--txt);border-left:3px solid var(--amber);padding:2px 0 2px 9px;margin-top:12px}
+.preline{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:10px}
+.lnk{flex:none;min-height:48px;margin:-14px -6px -14px 0;padding:0 8px;border:0;background:transparent;color:var(--act-soft);font-weight:600;font-size:13px}
+.prerow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}
+.prerow .field{margin-top:0}
+.plbl{font-size:12px;margin:14px 0 6px}
+.pse.pse5{grid-template-columns:repeat(5,1fr)}
+.dor{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.dor label{display:grid;gap:4px;font-size:11px;color:var(--muted);text-align:center}
+.dor select{width:100%;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel-2);text-align:center;font-family:"IBM Plex Mono",monospace;font-size:16px;appearance:none;-webkit-appearance:none;padding:0 4px}
+.dor select:focus{outline:0;border-color:var(--act)}
+.card.backup{border-color:var(--amber)}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.row3 .tgl{padding:0 6px}
+.edtime{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 8px}
+.edtime .field:first-child{grid-column:1/-1}
+.edtime input{min-width:0;padding:0 8px;font-family:"IBM Plex Mono",monospace;font-size:15px}
+.set.auto .sn{color:var(--txt);font-weight:600}
+.scroll{overflow-x:auto}
+.ftab{width:100%;border-collapse:collapse;font-size:12.5px}
+.ftab th{font-size:11px;font-weight:600;color:var(--muted);text-align:right;padding:4px 4px 6px;border-bottom:1px solid var(--line)}
+.ftab th:first-child,.ftab td:first-child{text-align:left}
+.ftab td{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.ftab td:first-child .dot{margin-right:6px}
+.ftab td.z{color:#6B7480}
 </style>
 </head>
 <body>
@@ -152,6 +179,7 @@ a{color:var(--act-soft)}
 
 <!-- ============ DADOS ============ -->
 <section class="view" id="v-dados">
+  <div id="backupBox"></div>
   <div class="card">
     <h2>Backup</h2>
     <div class="muted" style="font-size:13px">Os treinos ficam <b>só neste aparelho</b> até a sincronização (fase 3). Exporte um backup de vez em quando.</div>
@@ -161,6 +189,8 @@ a{color:var(--act-soft)}
     </div>
     <input type="file" id="fileImport" accept="application/json,.json,.txt" style="display:none">
     <div class="note" id="dataInfo"></div>
+    <div class="note">Importar aceita o backup do Tracker (substitui os dados deste aparelho) ou o backup JSON do app antigo, <b>Tracker v4.1</b> (acrescenta as sessões antigas; exercícios que saíram das fichas ficam como "arquivados").</div>
+    <div class="note" id="v41Info"></div>
   </div>
   <div class="card">
     <h2>Fim do descanso</h2>
@@ -176,10 +206,15 @@ a{color:var(--act-soft)}
     <a class="btn btn-ghost btn-sm" style="display:grid;place-items:center;text-decoration:none;margin-top:12px" href="fichas/Fichas_Treino.html">Abrir fichas (consulta e impressão)</a>
   </div>
   <div class="card">
+    <h2><span>Séries por músculo nas fichas</span><span>fracionadas</span></h2>
+    <div class="scroll"><table class="ftab" id="fracTab"></table></div>
+    <div class="note">Cada série conta <b>1</b> para o músculo trabalhado diretamente e <b>½</b> para o indireto (séries fracionadas, Pelland 2025 · grau A; o ½ é convenção de contagem). Considera todas as séries com RIR ≤ 2, como prescritas. Semana = ciclo A→B→C→plantão × 1,75. Mapa músculo × exercício a conferir com o Davir; o app não muda a ficha.</div>
+  </div>
+  <div class="card">
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v1.00</div>
+  <div class="foot" id="verFooter">Tracker · v1.10</div>
 </section>
 </main>
 
@@ -201,9 +236,10 @@ a{color:var(--act-soft)}
 <script type="application/json" id="fichas-data">
 {
   "formato": "tracker-fichas",
-  "versao_formato": 1,
+  "versao_formato": 2,
   "vigente_desde": "2026-12-01",
-  "origem": "Transcrito das capturas do app antigo (referencias/fotos_app_antigo/treino_A|B|C.jpeg) em 02/12/2026.",
+  "origem": "Transcrito das capturas do app antigo (referencias/fotos_app_antigo/treino_A|B|C.jpeg) em 02/12/2026; conferido série a série contra a tabela §10 do Guia-Base (C7 panturrilha corrigida de 2 para 3 séries).",
+  "mapa": "Papel por músculo: 1 = série direta, 0.5 = indireta, ausente = 0 (séries fracionadas, Pelland 2025, grau A; regras da revisão 12/2026 §5.3, sem EMG — Vigotsky 2022). classe = I–IV do Guia §9.2. alongado = trabalha o músculo principal em comprimento longo. O músculo principal é o primeiro com papel 1 e define o grupo de cor. ancora = exercício do teste de prontidão (Guia §9.4). Proposta de 02/12/2026, a conferir com o Davir (roadmap, pergunta 3).",
   "grupos": {
     "peito":        { "nome": "Peito",               "cor": "#E07BB0" },
     "costas":       { "nome": "Costas",              "cor": "#00A78B" },
@@ -217,81 +253,103 @@ a{color:var(--act-soft)}
     "panturrilhas": { "nome": "Panturrilhas",        "cor": "#7FA65A" },
     "abdomen":      { "nome": "Abdômen",             "cor": "#8A93A0" }
   },
+  "musculos": {
+    "peito":             { "nome": "Peito",                "grupo": "peito" },
+    "costas":            { "nome": "Costas",               "grupo": "costas" },
+    "trapezio_meio":     { "nome": "Trapézio médio",       "grupo": "costas" },
+    "deltoide_anterior": { "nome": "Deltoide anterior",    "grupo": "ombro_antlat" },
+    "deltoide_medial":   { "nome": "Deltoide medial",      "grupo": "ombro_antlat" },
+    "deltoide_posterior":{ "nome": "Deltoide posterior",   "grupo": "ombro_post" },
+    "biceps":            { "nome": "Bíceps",               "grupo": "biceps" },
+    "triceps":           { "nome": "Tríceps",              "grupo": "triceps" },
+    "antebraco":         { "nome": "Antebraço",            "grupo": "biceps" },
+    "quadriceps":        { "nome": "Quadríceps",           "grupo": "quadriceps" },
+    "isquios":           { "nome": "Posteriores de coxa",  "grupo": "posteriores" },
+    "gluteo":            { "nome": "Glúteo",               "grupo": "gluteos" },
+    "adutores":          { "nome": "Adutores",             "grupo": "quadriceps" },
+    "abdutores":         { "nome": "Abdutores",            "grupo": "gluteos" },
+    "panturrilha":       { "nome": "Panturrilha",          "grupo": "panturrilhas" },
+    "abdomen":           { "nome": "Abdômen",              "grupo": "abdomen" },
+    "eretores":          { "nome": "Eretores da espinha",  "grupo": "posteriores" }
+  },
   "exercicios": {
-    "puxada_media_supinada":         { "nome": "Puxada Média com Pegada Supinada",                     "grupo": "costas" },
-    "supino_reto_maquina":           { "nome": "Supino Reto na Máquina",                               "grupo": "peito" },
-    "cadeira_extensora":             { "nome": "Cadeira Extensora",                                    "grupo": "quadriceps" },
-    "rosca_maquina_45_supinada":     { "nome": "Rosca na Máquina 45° com Pegada Supinada",             "grupo": "biceps" },
-    "panturrilha_sentado":           { "nome": "Panturrilha Sentado",                                  "grupo": "panturrilhas" },
-    "abdominal_maquina":             { "nome": "Abdominal na Máquina",                                 "grupo": "abdomen" },
-    "peck_deck_invertido":           { "nome": "Peck Deck Invertido",                                  "grupo": "ombro_post" },
-    "triceps_maquina":               { "nome": "Tríceps na Máquina",                                   "grupo": "triceps" },
-    "elevacao_lateral_polia":        { "nome": "Elevação Lateral na Polia",                            "grupo": "ombro_antlat" },
-    "supino_reto_barra":             { "nome": "Supino Reto com Barra",                                "grupo": "peito" },
-    "cadeira_flexora":               { "nome": "Cadeira Flexora",                                      "grupo": "posteriores" },
-    "desenvolvimento_maquina":       { "nome": "Desenvolvimento na Máquina",                           "grupo": "ombro_antlat" },
-    "leg_press_45":                  { "nome": "Leg Press 45°",                                        "grupo": "quadriceps" },
-    "panturrilha_leg_horizontal":    { "nome": "Panturrilha no Leg Press Horizontal (180°)",           "grupo": "panturrilhas" },
-    "peck_deck_polia_media":         { "nome": "Peck Deck na Polia Média",                             "grupo": "peito" },
-    "prancha_bola_suica":            { "nome": "Prancha na Bola Suíça",                                "grupo": "abdomen" },
-    "agachamento_smith":             { "nome": "Agachamento no Smith",                                 "grupo": "quadriceps" },
-    "levantamento_terra":            { "nome": "Levantamento Terra",                                   "grupo": "posteriores" },
-    "pulldown_polia_alta":           { "nome": "Pull Down na Polia Alta",                              "grupo": "costas" },
-    "triceps_frances_polia_corda":   { "nome": "Tríceps Francês na Polia com Corda",                   "grupo": "triceps" },
-    "mesa_flexora":                  { "nome": "Mesa Flexora",                                         "grupo": "posteriores" },
-    "remada_banco_longo_supinada":   { "nome": "Remada na Máquina de Banco Longo com Pegada Supinada", "grupo": "costas" },
-    "cadeira_abdutora":              { "nome": "Cadeira Abdutora",                                     "grupo": "gluteos" },
-    "elevacao_pelvica_maquina":      { "nome": "Elevação Pélvica na Máquina",                          "grupo": "gluteos" }
+    "puxada_media_supinada":       { "nome": "Puxada Média com Pegada Supinada",                      "classe": "II",  "alongado": false, "musculos": { "costas": 1, "biceps": 0.5, "trapezio_meio": 0.5 } },
+    "supino_reto_maquina":         { "nome": "Supino Reto na Máquina",                                "classe": "II",  "alongado": false, "musculos": { "peito": 1, "deltoide_anterior": 0.5, "triceps": 0.5 } },
+    "cadeira_extensora":           { "nome": "Cadeira Extensora",                                     "classe": "III", "alongado": true,  "musculos": { "quadriceps": 1 } },
+    "rosca_maquina_45_supinada":   { "nome": "Rosca na Máquina 45° com Pegada Supinada",              "classe": "IV",  "alongado": false, "musculos": { "biceps": 1, "antebraco": 0.5 } },
+    "panturrilha_sentado":         { "nome": "Panturrilha Sentado",                                   "classe": "IV",  "alongado": false, "musculos": { "panturrilha": 1 } },
+    "abdominal_maquina":           { "nome": "Abdominal na Máquina",                                  "classe": "IV",  "alongado": false, "musculos": { "abdomen": 1 } },
+    "peck_deck_invertido":         { "nome": "Peck Deck Invertido",                                   "classe": "IV",  "alongado": false, "musculos": { "deltoide_posterior": 1, "trapezio_meio": 0.5 } },
+    "triceps_maquina":             { "nome": "Tríceps na Máquina",                                    "classe": "IV",  "alongado": false, "musculos": { "triceps": 1 } },
+    "elevacao_lateral_polia":      { "nome": "Elevação Lateral na Polia",                             "classe": "IV",  "alongado": false, "musculos": { "deltoide_medial": 1 } },
+    "supino_reto_barra":           { "nome": "Supino Reto com Barra",                                 "classe": "I",   "alongado": false, "musculos": { "peito": 1, "deltoide_anterior": 0.5, "triceps": 0.5 } },
+    "cadeira_flexora":             { "nome": "Cadeira Flexora",                                       "classe": "III", "alongado": true,  "musculos": { "isquios": 1 } },
+    "desenvolvimento_maquina":     { "nome": "Desenvolvimento na Máquina",                            "classe": "II",  "alongado": false, "musculos": { "deltoide_anterior": 1, "deltoide_medial": 0.5, "triceps": 0.5 } },
+    "leg_press_45":                { "nome": "Leg Press 45°",                                         "classe": "II",  "alongado": false, "musculos": { "quadriceps": 1, "gluteo": 0.5, "adutores": 0.5 } },
+    "panturrilha_leg_horizontal":  { "nome": "Panturrilha no Leg Press Horizontal (180°)",            "classe": "IV",  "alongado": false, "musculos": { "panturrilha": 1 } },
+    "peck_deck_polia_media":       { "nome": "Peck Deck na Polia Média",                              "classe": "III", "alongado": false, "musculos": { "peito": 1 } },
+    "prancha_bola_suica":          { "nome": "Prancha na Bola Suíça",                                 "classe": "IV",  "alongado": false, "musculos": { "abdomen": 1 } },
+    "agachamento_smith":           { "nome": "Agachamento no Smith",                                  "classe": "II",  "alongado": false, "musculos": { "quadriceps": 1, "gluteo": 0.5, "adutores": 0.5 } },
+    "levantamento_terra":          { "nome": "Levantamento Terra",                                    "classe": "I",   "alongado": false, "musculos": { "gluteo": 1, "eretores": 1, "isquios": 0.5, "quadriceps": 0.5, "antebraco": 0.5 } },
+    "pulldown_polia_alta":         { "nome": "Pull Down na Polia Alta",                               "classe": "III", "alongado": true,  "musculos": { "costas": 1 } },
+    "triceps_frances_polia_corda": { "nome": "Tríceps Francês na Polia com Corda",                    "classe": "IV",  "alongado": true,  "musculos": { "triceps": 1 } },
+    "mesa_flexora":                { "nome": "Mesa Flexora",                                          "classe": "III", "alongado": false, "musculos": { "isquios": 1 } },
+    "remada_banco_longo_supinada": { "nome": "Remada na Máquina de Banco Longo com Pegada Supinada",  "classe": "II",  "alongado": false, "musculos": { "costas": 1, "trapezio_meio": 0.5, "biceps": 0.5 } },
+    "cadeira_abdutora":            { "nome": "Cadeira Abdutora",                                      "classe": "III", "alongado": false, "musculos": { "abdutores": 1, "gluteo": 0.5 } },
+    "elevacao_pelvica_maquina":    { "nome": "Elevação Pélvica na Máquina",                           "classe": "II",  "alongado": false, "musculos": { "gluteo": 1 } }
   },
   "fichas": [
     {
       "letra": "A",
       "nome": "Treino A",
+      "ancora": "puxada_media_supinada",
       "itens": [
-        { "ex": "puxada_media_supinada",     "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "supino_reto_maquina",       "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "cadeira_extensora",         "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "rosca_maquina_45_supinada", "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "panturrilha_sentado",       "series": 3, "reps": [20, 25], "unidade": "rep", "descanso": 60 },
-        { "ex": "abdominal_maquina",         "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
-        { "ex": "peck_deck_invertido",       "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
-        { "ex": "triceps_maquina",           "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "elevacao_lateral_polia",    "series": 3, "reps": [10, 12], "unidade": "rep", "descanso": 90 }
+        { "ex": "puxada_media_supinada",        "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "supino_reto_maquina",          "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_extensora",            "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "rosca_maquina_45_supinada",    "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "panturrilha_sentado",          "series": 3, "reps": [20, 25], "unidade": "rep", "descanso": 60 },
+        { "ex": "abdominal_maquina",            "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
+        { "ex": "peck_deck_invertido",          "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "triceps_maquina",              "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "elevacao_lateral_polia",       "series": 3, "reps": [10, 12], "unidade": "rep", "descanso": 90 }
       ]
     },
     {
       "letra": "B",
       "nome": "Treino B",
+      "ancora": "supino_reto_barra",
       "itens": [
-        { "ex": "supino_reto_barra",          "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "cadeira_flexora",            "series": 3, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "puxada_media_supinada",      "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "desenvolvimento_maquina",    "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "leg_press_45",               "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "triceps_maquina",            "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "peck_deck_invertido",        "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
-        { "ex": "panturrilha_leg_horizontal", "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
-        { "ex": "peck_deck_polia_media",      "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "prancha_bola_suica",         "series": 2, "reps": [30, 60], "unidade": "s",   "descanso": 60 },
-        { "ex": "agachamento_smith",          "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 }
+        { "ex": "supino_reto_barra",            "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_flexora",              "series": 3, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "puxada_media_supinada",        "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "desenvolvimento_maquina",      "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "leg_press_45",                 "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "triceps_maquina",              "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "peck_deck_invertido",          "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "panturrilha_leg_horizontal",   "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
+        { "ex": "peck_deck_polia_media",        "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "prancha_bola_suica",           "series": 2, "reps": [30, 60], "unidade": "s",   "descanso": 60 },
+        { "ex": "agachamento_smith",            "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 }
       ]
     },
     {
       "letra": "C",
       "nome": "Treino C",
+      "ancora": "pulldown_polia_alta",
       "itens": [
-        { "ex": "peck_deck_polia_media",       "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "levantamento_terra",          "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "pulldown_polia_alta",         "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
-        { "ex": "cadeira_extensora",           "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "triceps_frances_polia_corda", "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "mesa_flexora",                "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "panturrilha_leg_horizontal",  "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
-        { "ex": "peck_deck_invertido",         "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
-        { "ex": "prancha_bola_suica",          "series": 2, "reps": [30, 60], "unidade": "s",   "descanso": 60 },
-        { "ex": "remada_banco_longo_supinada", "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "cadeira_abdutora",            "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
-        { "ex": "elevacao_pelvica_maquina",    "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 }
+        { "ex": "peck_deck_polia_media",        "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_extensora",            "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "pulldown_polia_alta",          "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "levantamento_terra",           "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "triceps_frances_polia_corda",  "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "mesa_flexora",                 "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "panturrilha_leg_horizontal",   "series": 3, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
+        { "ex": "peck_deck_invertido",          "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "prancha_bola_suica",           "series": 2, "reps": [30, 60], "unidade": "s",   "descanso": 60 },
+        { "ex": "remada_banco_longo_supinada",  "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_abdutora",             "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "elevacao_pelvica_maquina",     "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 }
       ]
     }
   ]
@@ -385,12 +443,138 @@ function checkSet(kg,reps,unidade){
   if(kg!=null&&(kg<0||kg>600))return "Carga fora do esperado";
   return null;
 }
+
+// ---------- R1 · catálogo: músculos (papel 1 / 0,5), classe I–IV, alongado, âncora ----------
+// Ciclo A→B→C→plantão = 4 dias → uma semana tem 7/4 = 1,75 ciclo.
+const SEMANA_POR_CICLO=1.75;
+// Músculo principal = o primeiro com papel 1; define o grupo de cor do exercício.
+function principalMuscle(ex){const ms=(ex&&ex.musculos)||{};return Object.keys(ms).find(m=>ms[m]===1)||null;}
+// Séries fracionadas PLANEJADAS de uma ficha, por músculo: Σ séries × papel (1 = direta, 0,5 = indireta, ausente = 0).
+// Pelland 2025 (grau A): a contagem fracionada prevê melhor hipertrofia e força; o 0,5 é convenção de contagem,
+// e a análise exploratória sugere ≤0,5 (revisão 12/2026 §5.1). Aqui toda série vale 1 (RIR ≤ 2); o peso do RIR entra no V1.
+function fracPlan(ficha,exercicios){
+  const out={};
+  for(const it of ficha.itens){const ms=((exercicios||{})[it.ex]||{}).musculos||{};for(const m in ms)out[m]=(out[m]||0)+it.series*ms[m];}
+  return out;
+}
+
+// ---------- R2 · pré-treino (Guia §11 e §7.3) ----------
+const PRE_REGIOES=[["ombro","Ombro"],["cotovelo","Cotovelo"],["lombar","Lombar"],["joelho","Joelho"],["quadril","Quadril"]];
+const DOR_LIMITE=3;        // dor articular > 3 (0–10): o Guia §9.1 sugere trocar ou retirar o exercício (critério de segurança)
+const PLANTAO_SONO_MIN=3;  // sono no plantão < 3 h: dia vermelho no teste de prontidão (Guia §9.4)
+function blankPre(dia){return {dia,sono:null,plantao:false,recup:null,motiv:null,z2:null,dor:{ombro:0,cotovelo:0,lombar:0,joelho:0,quadril:0}};}
+// Sinais do pré-treino: regiões com dor acima do limite, sono curto no plantão e se algo foi preenchido.
+function preSignals(pre){
+  if(!pre)return {dor:[],sonoPlantao:false,filled:false};
+  const d=pre.dor||{};
+  const dor=PRE_REGIOES.filter(([k])=>d[k]>DOR_LIMITE).map(([k])=>k);
+  const sonoPlantao=!!pre.plantao&&pre.sono!=null&&pre.sono<PLANTAO_SONO_MIN;
+  const filled=pre.sono!=null||pre.recup!=null||pre.motiv!=null||pre.z2!=null||!!pre.plantao||PRE_REGIOES.some(([k])=>d[k]>0);
+  return {dor,sonoPlantao,filled};
+}
+
+// ---------- R3 · séries confirmadas sem digitar (auto:true = usou o valor sugerido) ----------
+function autoStats(s){
+  let done=0,auto=0;
+  for(const it of s.itens)for(const x of it.series)if(x.ts){done++;if(x.auto)auto++;}
+  return {done,auto,pct:done?Math.round(auto/done*100):0};
+}
+
+// ---------- R5 · lembrete de backup ----------
+const BACKUP_A_CADA=5;
+// Treinos finalizados depois do último backup; devolve a contagem só quando chega ao limite (senão 0).
+function backupDue(sessoes,ultimoBackup){
+  let n=0;
+  for(const s of sessoes||[])if(s&&s.fim&&(!ultimoBackup||s.fim>ultimoBackup))n++;
+  return n>=BACKUP_A_CADA?n:0;
+}
+
+// ---------- R4 · editor de sessão ----------
+// timestamp local de "AAAA-MM-DD" + "HH:MM"
+function localTs(data,hm){return new Date(data+"T"+hm+":00").getTime();}
+function hmOf(ts){const d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");}
+// Aplica data e horários editados: desloca as séries já feitas junto com o início, espalha entre início e fim as
+// séries marcadas no editor (ed:true) e mantém tudo dentro de [início, fim]. Fim antes do início = passou da meia-noite.
+function retime(s,data,hIni,hFim){
+  const o=JSON.parse(JSON.stringify(s));
+  const ini=localTs(data,hIni);let fim=localTs(data,hFim);if(fim<=ini)fim+=864e5;
+  const delta=ini-s.inicio,done=[];
+  o.data=data;o.inicio=ini;o.fim=fim;
+  for(const it of o.itens)for(const x of it.series)if(x.ts){done.push(x);if(!x.ed)x.ts+=delta;}
+  done.forEach((x,k)=>{
+    if(x.ed){x.ts=Math.round(ini+(fim-ini)*(k+1)/(done.length+1));delete x.ed;}
+    x.ts=Math.min(fim,Math.max(ini,x.ts));
+  });
+  return o;
+}
+// Confere uma sessão editada: devolve a mensagem de erro ou null.
+function checkSession(s){
+  if(!(s.fim>s.inicio))return "O fim precisa ser depois do início";
+  if(s.fim-s.inicio>12*3600000)return "Sessão com mais de 12 h — confira os horários";
+  let n=0;
+  for(let i=0;i<s.itens.length;i++){const it=s.itens[i];
+    for(let j=0;j<it.series.length;j++){const x=it.series[j];if(!x.ts)continue;n++;
+      const e=checkSet(x.kg,x.reps,it.plan.unidade);if(e)return "Exercício "+(i+1)+", série "+(j+1)+": "+e;}}
+  return n?null:"Nenhuma série marcada como feita";
+}
+
+// ---------- R6 · importar o histórico do Tracker v4.1 (backup "marcel-tracker-backup") ----------
+// O v4.1 usava ids por posição (a1…d10). Mapa para o catálogo atual; os outros vão para o catálogo "arquivado".
+const V41_MAP={a1:"supino_reto_barra",a2:"cadeira_flexora",a3:"peck_deck_polia_media",a8:"panturrilha_sentado",
+  b2:"puxada_media_supinada",b5:"cadeira_extensora",b6:"remada_banco_longo_supinada",b7:"elevacao_lateral_polia",b8:"rosca_maquina_45_supinada",b9:"abdominal_maquina",
+  c3:"elevacao_pelvica_maquina",c4:"supino_reto_maquina",c5:"cadeira_flexora",c7:"elevacao_lateral_polia",c8:"prancha_bola_suica",c9:"panturrilha_leg_horizontal",
+  d3:"cadeira_abdutora",d4:"elevacao_lateral_polia",d5:"cadeira_extensora",d6:"peck_deck_invertido",d8:"panturrilha_sentado",d9:"abdominal_maquina"};
+// nomes do v4.1 para os que não existem mais (o backup não traz nomes, só ids). b4 PullDown tinha bíceps → não é o pull down de braço estendido.
+const V41_NOMES={a4:"Eretores da Coluna (Banco Romano)",a5:"Cadeira Abdutora Inclinada 45° (SandBag)",a6:"Supino Inclinado Máquina Amarela",a7:"Tríceps Polia",
+  a9:"Abdominal Infra (Bosu)",b1:"Agachamento Livre",b3:"Agachamento Uni (Smith)",b4:"PullDown",c1:"Meio Stiff",c2:"Desenvolvimento com Halteres",
+  c6:"Tríceps Testa Deitado",d1:"Agachamento Búlgaro",d2:"Puxada Média Neutra",d7:"Bíceps Martelo",d10:"Bíceps Barra W"};
+function slugify(t){return String(t).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");}
+// "8-10" → [8,10] rep · "10" → [10,10] · "30-60s" → [30,60] s
+function parseV41Target(t){
+  const s=String(t||""),m=s.match(/(\d+)\s*(?:-\s*(\d+))?/);
+  const a=m?+m[1]:0,b=m&&m[2]?+m[2]:a;
+  return {reps:[Math.min(a,b),Math.max(a,b)],unidade:/s\s*$/i.test(s)?"s":"rep"};
+}
+// Converte o backup do v4.1 em sessões do Tracker. Devolve null se não for um backup do v4.1.
+function fromV41(p){
+  if(!p||p.format!=="marcel-tracker-backup"||!Array.isArray(p.history))return null;
+  const sessoes=[],arquivados={};let series=0,ignoradas=0;
+  for(const e of p.history){
+    const fim=Date.parse(e&&e.finished_at)||+(e&&e.ts)||0;
+    if(!fim||!e.exSets||typeof e.exSets!=="object"){ignoradas++;continue;}
+    const ini0=Date.parse(e.started_at),inicio=ini0&&ini0<=fim?ini0:fim;
+    const letra=String(e.treino||"?").toUpperCase(),itens=[];
+    for(const [vid,sets] of Object.entries(e.exSets)){
+      if(!Array.isArray(sets)||!sets.length)continue;
+      let ex=V41_MAP[vid];
+      if(!ex){
+        const nome=V41_NOMES[vid]||("Exercício "+vid+" do v4.1");ex="v41_"+slugify(nome);
+        const a=arquivados[ex]||(arquivados[ex]={nome,origem:"v4.1",v41:[]});if(!a.v41.includes(vid))a.v41.push(vid);
+      }
+      const t=parseV41Target(sets[0]&&sets[0].targetReps);
+      itens.push({ex,v41:vid,plan:{series:sets.length,reps:t.reps,unidade:t.unidade,descanso:t.unidade==="s"?60:90},
+        series:sets.map(x=>{
+          const done=!!x&&(x.done===1||x.done===true);if(!done)return {kg:null,reps:null,rir:null,ts:null};
+          series++;
+          const kg=Number(x.load)>0?Number(x.load):null,reps=Number.isFinite(parseFloat(x.reps))?parseFloat(x.reps):null;
+          const r=x.rir===null||x.rir===undefined||x.rir===""?NaN:parseInt(x.rir,10);
+          return {kg,reps,rir:Number.isFinite(r)?Math.min(RIR_MAX,Math.max(0,r)):null,ts:Date.parse(x.done_at)||fim};
+        })});
+    }
+    const sono=parseFloat(e.sleep_hours);
+    sessoes.push({id:"v41_"+(+e.ts||fim),data:dayKey(inicio),ficha:letra,nome:(e.treinoLabel||"Treino "+letra)+" (v4.1)",inicio,fim,
+      personal:false,pse:null,nota:String(e.notes||""),rest:null,origem:"v4.1",
+      pre:Number.isFinite(sono)&&sono>0?Object.assign(blankPre(dayKey(inicio)),{sono}):null,itens});
+  }
+  sessoes.sort((a,b)=>a.inicio-b.inicio);
+  return {sessoes,arquivados,series,ignoradas,noArquivo:p.counts&&Number.isFinite(p.counts.sessions)?p.counts.sessions:p.history.length};
+}
 </script>
 
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="1.00";
+const APP_VERSION="1.10";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -405,23 +589,31 @@ const fmtWDay=k=>{const d=new Date(k+"T12:00:00");return DF_WD.format(d).replace
 
 // ---------- fichas (dados embutidos, gerados de fichas/fichas.json) ----------
 const FD=JSON.parse($("#fichas-data").textContent);
-const G=FD.grupos||{}, X=FD.exercicios||{}, FICHAS=FD.fichas||[], LETRAS=FICHAS.map(f=>f.letra);
+const G=FD.grupos||{}, M=FD.musculos||{}, X=FD.exercicios||{}, FICHAS=FD.fichas||[], LETRAS=FICHAS.map(f=>f.letra);
 const fichaBy=l=>FICHAS.find(f=>f.letra===l);
-const exName=id=>X[id]?X[id].nome:id;
-const grOf=id=>G[(X[id]||{}).grupo]||{nome:"—",cor:"#8A93A0"};
+// exercício do catálogo, ou arquivado (importado do v4.1 e que não está mais nas fichas)
+const exName=id=>X[id]?X[id].nome:(db&&db.arquivados&&db.arquivados[id]?db.arquivados[id].nome:id);
+// grupo de cor = o do músculo principal (R1)
+const gKeyOf=id=>{const m=principalMuscle(X[id]);return m&&M[m]?M[m].grupo:null;};
+const grOf=id=>G[gKeyOf(id)]||{nome:X[id]?"—":"arquivado",cor:"#8A93A0"};
+const isAnchor=(ficha,ex)=>!!ficha&&ficha.ancora===ex;
 const rangeTxt=p=>p.reps[0]===p.reps[1]?String(p.reps[0]):p.reps[0]+"–"+p.reps[1];
 const prescHtml=p=>`<small>${p.series}×</small><b class="num">${rangeTxt(p)}</b>${p.unidade==="s"?"<small> s</small>":""}`;
 const setTxt=(x,unid)=>unid==="s"?(x.kg?fmtKg(x.kg)+" kg × ":"")+fmtN(x.reps)+" s":fmtKg(x.kg)+" × "+(x.reps==null?"—":fmtN(x.reps));
-function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=(X[it.ex]||{}).grupo;if(g&&!out.includes(g))out.push(g);});return out;}
+function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=gKeyOf(it.ex);if(g&&!out.includes(g))out.push(g);});return out;}
 
 // ---------- estado: mutar db → save() → render ----------
-function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,settings:{som:true,vibrar:true}};}
+// pre: rascunho do pré-treino antes de começar (vale só no dia) · arquivados: exercícios importados que saíram do catálogo
+// settings.ultimoBackup: ts da última exportação · settings.importV41: resumo da última importação do v4.1
+function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,vibrar:true,ultimoBackup:null,importV41:null}};}
 function migrate(r){
   if(!r||typeof r!=="object")return fresh();
   r.schemaVersion=1;
   r.sessoes=Array.isArray(r.sessoes)?r.sessoes.filter(s=>s&&s.id&&Array.isArray(s.itens)):[];
   if(!r.ativa||!Array.isArray(r.ativa.itens))r.ativa=null;
-  r.settings=Object.assign({som:true,vibrar:true},r.settings||{});
+  if(!r.pre||typeof r.pre!=="object"||!r.pre.dor)r.pre=null;
+  if(!r.arquivados||typeof r.arquivados!=="object"||Array.isArray(r.arquivados))r.arquivados={};
+  r.settings=Object.assign({som:true,vibrar:true,ultimoBackup:null,importV41:null},r.settings||{});
   return r;
 }
 function load(){try{const raw=JSON.parse(localStorage.getItem(KEY));if(raw&&raw.schemaVersion)return migrate(raw);}catch(e){}return fresh();}
@@ -475,6 +667,64 @@ function renderHdr(){
 let pick=null;     // letra escolhida à mão (null = a sugerida pela rotação)
 let openEx=null;   // exercício aberto na sessão (índice)
 let finishing=false, pseSel=null;
+let preOpen=false; // cartão do pré-treino aberto
+
+// ---------- pré-treino (R2): rascunho em db.pre antes de começar; dentro da sessão, em db.ativa.pre ----------
+function preTarget(create){
+  if(db.ativa){if(!db.ativa.pre&&create)db.ativa.pre=blankPre(db.ativa.data);return db.ativa.pre;}
+  const today=dayKey(Date.now());
+  if(db.pre&&db.pre.dia!==today)db.pre=null;
+  if(!db.pre&&create)db.pre=blankPre(today);
+  return db.pre;
+}
+const regName=k=>(PRE_REGIOES.find(r=>r[0]===k)||[k,k])[1].toLowerCase();
+function preSummary(p){
+  if(!p||!preSignals(p).filled)return "";
+  const out=[],d=p.dor||{};
+  if(p.sono!=null)out.push(`<span class="num">${fmtN(p.sono,Number.isInteger(p.sono)?0:1)}</span> h de sono`);
+  if(p.plantao)out.push("pós-plantão");
+  if(p.recup!=null)out.push(`recuperação <span class="num">${p.recup}</span>/10`);
+  if(p.motiv!=null)out.push(`motivação <span class="num">${p.motiv}</span>/5`);
+  if(p.z2!=null)out.push(`Zona 2 <span class="num">${fmtN(p.z2)}</span> min`);
+  const dores=PRE_REGIOES.filter(([k])=>d[k]>0).map(([k])=>`${regName(k)} <span class="num">${d[k]}</span>`);
+  out.push(dores.length?"dor: "+dores.join(", "):"sem dor articular");
+  return out.join(" · ");
+}
+function preAlerts(p){
+  const sg=preSignals(p);let h="";
+  if(sg.dor.length)h+=`<div class="note warn">Dor articular acima de ${DOR_LIMITE} (${sg.dor.map(regName).join(", ")}): o Guia (§9.1) sugere trocar ou retirar o exercício que provoca a dor. A decisão é sua e do Davir.</div>`;
+  if(sg.sonoPlantao)h+=`<div class="note warn">Sono no plantão abaixo de ${PLANTAO_SONO_MIN} h: no teste de prontidão o Guia (§9.4) trata o dia como vermelho — 1 série por exercício a RIR 3, ou só Zona 2 leve e mobilidade. A decisão é sua.</div>`;
+  return h;
+}
+// sinais de interrupção (Guia §8.5): sempre visíveis no pré-treino e na sessão
+const SAFETY=`<div class="note safety"><b>Interrompa a sessão</b> e relate ao cardiologista se houver dor ou aperto no peito, tontura ou escurecimento visual, palpitação sustentada ou falta de ar desproporcional ao esforço (Guia §8.5).</div>`;
+function preCard(){
+  const p=preTarget(false),filled=preSignals(p).filled;
+  let h=`<div class="card" id="preCard"><h2><span>Pré-treino · opcional</span><span>${filled?"preenchido":"~20 s"}</span></h2>`;
+  if(!preOpen){
+    h+=filled?`<div style="font-size:13px">${preSummary(p)}</div>`:`<div class="muted" style="font-size:13px">Sono, recuperação, motivação e dor articular (Guia §11). Dá para pular.</div>`;
+    h+=`<button type="button" class="btn btn-ghost btn-sm" data-act="preopen" style="margin-top:10px">${filled?"Editar pré-treino":"Preencher pré-treino"}</button>`;
+  }else{
+    const q=p||blankPre(""),d=q.dor||{};
+    h+=`<div class="prerow">
+        <div class="field"><label for="preSono">Sono (h)</label><input id="preSono" type="text" inputmode="decimal" autocomplete="off" data-pre="sono" value="${q.sono!=null?fmtN(q.sono,Number.isInteger(q.sono)?0:1):""}" placeholder="—"></div>
+        <div class="field"><label for="preZ2">Zona 2 (min)</label><input id="preZ2" type="text" inputmode="numeric" autocomplete="off" data-pre="z2" value="${q.z2!=null?q.z2:""}" placeholder="—"></div>
+        <button type="button" class="tgl ${q.plantao?"on":""}" data-act="preplantao">${q.plantao?"✓ ":""}Pós-plantão</button></div>
+      <div class="plbl">Recuperação percebida <span class="muted">(0 = nada · 10 = totalmente)</span></div>
+      <div class="pse">${Array.from({length:11},(_,k)=>`<button type="button" data-act="prerecup" data-k="${k}" class="${q.recup===k?"on":""}">${k}</button>`).join("")}</div>
+      <div class="plbl">Motivação <span class="muted">(1–5)</span></div>
+      <div class="pse pse5">${[1,2,3,4,5].map(k=>`<button type="button" data-act="premotiv" data-k="${k}" class="${q.motiv===k?"on":""}">${k}</button>`).join("")}</div>
+      <div class="plbl">Dor articular <span class="muted">(0–10)</span></div>
+      <div class="dor">${PRE_REGIOES.map(([k,n])=>`<label><span>${n}</span><select data-pre="dor" data-r="${k}" aria-label="Dor no ${n.toLowerCase()} (0–10)">${Array.from({length:11},(_,v)=>`<option value="${v}"${(d[k]||0)===v?" selected":""}>${v}</option>`).join("")}</select></label>`).join("")}</div>
+      <div class="row2" style="margin-top:12px"><button type="button" class="btn btn-sm" data-act="preopen">Pronto</button><button type="button" class="btn btn-ghost btn-sm" data-act="preclear">Limpar</button></div>`;
+  }
+  return h+preAlerts(p)+SAFETY+"</div>";
+}
+function backupCard(){
+  const n=backupDue(db.sessoes,db.settings.ultimoBackup);if(!n)return "";
+  return `<div class="card backup"><div style="font-size:13.5px"><b class="num">${n}</b> treinos desde o último backup${db.settings.ultimoBackup?" ("+fmtDay(dayKey(db.settings.ultimoBackup))+")":""}. Os dados vivem só neste aparelho.</div>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="backup" style="margin-top:10px">Exportar backup agora</button></div>`;
+}
 
 function renderTreino(){
   if(db.ativa)return renderSessao();
@@ -486,7 +736,7 @@ function renderTreino(){
   const why=l!==sug?"escolhida por você · a sugerida é a "+sug
     :lastDone?"sugerida · depois do Treino "+esc(lastDone.ficha)+" de "+fmtDay(lastDone.data):"sugerida · primeira da rotação";
   const sets=f.itens.reduce((a,it)=>a+it.series,0),gs=groupsOf(f);
-  let h=`<div class="card"><h2><span>Próximo treino</span></h2>
+  let h=backupCard()+`<div class="card"><h2><span>Próximo treino</span></h2>
     <div class="fhead"><div class="letter">${esc(f.letra)}</div><div><h3>${esc(f.nome)}</h3><div class="s">${why}</div></div></div>
     <div class="seg" role="tablist">${LETRAS.map(x=>`<button type="button" data-act="pick" data-l="${esc(x)}" class="${x===l?"on":""}">${esc(x)}</button>`).join("")}</div>
     <div class="kpis"><div class="kpi"><b class="num">${f.itens.length}</b><span>exercícios</span></div><div class="kpi"><b class="num">${sets}</b><span>séries</span></div>
@@ -496,15 +746,18 @@ function renderTreino(){
   f.itens.forEach((it,i)=>{
     const g=grOf(it.ex),lp=lastPerformance(it.ex,db.sessoes);
     const lt=lp?lp.sets.map(x=>setTxt(x,it.unidade)).join(" · ")+" ("+fmtDay(lp.data)+")":"sem registro";
-    h+=`<div class="pv" style="--g:${g.cor}"><div class="nm">${i+1}. ${esc(exName(it.ex))}</div><div class="pr">${prescHtml(it)}</div><div class="lt${lp?" num":""}">${lt}</div></div>`;
+    h+=`<div class="pv" style="--g:${g.cor}"><div class="nm">${i+1}. ${esc(exName(it.ex))}${isAnchor(f,it.ex)?'<span class="badge">âncora</span>':""}</div><div class="pr">${prescHtml(it)}</div><div class="lt${lp?" num":""}">${lt}</div></div>`;
   });
-  h+=`</div><button type="button" class="btn" data-act="start" data-l="${esc(l)}">Começar ${esc(f.nome)}</button>`;
+  h+=`</div>`+preCard()+`<button type="button" class="btn" data-act="start" data-l="${esc(l)}">Começar ${esc(f.nome)}</button>`;
   box.innerHTML=h;
 }
 
 function startSession(l){
   const f=fichaBy(l);if(!f)return;
-  db.ativa=newSession(f,Date.now(),uid());pick=null;openEx=0;finishing=false;pseSel=null;
+  const p=preTarget(false);
+  db.ativa=newSession(f,Date.now(),uid());
+  db.ativa.pre=p&&preSignals(p).filled?p:null;db.pre=null;
+  pick=null;openEx=0;finishing=false;pseSel=null;preOpen=false;
   save();audioUnlock();wakeOn();render();window.scrollTo(0,0);
 }
 
@@ -523,20 +776,27 @@ function renderSessao(){
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="s muted" style="font-size:12px;margin-top:6px"><span class="num">${st.done}/${st.plan}</span> séries · <span class="num">${st.exDone}/${st.exTotal}</span> exercícios concluídos</div>`;
   if(s.data!==dayKey(now))h+=`<div class="note warn">Esta sessão começou em ${fmtDay(s.data)}. Finalize (a duração vai até a última série) ou limpe.</div>`;
+  if(!preOpen){
+    const ps=preSummary(s.pre);
+    h+=`<div class="preline">${ps?`<span>Pré-treino: ${ps}</span>`:'<span class="muted">Pré-treino não preenchido</span>'}<button type="button" class="lnk" data-act="preopen">${ps?"editar":"preencher"}</button></div>`+preAlerts(s.pre);
+  }
   h+='</div>';
+  if(preOpen)h+=preCard();
   s.itens.forEach((it,i)=>{h+=exCard(s,it,i);});
   if(finishing)h+=finishCard(s,st);
   else h+=`<button type="button" class="btn" data-act="finish" style="margin-top:14px">Finalizar ${esc(s.nome)}</button>
     <button type="button" class="btn btn-ghost btn-sm" data-act="discard" style="margin-top:8px">Limpar sessão</button>`;
+  if(!preOpen)h+=SAFETY;
   box.innerHTML=h;
 }
 
 function exCard(s,it,i){
   const g=grOf(it.ex),p=it.plan,done=it.series.filter(x=>x.ts).length,complete=done>=p.series,open=openEx===i;
+  const cl=X[it.ex]?" · classe "+X[it.ex].classe:"",anc=isAnchor(fichaBy(s.ficha),it.ex)?" · âncora":"";
   let h=`<div class="ex${complete?" complete":""}" style="--g:${g.cor}">
     <button type="button" class="exhead" data-act="toggle" data-i="${i}" aria-expanded="${open}">
       <span class="n num">${complete?"✓":i+1}</span>
-      <span><span class="nm" style="display:block">${esc(exName(it.ex))}</span><span class="gr"><i class="dot" style="background:${g.cor}"></i>${esc(g.nome)}</span></span>
+      <span><span class="nm" style="display:block">${esc(exName(it.ex))}</span><span class="gr"><i class="dot" style="background:${g.cor}"></i>${esc(g.nome)}${cl}${anc}</span></span>
       <span class="pr">${prescHtml(p)}<span class="c num">${done}/${it.series.length} · ${p.descanso} s</span></span>
     </button>`;
   if(open){
@@ -548,14 +808,14 @@ function exCard(s,it,i){
       const sg=suggestSet(it,j,lp);
       const kgPh=sg.kg!=null?fmtKg(sg.kg):(p.unidade==="s"?"—":"kg");
       const rPh=sg.reps!=null?fmtN(sg.reps):rangeTxt(p);
-      h+=`<div class="set${x.ts?" done":""}"><span class="sn num">${j+1}</span>
+      h+=`<div class="set${x.ts?" done":""}${x.ts&&x.auto?" auto":""}"><span class="sn num"${x.ts&&x.auto?' title="confirmada sem digitar (valor sugerido)"':""}>${x.ts&&x.auto?"≈":j+1}</span>
         <input type="text" inputmode="decimal" autocomplete="off" data-f="kg" data-i="${i}" data-j="${j}" value="${x.kg!=null?fmtKg(x.kg):""}" placeholder="${kgPh}" aria-label="Carga da série ${j+1} (kg)">
         <input type="text" inputmode="numeric" autocomplete="off" data-f="reps" data-i="${i}" data-j="${j}" value="${x.reps!=null?x.reps:""}" placeholder="${rPh}" aria-label="${p.unidade==="s"?"Segundos":"Repetições"} da série ${j+1}">
         <select data-f="rir" data-i="${i}" data-j="${j}" aria-label="RIR da série ${j+1}"><option value="">RIR</option>${Array.from({length:RIR_MAX+1},(_,k)=>`<option value="${k}"${x.rir===k?" selected":""}>${k===RIR_MAX?k+"+":k}</option>`).join("")}</select>
         <button type="button" class="chk" data-act="set" data-i="${i}" data-j="${j}" aria-label="${x.ts?"Desmarcar":"Marcar"} série ${j+1}">✓</button></div>`;
     });
     h+=`</div><div class="exfoot"><button type="button" data-act="addset" data-i="${i}">+ série</button><button type="button" data-act="rest" data-i="${i}">Descanso ${p.descanso} s</button></div>`;
-    h+='<div class="note">Campos vazios usam o valor sugerido (cinza). RIR = repetições que ainda sobravam (0 = falha).</div></div>';
+    h+='<div class="note">Campos vazios usam o valor sugerido (cinza); a série fica marcada com ≈. RIR = repetições que ainda sobravam (0 = falha).</div></div>';
   }
   return h+'</div>';
 }
@@ -573,8 +833,8 @@ function finishCard(s,st){
 }
 
 // valores digitados ainda sem "change" (ex.: tocar ✓ com o teclado aberto)
-function readInputs(i,j){
-  const q=f=>$(`#treinoBox [data-f="${f}"][data-i="${i}"][data-j="${j}"]`);
+function readInputs(i,j,box="#treinoBox"){
+  const q=f=>$(`${box} [data-f="${f}"][data-i="${i}"][data-j="${j}"]`);
   const kg=q("kg"),r=q("reps"),rir=q("rir");
   return {kg:kg?parseNum(kg.value):null,reps:r?parseNum(r.value):null,rir:rir&&rir.value!==""?+rir.value:null};
 }
@@ -589,7 +849,9 @@ function markSet(i,j){
   const kg=v.kg!=null?v.kg:sg.kg,reps=v.reps!=null?v.reps:sg.reps;
   const err=checkSet(kg,reps,it.plan.unidade);
   if(err){toast(err);const el=$(`#treinoBox [data-f="${reps==null?"reps":"kg"}"][data-i="${i}"][data-j="${j}"]`);if(el)el.focus();return;}
+  // R3: campo vazio confirmado com o valor sugerido → auto:true (dá para medir o planejado × o feito)
   x.kg=kg;x.reps=reps;x.rir=v.rir;x.ts=Date.now();
+  x.auto=(v.kg==null&&sg.kg!=null)||(v.reps==null&&sg.reps!=null);
   audioUnlock();
   const doneEx=it.series.filter(y=>y.ts).length>=it.plan.series;
   const st=sessionStats(s,Date.now());
@@ -609,6 +871,16 @@ $("#treinoBox").addEventListener("click",e=>{
   else if(a==="addset"){const it=db.ativa.itens[i];it.series.push({kg:null,reps:null,rir:null,ts:null});save();renderTreino();toast("Série extra adicionada",()=>{const y=it.series[it.series.length-1];if(!y.ts&&it.series.length>it.plan.series){it.series.pop();save();renderTreino();}});}
   else if(a==="rest"){audioUnlock();startRest(db.ativa.itens[i].plan.descanso,i,true);}
   else if(a==="personal"){db.ativa.personal=!db.ativa.personal;save();renderTreino();}
+  else if(a==="preopen"){preOpen=!preOpen;renderTreino();if(preOpen){const c=$("#preCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});}}
+  else if(a==="preplantao"){const p=preTarget(true);p.plantao=!p.plantao;save();renderTreino();}
+  else if(a==="prerecup"||a==="premotiv"){const p=preTarget(true),k=+b.dataset.k,f=a==="prerecup"?"recup":"motiv";p[f]=p[f]===k?null:k;save();renderTreino();}
+  else if(a==="preclear"){
+    const prev=preTarget(false);if(!prev)return;
+    if(db.ativa)db.ativa.pre=null;else db.pre=null;
+    save();renderTreino();
+    toast("Pré-treino limpo",()=>{if(db.ativa)db.ativa.pre=prev;else db.pre=prev;save();renderTreino();});
+  }
+  else if(a==="backup")exportBackup();
   else if(a==="finish"){
     if(!sessionStats(db.ativa,Date.now()).done)return toast("Nenhuma série marcada — use Limpar sessão para descartar");
     finishing=true;openEx=null;renderTreino();
@@ -624,12 +896,23 @@ $("#treinoBox").addEventListener("click",e=>{
 });
 // rascunho: grava ao sair do campo (sem redesenhar, para não perder o foco)
 $("#treinoBox").addEventListener("change",e=>{
-  const el=e.target;if(!db.ativa)return;
+  const el=e.target;
+  if(el.dataset.pre){ // pré-treino (antes ou durante a sessão)
+    const p=preTarget(true),k=el.dataset.pre;
+    if(k==="dor")p.dor[el.dataset.r]=+el.value;
+    else{const v=parseNum(el.value),lim=k==="sono"?24:600;
+      if(el.value.trim()!==""&&(v==null||v<0||v>lim)){toast(k==="sono"?"Sono entre 0 e 24 h":"Minutos fora do esperado");el.value="";p[k]=null;}
+      else p[k]=v;}
+    save();
+    const c=$("#preCard");if(c){c.querySelectorAll(".note.warn").forEach(n=>n.remove());c.querySelector(".note.safety").insertAdjacentHTML("beforebegin",preAlerts(p));}
+    return;
+  }
+  if(!db.ativa)return;
   if(el.id==="fNota"){db.ativa.nota=el.value.trim();save();return;}
   const f=el.dataset.f;if(!f)return;
   const x=db.ativa.itens[+el.dataset.i].series[+el.dataset.j];
   if(f==="rir")x.rir=el.value===""?null:+el.value;
-  else{const v=parseNum(el.value);if(el.value.trim()!==""&&v==null){toast("Número inválido");el.value="";}x[f]=v;}
+  else{const v=parseNum(el.value);if(el.value.trim()!==""&&v==null){toast("Número inválido");el.value="";}x[f]=v;if(x.ts)x.auto=false;}
   save();
 });
 // Enter avança para o próximo campo da série
@@ -699,7 +982,11 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 // HISTÓRICO
 // ============================================================
 let histOpen=null;
+let ed=null;      // editor (R4): {orig:id|null, s:cópia da sessão, data, hIni, hFim} — só grava ao salvar
+let novo=null;    // "treino esquecido": {l, data} enquanto escolhe ficha e data
+const setTxtH=(x,unid)=>(x.auto?"≈":"")+setTxt(x,unid)+(x.rir!=null?" R"+x.rir:"");
 function renderHist(){
+  if(ed)return renderEditor();
   const box=$("#histBox"),list=[...db.sessoes].sort((a,b)=>b.inicio-a.inicio),now=Date.now();
   const inDays=d=>list.filter(s=>now-s.inicio<d*864e5);
   const w7=inDays(7),w28=inDays(28);
@@ -708,6 +995,7 @@ function renderHist(){
     <div class="kpi"><b class="num">${w7.length}</b><span>treinos · 7 d</span></div>
     <div class="kpi"><b class="num">${w28.length}</b><span>treinos · 28 d</span></div>
     <div class="kpi"><b class="num">${pses.length?fmtN(pses.reduce((a,b)=>a+b,0)/pses.length,1):"—"}</b><span>PSE média · 28 d</span></div></div></div>`;
+  h+=novo?novoCard():`<button type="button" class="btn btn-ghost btn-sm" data-act="novo" style="margin-bottom:12px">+ Registrar treino esquecido</button>`;
   if(!list.length){box.innerHTML=h+'<div class="card"><div class="empty">Nenhum treino salvo ainda.</div></div>';return;}
   list.forEach(s=>{
     const st=sessionStats(s,now),open=histOpen===s.id;
@@ -715,28 +1003,139 @@ function renderHist(){
       <span class="t" style="display:block">${fmtWDay(s.data)} · ${esc(s.nome)}${s.personal?'<span class="badge">personal</span>':""}</span>
       <span class="m" style="display:block"><span class="num">${st.min}</span> min · <span class="num">${st.done}/${st.plan}</span> séries${s.pse!=null?` · PSE <span class="num">${s.pse}</span> · <span class="num">${fmtN(st.cargaInterna)}</span> UA`:" · sem PSE"}</span></span></button>`;
     if(open){
+      const au=autoStats(s),ps=preSummary(s.pre);
       h+='<div class="hdet">';
+      if(ps)h+=`<div class="note" style="margin:0 0 8px">Pré-treino: ${ps}</div>`;
       s.itens.forEach(it=>{const d=it.series.filter(x=>x.ts);
-        h+=`<div class="lx"><span><i class="dot" style="background:${grOf(it.ex).cor};margin-right:6px"></i>${esc(exName(it.ex))}</span><span class="v${d.length?" num":""}">${d.length?d.map(x=>setTxt(x,it.plan.unidade)+(x.rir!=null?" R"+x.rir:"")).join(" · "):"não feito"}</span></div>`;});
+        h+=`<div class="lx"><span><i class="dot" style="background:${grOf(it.ex).cor};margin-right:6px"></i>${esc(exName(it.ex))}</span><span class="v${d.length?" num":""}">${d.length?d.map(x=>setTxtH(x,it.plan.unidade)).join(" · "):"não feito"}</span></div>`;});
+      if(au.auto)h+=`<div class="note">≈ <span class="num">${au.auto}</span> de <span class="num">${au.done}</span> séries (<span class="num">${au.pct}%</span>) confirmadas sem digitar, com o valor sugerido.</div>`;
       if(s.nota)h+=`<div class="note">“${esc(s.nota)}”</div>`;
       h+=`<div class="muted" style="font-size:12px;margin:12px 0 6px">PSE da sessão${s.pse!=null?": "+esc(PSE_LBL[s.pse]):""}</div>
         <div class="pse">${PSE_LBL.map((_,k)=>`<button type="button" data-act="hpse" data-id="${esc(s.id)}" data-k="${k}" class="${s.pse===k?"on":""}">${k}</button>`).join("")}</div>
-        <div class="row2" style="margin-top:10px"><button type="button" class="tgl ${s.personal?"on":""}" data-act="hpers" data-id="${esc(s.id)}">${s.personal?"✓ ":""}Com personal</button>
+        <div class="row3" style="margin-top:10px"><button type="button" class="tgl ${s.personal?"on":""}" data-act="hpers" data-id="${esc(s.id)}">${s.personal?"✓ ":""}Personal</button>
+        <button type="button" class="tgl" data-act="hedit" data-id="${esc(s.id)}" style="color:var(--act-soft)">Editar</button>
         <button type="button" class="tgl" data-act="hdel" data-id="${esc(s.id)}" style="color:var(--red)">Excluir</button></div></div>`;
     }
   });
   box.innerHTML=h;
 }
+function novoCard(){
+  const today=dayKey(Date.now());
+  return `<div class="card" style="border-color:var(--act)"><h2><span>Treino esquecido</span></h2>
+    <div class="muted" style="font-size:12.5px">Escolha a ficha e o dia; depois preencha as séries feitas.</div>
+    <div class="seg">${LETRAS.map(x=>`<button type="button" data-act="nl" data-l="${esc(x)}" class="${x===novo.l?"on":""}">${esc(x)}</button>`).join("")}</div>
+    <div class="field" style="margin-top:0"><label for="nData">Dia</label><input id="nData" type="date" max="${today}" value="${esc(novo.data)}"></div>
+    <div class="row2" style="margin-top:12px"><button type="button" class="btn btn-sm" data-act="ncreate">Continuar</button><button type="button" class="btn btn-ghost btn-sm" data-act="ncancel">Cancelar</button></div></div>`;
+}
+function openEditor(s,isNew){
+  ed={orig:isNew?null:s.id,s:JSON.parse(JSON.stringify(s)),data:s.data,hIni:hmOf(s.inicio),hFim:hmOf(s.fim||s.inicio)};
+  renderHist();window.scrollTo(0,0);
+}
+function renderEditor(){
+  const s=ed.s,box=$("#histBox");
+  let h=`<div class="card" style="border-color:var(--act)"><h2><span>${ed.orig?"Editar treino":"Treino esquecido"}</span>${s.origem?`<span>${esc(s.origem)}</span>`:""}</h2>
+    <div class="fhead"><div class="letter">${esc(s.ficha)}</div><div><h3>${esc(s.nome)}</h3><div class="s">as mudanças só valem ao salvar</div></div></div>
+    <div class="edtime"><div class="field"><label for="eData">Dia</label><input id="eData" type="date" max="${dayKey(Date.now())}" value="${esc(ed.data)}"></div>
+      <div class="field"><label for="eIni">Início</label><input id="eIni" type="time" value="${esc(ed.hIni)}"></div>
+      <div class="field"><label for="eFim">Fim</label><input id="eFim" type="time" value="${esc(ed.hFim)}"></div></div></div>`;
+  s.itens.forEach((it,i)=>{
+    const g=grOf(it.ex),p=it.plan,unit=p.unidade==="s"?"seg":"reps";
+    h+=`<div class="ex" style="--g:${g.cor}"><div class="exhead" style="cursor:default"><span class="n num">${i+1}</span>
+      <span><span class="nm" style="display:block">${esc(exName(it.ex))}</span><span class="gr"><i class="dot" style="background:${g.cor}"></i>${esc(g.nome)}</span></span>
+      <span class="pr">${prescHtml(p)}</span></div><div class="exbody">
+      <div class="sets"><div class="set hd"><span>#</span><span>kg</span><span>${unit}</span><span>RIR</span><span></span></div>`;
+    it.series.forEach((x,j)=>{
+      h+=`<div class="set${x.ts?" done":""}${x.ts&&x.auto?" auto":""}"><span class="sn num">${x.ts&&x.auto?"≈":j+1}</span>
+        <input type="text" inputmode="decimal" autocomplete="off" data-f="kg" data-i="${i}" data-j="${j}" value="${x.kg!=null?fmtKg(x.kg):""}" placeholder="kg" aria-label="Carga da série ${j+1} (kg)">
+        <input type="text" inputmode="numeric" autocomplete="off" data-f="reps" data-i="${i}" data-j="${j}" value="${x.reps!=null?x.reps:""}" placeholder="${rangeTxt(p)}" aria-label="${p.unidade==="s"?"Segundos":"Repetições"} da série ${j+1}">
+        <select data-f="rir" data-i="${i}" data-j="${j}" aria-label="RIR da série ${j+1}"><option value="">RIR</option>${Array.from({length:RIR_MAX+1},(_,k)=>`<option value="${k}"${x.rir===k?" selected":""}>${k===RIR_MAX?k+"+":k}</option>`).join("")}</select>
+        <button type="button" class="chk" data-act="eset" data-i="${i}" data-j="${j}" aria-label="${x.ts?"Desmarcar":"Marcar"} série ${j+1}">✓</button></div>`;
+    });
+    h+=`</div><div class="exfoot"><button type="button" data-act="eadd" data-i="${i}">+ série</button>${it.series.length>1&&!it.series[it.series.length-1].ts?`<button type="button" data-act="edel" data-i="${i}">− última série</button>`:""}</div></div></div>`;
+  });
+  h+=`<div class="card"><h2><span>Sessão</span></h2>
+    <div class="muted" style="font-size:12px;margin-bottom:6px">PSE da sessão${s.pse!=null?": "+esc(PSE_LBL[s.pse]):""}</div>
+    <div class="pse">${PSE_LBL.map((_,k)=>`<button type="button" data-act="epse" data-k="${k}" class="${s.pse===k?"on":""}">${k}</button>`).join("")}</div>
+    <button type="button" class="tgl ${s.personal?"on":""}" data-act="epers" style="margin-top:10px;width:100%">${s.personal?"✓ ":""}Com personal</button>
+    <div class="field"><label for="eNota">Observação</label><input id="eNota" type="text" autocomplete="off" value="${esc(s.nota||"")}" placeholder="—"></div>
+    <div class="note">Só as séries com ✓ contam. Série marcada aqui ganha um horário entre o início e o fim.</div>
+    <button type="button" class="btn" data-act="esave" style="margin-top:12px">Salvar</button>
+    <button type="button" class="btn btn-ghost btn-sm" data-act="ecancel" style="margin-top:8px">Cancelar</button></div>`;
+  box.innerHTML=h;
+}
+function saveEditor(){
+  if(!ed.data||!/^\d{2}:\d{2}$/.test(ed.hIni)||!/^\d{2}:\d{2}$/.test(ed.hFim))return toast("Informe o dia, o início e o fim");
+  const s=retime(ed.s,ed.data,ed.hIni,ed.hFim);
+  const err=checkSession(s)||(s.inicio>Date.now()?"O treino não pode começar no futuro":null);
+  if(err)return toast(err);
+  if(ed.orig){
+    const idx=db.sessoes.findIndex(x=>x.id===ed.orig);if(idx<0){ed=null;return render();}
+    const prev=db.sessoes[idx];db.sessoes[idx]=s;
+    toast("Treino de "+fmtDay(s.data)+" atualizado",()=>{const k=db.sessoes.findIndex(x=>x.id===s.id);if(k>=0)db.sessoes[k]=prev;save();render();});
+  }else{
+    db.sessoes.push(s);
+    toast("Treino de "+fmtDay(s.data)+" registrado",()=>{db.sessoes=db.sessoes.filter(x=>x.id!==s.id);save();render();});
+  }
+  ed=null;histOpen=s.id;save();render();
+}
 $("#histBox").addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;
+  const a=b.dataset.act,i=+b.dataset.i,j=+b.dataset.j;
+  // ---- treino esquecido ----
+  if(a==="novo"){novo={l:nextFichaLetter(LETRAS,db.sessoes),data:dayKey(Date.now())};return renderHist();}
+  if(a==="nl"){novo.l=b.dataset.l;return renderHist();}
+  if(a==="ncancel"){novo=null;return renderHist();}
+  if(a==="ncreate"){
+    const f=fichaBy(novo.l),d=($("#nData")||{}).value||novo.data;
+    if(!f||!/^\d{4}-\d{2}-\d{2}$/.test(d))return toast("Escolha a ficha e o dia");
+    const s=newSession(f,localTs(d,"18:00"),uid());s.fim=s.inicio+3600000;novo=null;
+    return openEditor(s,true);
+  }
+  // ---- editor ----
+  if(ed){
+    const s=ed.s;
+    if(a==="eset"){
+      const x=s.itens[i].series[j];
+      if(x.ts){x.ts=null;delete x.ed;}
+      else{
+        const v=readInputs(i,j,"#histBox"),err=checkSet(v.kg,v.reps,s.itens[i].plan.unidade);
+        if(err)return toast(err);
+        Object.assign(x,{kg:v.kg,reps:v.reps,rir:v.rir,ts:s.inicio,ed:true,auto:false});
+      }
+      renderEditor();
+    }
+    else if(a==="eadd"){s.itens[i].series.push({kg:null,reps:null,rir:null,ts:null});renderEditor();}
+    else if(a==="edel"){const ss=s.itens[i].series;if(ss.length>1&&!ss[ss.length-1].ts)ss.pop();renderEditor();}
+    else if(a==="epse"){const k=+b.dataset.k;s.pse=s.pse===k?null:k;renderEditor();}
+    else if(a==="epers"){s.personal=!s.personal;renderEditor();}
+    else if(a==="esave")saveEditor();
+    else if(a==="ecancel"){ed=null;render();}
+    return;
+  }
+  // ---- lista ----
   const s=db.sessoes.find(x=>x.id===b.dataset.id);if(!s)return;
-  const a=b.dataset.act;
   if(a==="open"){histOpen=histOpen===s.id?null:s.id;renderHist();}
   else if(a==="hpse"){const k=+b.dataset.k;s.pse=s.pse===k?null:k;save();renderHist();}
   else if(a==="hpers"){s.personal=!s.personal;save();renderHist();}
+  else if(a==="hedit")openEditor(s,false);
   else if(a==="hdel"){
     const idx=db.sessoes.indexOf(s);db.sessoes.splice(idx,1);save();render();
     toast("Treino de "+fmtDay(s.data)+" excluído",()=>{db.sessoes.splice(idx,0,s);save();render();});
+  }
+});
+// editor: grava na cópia ao sair do campo
+$("#histBox").addEventListener("change",e=>{
+  const el=e.target;
+  if(el.id==="nData"&&novo){novo.data=el.value;return;}
+  if(!ed)return;
+  if(el.id==="eData")ed.data=el.value;
+  else if(el.id==="eIni")ed.hIni=el.value;
+  else if(el.id==="eFim")ed.hFim=el.value;
+  else if(el.id==="eNota")ed.s.nota=el.value.trim();
+  else if(el.dataset.f){
+    const x=ed.s.itens[+el.dataset.i].series[+el.dataset.j],f=el.dataset.f;
+    if(f==="rir")x.rir=el.value===""?null:+el.value;
+    else{const v=parseNum(el.value);if(el.value.trim()!==""&&v==null){toast("Número inválido");el.value="";}x[f]=v;x.auto=false;}
   }
 });
 
@@ -748,8 +1147,25 @@ function renderDados(){
   $("#tglVib").classList.toggle("on",!!db.settings.vibrar);$("#tglVib").textContent=(db.settings.vibrar?"✓ ":"")+"Vibração";
   const sz=new Blob([localStorage.getItem(KEY)||""]).size;
   $("#dataInfo").textContent=db.sessoes.length+(db.sessoes.length===1?" treino salvo":" treinos salvos")+" · "+fmtN(sz/1024,1)+" KB · snapshots automáticos a cada 2 min de uso";
-  $("#fichasInfo").textContent="Fichas "+LETRAS.join(", ")+" · vigentes desde "+(FD.vigente_desde?fmtDay(FD.vigente_desde)+"/"+FD.vigente_desde.slice(0,4):"—");
+  const ub=db.settings.ultimoBackup;
+  $("#dataInfo").textContent+=" · último backup: "+(ub?fmtDay(dayKey(ub))+"/"+dayKey(ub).slice(0,4):"nunca");
+  $("#backupBox").innerHTML=backupCard();
+  const iv=db.settings.importV41;
+  $("#v41Info").innerHTML=iv?`Última importação do v4.1 (${fmtDay(dayKey(iv.ts))}): arquivo com <span class="num">${iv.noArquivo}</span> sessões · <span class="num">${iv.novas}</span> importadas, <span class="num">${iv.series}</span> séries${iv.repetidas?` · <span class="num">${iv.repetidas}</span> já estavam aqui`:""}${iv.ignoradas?` · <span class="num">${iv.ignoradas}</span> sem séries (versões antigas)`:""}${iv.arquivados?` · <span class="num">${iv.arquivados}</span> exercícios arquivados`:""}.`:"";
+  $("#fichasInfo").textContent="Fichas "+LETRAS.join(", ")+" · vigentes desde "+(FD.vigente_desde?fmtDay(FD.vigente_desde)+"/"+FD.vigente_desde.slice(0,4):"—")+" · âncoras: "+FICHAS.map(f=>f.letra+" "+exName(f.ancora)).join(" · ");
+  renderFracTab();
   $("#verFooter").textContent="Tracker · v"+APP_VERSION;
+}
+// R1: tabela de séries fracionadas por músculo, calculada das fichas (fracPlan)
+function renderFracTab(){
+  const por=FICHAS.map(f=>fracPlan(f,X)),f1=v=>v?fmtN(v,Number.isInteger(v)?0:1):"·";
+  let h=`<thead><tr><th>Músculo</th>${FICHAS.map(f=>`<th>${esc(f.letra)}</th>`).join("")}<th>Ciclo</th><th>Semana</th></tr></thead><tbody>`;
+  Object.keys(M).forEach(m=>{
+    const v=por.map(p=>p[m]||0),c=v.reduce((a,b)=>a+b,0);if(!c)return;
+    const g=G[M[m].grupo]||{cor:"#8A93A0"};
+    h+=`<tr><td><i class="dot" style="background:${g.cor}"></i>${esc(M[m].nome)}</td>${v.map(x=>`<td class="num${x?"":" z"}">${f1(x)}</td>`).join("")}<td class="num">${f1(c)}</td><td class="num"><b>${fmtN(c*SEMANA_POR_CICLO,1)}</b></td></tr>`;
+  });
+  $("#fracTab").innerHTML=h+"</tbody>";
 }
 $("#tglSom").onclick=()=>{db.settings.som=!db.settings.som;save();renderDados();if(db.settings.som){audioUnlock();beep();}};
 $("#tglVib").onclick=()=>{db.settings.vibrar=!db.settings.vibrar;save();renderDados();if(db.settings.vibrar&&navigator.vibrate)navigator.vibrate(150);};
@@ -757,16 +1173,38 @@ function download(name,text){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;
   document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
 }
-$("#btnExport").onclick=()=>{
-  const pkg={formato:"tracker-backup",versao_formato:1,app:"Tracker",versao_app:APP_VERSION,exportado_em:new Date().toISOString(),dados:db};
-  download("tracker_backup_"+dayKey(Date.now())+".json",JSON.stringify(pkg));toast("Backup exportado ✓");
-};
+// Exporta o backup e marca a data (R5). resumo_sessoes traz a % de séries confirmadas sem digitar (R3).
+function exportBackup(){
+  const now=Date.now();db.settings.ultimoBackup=now;save();
+  const resumo=[...db.sessoes].sort((a,b)=>a.inicio-b.inicio).map(s=>{const a=autoStats(s);return {id:s.id,data:s.data,ficha:s.ficha,series:a.done,series_auto:a.auto,pct_auto:a.pct};});
+  const pkg={formato:"tracker-backup",versao_formato:1,app:"Tracker",versao_app:APP_VERSION,exportado_em:new Date(now).toISOString(),resumo_sessoes:resumo,dados:db};
+  download("tracker_backup_"+dayKey(now)+".json",JSON.stringify(pkg));
+  render();toast("Backup exportado ✓");
+}
+$("#btnExport").onclick=exportBackup;
+$("#backupBox").addEventListener("click",e=>{if(e.target.closest('[data-act="backup"]'))exportBackup();});
+// R6: acrescenta as sessões do v4.1 (não substitui); ids "v41_<ts>" evitam duplicar se importar de novo
+function importV41(conv){
+  const have=new Set(db.sessoes.map(s=>s.id)),novas=conv.sessoes.filter(s=>!have.has(s.id));
+  if(!novas.length)return toast(conv.sessoes.length?"Essas sessões do v4.1 já estão aqui":"Nenhuma sessão com séries no arquivo");
+  const prev={sessoes:db.sessoes.slice(),arquivados:Object.assign({},db.arquivados),info:db.settings.importV41};
+  const usados=new Set(novas.flatMap(s=>s.itens.map(it=>it.ex)));
+  let arq=0;for(const [k,v] of Object.entries(conv.arquivados))if(usados.has(k)&&!db.arquivados[k]){db.arquivados[k]=v;arq++;}
+  const series=novas.reduce((a,s)=>a+s.itens.reduce((b,it)=>b+it.series.filter(x=>x.ts).length,0),0);
+  pushSnap();
+  db.sessoes=db.sessoes.concat(novas);
+  db.settings.importV41={ts:Date.now(),noArquivo:conv.noArquivo,novas:novas.length,series,repetidas:conv.sessoes.length-novas.length,ignoradas:conv.ignoradas,arquivados:arq};
+  save();render();
+  toast(novas.length+" sessões do v4.1 importadas ("+series+" séries)",()=>{db.sessoes=prev.sessoes;db.arquivados=prev.arquivados;db.settings.importV41=prev.info;save();render();});
+}
 $("#btnImport").onclick=()=>$("#fileImport").click();
 $("#fileImport").onchange=async e=>{
   const file=e.target.files[0];e.target.value="";if(!file)return;
   try{
-    const raw=JSON.parse(await file.text()),d=raw&&raw.formato==="tracker-backup"?raw.dados:raw;
-    if(!d||!Array.isArray(d.sessoes))return toast("Arquivo não é um backup do Tracker");
+    const raw=JSON.parse(await file.text());
+    const conv=fromV41(raw);if(conv)return importV41(conv);
+    const d=raw&&raw.formato==="tracker-backup"?raw.dados:raw;
+    if(!d||!Array.isArray(d.sessoes))return toast("Arquivo não é um backup do Tracker nem do v4.1");
     if(!confirm("Substituir os dados deste aparelho ("+db.sessoes.length+" treinos) pelos do arquivo ("+d.sessoes.length+" treinos)?"))return;
     pushSnap();db=migrate(d);save();render();toast("Backup importado ✓");
   }catch(err){toast("Não foi possível ler o arquivo");}

@@ -114,9 +114,10 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;margin-top:16px}
 <script type="application/json" id="fichas-data">
 {
   "formato": "tracker-fichas",
-  "versao_formato": 1,
+  "versao_formato": 2,
   "vigente_desde": "2026-12-01",
-  "origem": "Transcrito das capturas do app antigo (referencias/fotos_app_antigo/treino_A|B|C.jpeg) em 02/12/2026.",
+  "origem": "Transcrito das capturas do app antigo (referencias/fotos_app_antigo/treino_A|B|C.jpeg) em 02/12/2026; conferido série a série contra a tabela §10 do Guia-Base (C7 panturrilha corrigida de 2 para 3 séries).",
+  "mapa": "Papel por músculo: 1 = série direta, 0.5 = indireta, ausente = 0 (séries fracionadas, Pelland 2025, grau A; regras da revisão 12/2026 §5.3, sem EMG — Vigotsky 2022). classe = I–IV do Guia §9.2. alongado = trabalha o músculo principal em comprimento longo. O músculo principal é o primeiro com papel 1 e define o grupo de cor. ancora = exercício do teste de prontidão (Guia §9.4). Proposta de 02/12/2026, a conferir com o Davir (roadmap, pergunta 3).",
   "grupos": {
     "peito":        { "nome": "Peito",               "cor": "#E07BB0" },
     "costas":       { "nome": "Costas",              "cor": "#00A78B" },
@@ -130,81 +131,103 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;margin-top:16px}
     "panturrilhas": { "nome": "Panturrilhas",        "cor": "#7FA65A" },
     "abdomen":      { "nome": "Abdômen",             "cor": "#8A93A0" }
   },
+  "musculos": {
+    "peito":             { "nome": "Peito",                "grupo": "peito" },
+    "costas":            { "nome": "Costas",               "grupo": "costas" },
+    "trapezio_meio":     { "nome": "Trapézio médio",       "grupo": "costas" },
+    "deltoide_anterior": { "nome": "Deltoide anterior",    "grupo": "ombro_antlat" },
+    "deltoide_medial":   { "nome": "Deltoide medial",      "grupo": "ombro_antlat" },
+    "deltoide_posterior":{ "nome": "Deltoide posterior",   "grupo": "ombro_post" },
+    "biceps":            { "nome": "Bíceps",               "grupo": "biceps" },
+    "triceps":           { "nome": "Tríceps",              "grupo": "triceps" },
+    "antebraco":         { "nome": "Antebraço",            "grupo": "biceps" },
+    "quadriceps":        { "nome": "Quadríceps",           "grupo": "quadriceps" },
+    "isquios":           { "nome": "Posteriores de coxa",  "grupo": "posteriores" },
+    "gluteo":            { "nome": "Glúteo",               "grupo": "gluteos" },
+    "adutores":          { "nome": "Adutores",             "grupo": "quadriceps" },
+    "abdutores":         { "nome": "Abdutores",            "grupo": "gluteos" },
+    "panturrilha":       { "nome": "Panturrilha",          "grupo": "panturrilhas" },
+    "abdomen":           { "nome": "Abdômen",              "grupo": "abdomen" },
+    "eretores":          { "nome": "Eretores da espinha",  "grupo": "posteriores" }
+  },
   "exercicios": {
-    "puxada_media_supinada":         { "nome": "Puxada Média com Pegada Supinada",                     "grupo": "costas" },
-    "supino_reto_maquina":           { "nome": "Supino Reto na Máquina",                               "grupo": "peito" },
-    "cadeira_extensora":             { "nome": "Cadeira Extensora",                                    "grupo": "quadriceps" },
-    "rosca_maquina_45_supinada":     { "nome": "Rosca na Máquina 45° com Pegada Supinada",             "grupo": "biceps" },
-    "panturrilha_sentado":           { "nome": "Panturrilha Sentado",                                  "grupo": "panturrilhas" },
-    "abdominal_maquina":             { "nome": "Abdominal na Máquina",                                 "grupo": "abdomen" },
-    "peck_deck_invertido":           { "nome": "Peck Deck Invertido",                                  "grupo": "ombro_post" },
-    "triceps_maquina":               { "nome": "Tríceps na Máquina",                                   "grupo": "triceps" },
-    "elevacao_lateral_polia":        { "nome": "Elevação Lateral na Polia",                            "grupo": "ombro_antlat" },
-    "supino_reto_barra":             { "nome": "Supino Reto com Barra",                                "grupo": "peito" },
-    "cadeira_flexora":               { "nome": "Cadeira Flexora",                                      "grupo": "posteriores" },
-    "desenvolvimento_maquina":       { "nome": "Desenvolvimento na Máquina",                           "grupo": "ombro_antlat" },
-    "leg_press_45":                  { "nome": "Leg Press 45°",                                        "grupo": "quadriceps" },
-    "panturrilha_leg_horizontal":    { "nome": "Panturrilha no Leg Press Horizontal (180°)",           "grupo": "panturrilhas" },
-    "peck_deck_polia_media":         { "nome": "Peck Deck na Polia Média",                             "grupo": "peito" },
-    "prancha_bola_suica":            { "nome": "Prancha na Bola Suíça",                                "grupo": "abdomen" },
-    "agachamento_smith":             { "nome": "Agachamento no Smith",                                 "grupo": "quadriceps" },
-    "levantamento_terra":            { "nome": "Levantamento Terra",                                   "grupo": "posteriores" },
-    "pulldown_polia_alta":           { "nome": "Pull Down na Polia Alta",                              "grupo": "costas" },
-    "triceps_frances_polia_corda":   { "nome": "Tríceps Francês na Polia com Corda",                   "grupo": "triceps" },
-    "mesa_flexora":                  { "nome": "Mesa Flexora",                                         "grupo": "posteriores" },
-    "remada_banco_longo_supinada":   { "nome": "Remada na Máquina de Banco Longo com Pegada Supinada", "grupo": "costas" },
-    "cadeira_abdutora":              { "nome": "Cadeira Abdutora",                                     "grupo": "gluteos" },
-    "elevacao_pelvica_maquina":      { "nome": "Elevação Pélvica na Máquina",                          "grupo": "gluteos" }
+    "puxada_media_supinada":       { "nome": "Puxada Média com Pegada Supinada",                      "classe": "II",  "alongado": false, "musculos": { "costas": 1, "biceps": 0.5, "trapezio_meio": 0.5 } },
+    "supino_reto_maquina":         { "nome": "Supino Reto na Máquina",                                "classe": "II",  "alongado": false, "musculos": { "peito": 1, "deltoide_anterior": 0.5, "triceps": 0.5 } },
+    "cadeira_extensora":           { "nome": "Cadeira Extensora",                                     "classe": "III", "alongado": true,  "musculos": { "quadriceps": 1 } },
+    "rosca_maquina_45_supinada":   { "nome": "Rosca na Máquina 45° com Pegada Supinada",              "classe": "IV",  "alongado": false, "musculos": { "biceps": 1, "antebraco": 0.5 } },
+    "panturrilha_sentado":         { "nome": "Panturrilha Sentado",                                   "classe": "IV",  "alongado": false, "musculos": { "panturrilha": 1 } },
+    "abdominal_maquina":           { "nome": "Abdominal na Máquina",                                  "classe": "IV",  "alongado": false, "musculos": { "abdomen": 1 } },
+    "peck_deck_invertido":         { "nome": "Peck Deck Invertido",                                   "classe": "IV",  "alongado": false, "musculos": { "deltoide_posterior": 1, "trapezio_meio": 0.5 } },
+    "triceps_maquina":             { "nome": "Tríceps na Máquina",                                    "classe": "IV",  "alongado": false, "musculos": { "triceps": 1 } },
+    "elevacao_lateral_polia":      { "nome": "Elevação Lateral na Polia",                             "classe": "IV",  "alongado": false, "musculos": { "deltoide_medial": 1 } },
+    "supino_reto_barra":           { "nome": "Supino Reto com Barra",                                 "classe": "I",   "alongado": false, "musculos": { "peito": 1, "deltoide_anterior": 0.5, "triceps": 0.5 } },
+    "cadeira_flexora":             { "nome": "Cadeira Flexora",                                       "classe": "III", "alongado": true,  "musculos": { "isquios": 1 } },
+    "desenvolvimento_maquina":     { "nome": "Desenvolvimento na Máquina",                            "classe": "II",  "alongado": false, "musculos": { "deltoide_anterior": 1, "deltoide_medial": 0.5, "triceps": 0.5 } },
+    "leg_press_45":                { "nome": "Leg Press 45°",                                         "classe": "II",  "alongado": false, "musculos": { "quadriceps": 1, "gluteo": 0.5, "adutores": 0.5 } },
+    "panturrilha_leg_horizontal":  { "nome": "Panturrilha no Leg Press Horizontal (180°)",            "classe": "IV",  "alongado": false, "musculos": { "panturrilha": 1 } },
+    "peck_deck_polia_media":       { "nome": "Peck Deck na Polia Média",                              "classe": "III", "alongado": false, "musculos": { "peito": 1 } },
+    "prancha_bola_suica":          { "nome": "Prancha na Bola Suíça",                                 "classe": "IV",  "alongado": false, "musculos": { "abdomen": 1 } },
+    "agachamento_smith":           { "nome": "Agachamento no Smith",                                  "classe": "II",  "alongado": false, "musculos": { "quadriceps": 1, "gluteo": 0.5, "adutores": 0.5 } },
+    "levantamento_terra":          { "nome": "Levantamento Terra",                                    "classe": "I",   "alongado": false, "musculos": { "gluteo": 1, "eretores": 1, "isquios": 0.5, "quadriceps": 0.5, "antebraco": 0.5 } },
+    "pulldown_polia_alta":         { "nome": "Pull Down na Polia Alta",                               "classe": "III", "alongado": true,  "musculos": { "costas": 1 } },
+    "triceps_frances_polia_corda": { "nome": "Tríceps Francês na Polia com Corda",                    "classe": "IV",  "alongado": true,  "musculos": { "triceps": 1 } },
+    "mesa_flexora":                { "nome": "Mesa Flexora",                                          "classe": "III", "alongado": false, "musculos": { "isquios": 1 } },
+    "remada_banco_longo_supinada": { "nome": "Remada na Máquina de Banco Longo com Pegada Supinada",  "classe": "II",  "alongado": false, "musculos": { "costas": 1, "trapezio_meio": 0.5, "biceps": 0.5 } },
+    "cadeira_abdutora":            { "nome": "Cadeira Abdutora",                                      "classe": "III", "alongado": false, "musculos": { "abdutores": 1, "gluteo": 0.5 } },
+    "elevacao_pelvica_maquina":    { "nome": "Elevação Pélvica na Máquina",                           "classe": "II",  "alongado": false, "musculos": { "gluteo": 1 } }
   },
   "fichas": [
     {
       "letra": "A",
       "nome": "Treino A",
+      "ancora": "puxada_media_supinada",
       "itens": [
-        { "ex": "puxada_media_supinada",     "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "supino_reto_maquina",       "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "cadeira_extensora",         "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "rosca_maquina_45_supinada", "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "panturrilha_sentado",       "series": 3, "reps": [20, 25], "unidade": "rep", "descanso": 60 },
-        { "ex": "abdominal_maquina",         "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
-        { "ex": "peck_deck_invertido",       "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
-        { "ex": "triceps_maquina",           "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "elevacao_lateral_polia",    "series": 3, "reps": [10, 12], "unidade": "rep", "descanso": 90 }
+        { "ex": "puxada_media_supinada",        "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "supino_reto_maquina",          "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_extensora",            "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "rosca_maquina_45_supinada",    "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "panturrilha_sentado",          "series": 3, "reps": [20, 25], "unidade": "rep", "descanso": 60 },
+        { "ex": "abdominal_maquina",            "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
+        { "ex": "peck_deck_invertido",          "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "triceps_maquina",              "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "elevacao_lateral_polia",       "series": 3, "reps": [10, 12], "unidade": "rep", "descanso": 90 }
       ]
     },
     {
       "letra": "B",
       "nome": "Treino B",
+      "ancora": "supino_reto_barra",
       "itens": [
-        { "ex": "supino_reto_barra",          "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "cadeira_flexora",            "series": 3, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "puxada_media_supinada",      "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "desenvolvimento_maquina",    "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "leg_press_45",               "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "triceps_maquina",            "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "peck_deck_invertido",        "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
-        { "ex": "panturrilha_leg_horizontal", "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
-        { "ex": "peck_deck_polia_media",      "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "prancha_bola_suica",         "series": 2, "reps": [30, 60], "unidade": "s",   "descanso": 60 },
-        { "ex": "agachamento_smith",          "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 }
+        { "ex": "supino_reto_barra",            "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_flexora",              "series": 3, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "puxada_media_supinada",        "series": 3, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "desenvolvimento_maquina",      "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "leg_press_45",                 "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "triceps_maquina",              "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "peck_deck_invertido",          "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "panturrilha_leg_horizontal",   "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
+        { "ex": "peck_deck_polia_media",        "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "prancha_bola_suica",           "series": 2, "reps": [30, 60], "unidade": "s",   "descanso": 60 },
+        { "ex": "agachamento_smith",            "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 }
       ]
     },
     {
       "letra": "C",
       "nome": "Treino C",
+      "ancora": "pulldown_polia_alta",
       "itens": [
-        { "ex": "peck_deck_polia_media",       "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "levantamento_terra",          "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
-        { "ex": "pulldown_polia_alta",         "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
-        { "ex": "cadeira_extensora",           "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "triceps_frances_polia_corda", "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "mesa_flexora",                "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "panturrilha_leg_horizontal",  "series": 2, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
-        { "ex": "peck_deck_invertido",         "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
-        { "ex": "prancha_bola_suica",          "series": 2, "reps": [30, 60], "unidade": "s",   "descanso": 60 },
-        { "ex": "remada_banco_longo_supinada", "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
-        { "ex": "cadeira_abdutora",            "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
-        { "ex": "elevacao_pelvica_maquina",    "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 }
+        { "ex": "peck_deck_polia_media",        "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_extensora",            "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "pulldown_polia_alta",          "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "levantamento_terra",           "series": 2, "reps": [10, 12], "unidade": "rep", "descanso": 90 },
+        { "ex": "triceps_frances_polia_corda",  "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "mesa_flexora",                 "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "panturrilha_leg_horizontal",   "series": 3, "reps": [15, 20], "unidade": "rep", "descanso": 60 },
+        { "ex": "peck_deck_invertido",          "series": 3, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "prancha_bola_suica",           "series": 2, "reps": [30, 60], "unidade": "s",   "descanso": 60 },
+        { "ex": "remada_banco_longo_supinada",  "series": 2, "reps": [8, 10],  "unidade": "rep", "descanso": 90 },
+        { "ex": "cadeira_abdutora",             "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 },
+        { "ex": "elevacao_pelvica_maquina",     "series": 2, "reps": [12, 15], "unidade": "rep", "descanso": 90 }
       ]
     }
   ]
@@ -216,8 +239,10 @@ footer{font-size:11.5px;color:var(--muted);text-align:center;margin-top:16px}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const D=JSON.parse($("#fichas-data").textContent);
-const G=D.grupos,X=D.exercicios;
-const exOf=it=>X[it.ex], grOf=it=>G[X[it.ex].grupo];
+const G=D.grupos,X=D.exercicios,M=D.musculos||{};
+// grupo de cor = o do músculo principal (o primeiro com papel 1)
+const gKey=id=>{const ms=X[id].musculos||{};const m=Object.keys(ms).find(k=>ms[k]===1);return M[m]?M[m].grupo:null;};
+const exOf=it=>X[it.ex], grOf=it=>G[gKey(it.ex)]||{nome:"—",cor:"#8A93A0"};
 const fmtDate=iso=>{const [y,m,d]=iso.split("-");return d+"/"+m+"/"+y;};
 // "3×8–10" · prancha em segundos: "2×30–60 s"
 const range=it=>it.reps[0]===it.reps[1]?String(it.reps[0]):it.reps[0]+"–"+it.reps[1];
@@ -225,7 +250,7 @@ const presc=it=>`<small>${it.series}×</small>${range(it)}${it.unidade==="s"?'<s
 const prescTxt=it=>`${it.series}×${range(it)}${it.unidade==="s"?" s":""}`;
 
 // grupos na ordem em que aparecem na ficha
-function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=X[it.ex].grupo;if(!out.includes(g))out.push(g);});return out;}
+function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=gKey(it.ex);if(g&&!out.includes(g))out.push(g);});return out;}
 function setsOf(f){return f.itens.reduce((a,it)=>a+it.series,0);}
 function restsOf(f){return [...new Set(f.itens.map(it=>it.descanso))].sort((a,b)=>a-b);}
 
@@ -239,7 +264,7 @@ function fichaHtml(f){
     <div class="chips">${gs.map(g=>`<span class="chip"><i class="dot" style="background:${G[g].cor}"></i>${esc(G[g].nome)}</span>`).join("")}</div></div>`;
   f.itens.forEach((it,i)=>{const g=grOf(it);
     h+=`<div class="ex" style="--g:${g.cor}"><div class="n num">${i+1}</div>
-      <div><div class="nm">${esc(exOf(it).nome)}</div><div class="gr"><i class="dot" style="background:${g.cor}"></i>${esc(g.nome)}</div></div>
+      <div><div class="nm">${esc(exOf(it).nome)}</div><div class="gr"><i class="dot" style="background:${g.cor}"></i>${esc(g.nome)} · classe ${esc(exOf(it).classe||"—")}${it.ex===f.ancora?" · âncora":""}</div></div>
       <div class="pres"><div class="sr num">${presc(it)}</div><div class="rest"><span class="num">${it.descanso}</span> s descanso</div></div></div>`;});
   return h;
 }
@@ -248,7 +273,7 @@ function resumoHtml(){
   const F=D.fichas,order=Object.keys(G);
   // séries por grupo × ficha
   const tab={};order.forEach(g=>tab[g]=F.map(()=>0));
-  F.forEach((f,fi)=>f.itens.forEach(it=>{tab[X[it.ex].grupo][fi]+=it.series;}));
+  F.forEach((f,fi)=>f.itens.forEach(it=>{const g=gKey(it.ex);if(tab[g])tab[g][fi]+=it.series;}));
   let h=`<div class="card"><h2>Séries por grupo muscular</h2><table><thead><tr><th>Grupo</th>${F.map(f=>`<th>${esc(f.letra)}</th>`).join("")}<th>Ciclo</th></tr></thead><tbody>`;
   order.filter(g=>tab[g].some(v=>v)).sort((a,b)=>tab[b].reduce((x,y)=>x+y,0)-tab[a].reduce((x,y)=>x+y,0)).forEach(g=>{
     const tot=tab[g].reduce((a,b)=>a+b,0);
