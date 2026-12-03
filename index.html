@@ -92,6 +92,17 @@ body.txtg .rirs{gap:4px}
 .exhead .pr b{font-size:17px;font-weight:600}
 .exhead .pr small{font-size:12px;color:var(--muted)}
 .exhead .pr .c{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+/* v2.01: timer grande entre séries do mesmo exercício */
+.bigrest{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.bring{width:160px;height:160px;border-radius:50%;background:conic-gradient(var(--act) calc(var(--p,0)*1%),var(--panel-3) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.bring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--panel-2)}
+.bring b,.bring span{position:relative}
+.bring b{font-size:52px;font-weight:600;line-height:1;letter-spacing:-.03em}
+.bring span{font-size:12.5px;color:var(--muted);margin-top:4px}
+.bigrest.over .bring{background:conic-gradient(var(--amber) 100%,var(--panel-3) 0)}
+.bigrest.over .bring b{color:var(--amber)}
+.bbt{display:grid;gap:8px}
+.bbt .btn{min-height:52px;margin:0}
 /* S9: faixa da sessão */
 .card.strip{padding:10px 12px 12px}
 .srow{display:flex;align-items:center;gap:10px}
@@ -472,7 +483,7 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.00</div>
+  <div class="foot" id="verFooter">Tracker · v2.01</div>
 </section>
 </main>
 
@@ -1658,7 +1669,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.00";
+const APP_VERSION="2.01";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -2118,6 +2129,19 @@ function esqCard(s,e){
     :`<button type="button" class="btn" data-act="discard" style="margin-top:12px">Limpar a sessão</button>`}
     <button type="button" class="btn btn-ghost btn-sm" data-act="esqcontinuar" style="margin-top:8px">Continuar treinando</button></div>`;
 }
+// v2.01: descanso entre séries do MESMO exercício = timer grande dentro do bloco da série (legível de longe);
+// entre exercícios (o anterior fechou) continua a barra compacta de baixo (S6)
+function restBig(s,i){
+  const r=s&&s.rest;if(!r||finishing||openEx!==i||r.i!==i)return false;
+  const it=s.itens[i];return !!it&&it.series.filter(x=>x.ts).length<it.plan.series;
+}
+function bigRestHtml(r){
+  const rs=restState(r,Date.now()),over=rs.left<=0,p=Math.max(0,Math.min(100,100-rs.left/r.total*100));
+  return `<div class="bigrest${over?" over":""}" id="bigRest" role="timer" aria-live="off"><div class="bring" id="bigRing" style="--p:${p.toFixed(1)}"><b class="num" id="bigTm">${over?"+"+fmtClock(rs.over):fmtClock(rs.left)}</b><span id="bigLb">${over?"além do descanso":"descanso"}</span></div>
+    <div class="bbt"><button type="button" class="btn btn-ghost" data-act="restplus">+15 s</button><button type="button" class="btn btn-ghost" data-act="restskip">Pular</button></div></div>`;
+}
+function restPlus15(){const r=db.ativa&&db.ativa.rest;if(!r)return;const now=Date.now();if(r.end<now){r.total+=Math.ceil((now-r.end)/1000);r.end=now;}r.end+=15000;r.total+=15;r.avisado=false;save();renderRest();}
+function restSkip(){if(!db.ativa)return;db.ativa.rest=null;save();if($("#bigRest"))renderTreino();renderRest();}
 // S6: série marcada mais recente da sessão (para perguntar o RIR depois que o cartão dela fechou)
 function ultimaSerie(s){let o=null;s.itens.forEach((it,i)=>it.series.forEach((x,j)=>{if(x.ts&&(!o||x.ts>=o.x.ts))o={i,j,x};}));return o;}
 function exCard(s,it,i){
@@ -2172,7 +2196,7 @@ function exCard(s,it,i){
       }else if(j===cur){
         const noKg=p.unidade==="s"&&sg.kg==null&&x.kg==null;
         const stp=(f,lbl,ps,val,ph,nm,mode)=>`<div class="ctl"><button type="button" class="stp" data-act="step" data-f="${f}" data-d="-1" data-i="${i}" data-j="${j}" aria-label="Diminuir ${nm} em ${fmtKg(ps)}">−</button><label class="val"><input type="text" inputmode="${mode}" autocomplete="off" data-f="${f}" data-i="${i}" data-j="${j}" value="${val}" placeholder="${ph}" aria-label="${lbl} da série ${j+1}"><span class="u">${lbl} <span class="num">±${fmtKg(ps)}</span></span></label><button type="button" class="stp" data-act="step" data-f="${f}" data-d="1" data-i="${i}" data-j="${j}" aria-label="Aumentar ${nm} em ${fmtKg(ps)}">+</button></div>`;
-        h+=`<div class="act"><div class="t"><span>Série <b class="num">${j+1}</b> de <span class="num">${it.series.length}</span>${j===it.series.length-1?" · última":""} · descanso <span class="num">${p.descanso}</span> s</span></div>
+        h+=`<div class="act">${restBig(s,i)?bigRestHtml(s.rest):""}<div class="t"><span>Série <b class="num">${j+1}</b> de <span class="num">${it.series.length}</span>${j===it.series.length-1?" · última":""} · descanso <span class="num">${p.descanso}</span> s</span></div>
           <div class="steppers">${noKg?"":stp("kg","kg",pKg,x.kg!=null?fmtKg(x.kg):"",sg.kg!=null?fmtKg(sg.kg):"—","a carga","decimal")}${stp("reps",p.unidade==="s"?"seg":"reps",pR,x.reps!=null?x.reps:"",sg.reps!=null?fmtN(sg.reps):rangeTxt(p),p.unidade==="s"?"os segundos":"as reps","numeric")}</div>
           <button type="button" class="btn go" data-act="set" data-i="${i}" data-j="${j}">✓ Concluir série ${j+1}</button></div>`;
       }else{
@@ -2301,6 +2325,8 @@ $("#treinoBox").addEventListener("click",e=>{
   else if(a==="recopen"){recupOpen=!recupOpen;renderTreino();}
   else if(a==="start")startSession(b.dataset.l);
   else if(a==="rir")setRir(i,j,+b.dataset.k);
+  else if(a==="restplus")restPlus15();
+  else if(a==="restskip")restSkip();
   else if(a==="editset"){editSet=editSet===i+"/"+j?null:i+"/"+j;renderTreino();}
   else if(a==="step"){if(_stpRep){_stpRep=false;return;}stepField(i,j,b.dataset.f,+b.dataset.d);}
   else if(a==="toggle"){openEx=openEx===i?null:i;renderTreino();}
@@ -2425,8 +2451,17 @@ function startRest(sec,i,manual,j){
 function renderRest(){
   const r=db.ativa&&db.ativa.rest,bar=$("#restBar");
   if(!r){bar.hidden=true;restOpen=false;if(_restH){_restH="";document.documentElement.style.removeProperty("--rest-h");}document.body.classList.remove("restopen","resting");return;}
-  const rs=restState(r,Date.now());bar.hidden=false;
-  const over=rs.left<=0;
+  const rs=restState(r,Date.now()),over=rs.left<=0,big=$("#bigRest");
+  if(big){
+    bar.hidden=true;restOpen=false;document.body.classList.remove("restopen");document.body.classList.add("resting");   // avisos no topo: não cobrem o Concluir
+    if(_restH){_restH="";document.documentElement.style.removeProperty("--rest-h");}
+    big.classList.toggle("over",over);
+    $("#bigTm").textContent=over?"+"+fmtClock(rs.over):fmtClock(rs.left);
+    $("#bigLb").textContent=over?"além do descanso":"descanso";
+    $("#bigRing").style.setProperty("--p",Math.max(0,Math.min(100,100-rs.left/r.total*100)).toFixed(1));
+    return;
+  }
+  bar.hidden=false;
   bar.classList.toggle("over",over);
   $("#restTm").textContent=over?"+"+fmtClock(rs.over):fmtClock(rs.left);
   // U4/S6: exercício concluído → "Próximo: …"; senão, o exercício e a série que vem
@@ -2469,8 +2504,8 @@ function renderRestPanel(){
   $("#restPanel").innerHTML=h;
 }
 $("#restInfo").onclick=()=>{restOpen=!restOpen;if(restOpen)renderRestPanel();renderRest();};
-$("#restPlus").onclick=()=>{const r=db.ativa&&db.ativa.rest;if(!r)return;const now=Date.now();if(r.end<now){r.total+=Math.ceil((now-r.end)/1000);r.end=now;}r.end+=15000;r.total+=15;r.avisado=false;save();renderRest();};
-$("#restSkip").onclick=()=>{if(!db.ativa)return;db.ativa.rest=null;save();renderRest();};
+$("#restPlus").onclick=restPlus15;
+$("#restSkip").onclick=restSkip;
 function tick(){
   if(!db.ativa)return;
   const now=Date.now(),el=$("#elapsed");
@@ -2478,7 +2513,7 @@ function tick(){
   const r=db.ativa.rest;
   if(r){
     const rs=restState(r,now);
-    if(rs.stop){db.ativa.rest=null;save();renderRest();return;}           // para sozinho em 3× o tempo
+    if(rs.stop){db.ativa.rest=null;save();if($("#bigRest"))renderTreino();renderRest();return;}           // para sozinho em 3× o tempo
     if(rs.left<=0&&!r.avisado){
       r.avisado=true;save();
       // só avisa se o descanso acabou agora há pouco (não ao reabrir o app muito depois)
