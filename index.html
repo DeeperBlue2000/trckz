@@ -16,6 +16,7 @@
   --act:#6FA8FF; --act-soft:#9CC3FF; --on-act:#0B1526; --act-bg:rgba(111,168,255,.14);
   --green:#3FC28A; --red:#F07A6A;
   --r:16px; --r-sm:11px;
+  --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.3,1.3,.5,1); --t1:150ms; --t2:250ms; --t3:700ms;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--txt);font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:15px;line-height:1.4;-webkit-text-size-adjust:100%}
@@ -121,7 +122,7 @@ body.txtg .rirs{gap:4px}
 .dset.novo .ok{animation:ckpop .22s ease-out}
 .dset.novo .ok i{animation:ckdraw .2s .06s ease-out both}
 .pips i.novo{background:#2E343D linear-gradient(var(--green),var(--green)) no-repeat left/100% 100%;animation:pipfill .3s ease-out}
-.exbody.entra{animation:entra .25s ease-out}
+/* .exbody.entra: substituído pela animação de altura do M3 (v2.33) */
 @media (prefers-reduced-motion:reduce){.dset.novo .ok,.dset.novo .ok i,.pips i.novo,.exbody.entra{animation:none}}
 /* E5: histórico — barra por grupo na sessão */
 .hs .hb{display:block;margin-top:8px}
@@ -133,6 +134,65 @@ body.txtg .rirs{gap:4px}
 .hs .lg b{color:var(--txt);font-weight:500}
 .hs .q{display:block;font-size:12px;margin-top:5px;color:var(--muted)}
 .hs .q .prn{color:var(--green);font-weight:600}
+/* ===== F11 · Movimento (v2.30–2.43) ===== */
+/* M0: tudo desliga com reduzir movimento do sistema ou "Animações: reduzidas" (body.mov-off) */
+body.mov-off *,body.mov-off *::before,body.mov-off *::after{animation:none!important;transition-duration:0s!important;transition-delay:0s!important}
+/* M1: indicador da aba */
+nav .in{position:relative}
+nav .nind{position:absolute;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--act);transition:left .28s var(--ease),width .28s var(--ease);pointer-events:none}
+/* M2: folhas */
+.sheet .grab{width:42px;height:5px;border-radius:3px;background:#3A4250;margin:-4px auto 8px}
+.sheet .sheet-in{transition:transform .22s var(--ease);box-shadow:0 80px 0 0 var(--panel)}
+.sheet.op{animation:sheetbg .25s ease}
+.sheet.op .sheet-in{animation:sheetup .34s var(--spring)}
+@keyframes sheetbg{from{opacity:0}}
+@keyframes sheetup{from{transform:translateY(100%)}}
+.sheet.cl{opacity:0;transition:opacity .22s ease}
+.sheet.cl .sheet-in{transform:translateY(105%)}
+/* M4: contador de séries */
+#stDone{display:inline-block}
+/* M5: resposta ao toque */
+.btn,.rirb,.tgl,.seg button,nav button,.more,.lnk{transition:transform var(--t1) var(--ease),filter var(--t1) var(--ease)}
+:is(.btn,.rirb,.tgl,.seg button,nav button,.more):active{transform:scale(.97);filter:brightness(1.08)}
+.ctl .stp{transition:transform var(--t1) var(--ease)}
+.ctl .stp:active{transform:scale(.88)}
+.bigrest .rb i{transition:transform var(--t1) var(--ease)}
+.bigrest .rb:active i{transform:scale(.9)}
+.btn,.rirb{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:rgba(255,255,255,.32);transform:scale(0);animation:rip .45s ease-out forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(3.2);opacity:0}}
+.ctl{position:relative}
+.ctl.hold::after{content:"";position:absolute;left:16px;right:16px;bottom:5px;height:3px;border-radius:2px;background:var(--act-soft);opacity:.8;transform-origin:left;animation:holdbar 2.4s linear forwards}
+@keyframes holdbar{from{transform:scaleX(0)}}
+/* M7: recorde no ✓ */
+.dset .ok{position:relative;overflow:hidden}
+.prchip{display:inline-block;font:700 10.5px "IBM Plex Sans",sans-serif;color:#0B1A13;background:var(--green);border-radius:6px;padding:1px 6px;margin-right:6px;vertical-align:1px;letter-spacing:.02em}
+.prchip.in{animation:chipin .3s var(--spring) .12s both}
+@keyframes chipin{from{opacity:0;transform:translateY(6px)}}
+.dset .ok.pr{animation:prpop .45s var(--spring)}
+.dset .ok.pr::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);transform:translateX(-120%);animation:shine .7s .15s ease-out forwards}
+@keyframes prpop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes shine{to{transform:translateX(120%)}}
+/* M8: anéis, sequência e barras enchem ao abrir a tela */
+@property --p{syntax:"<number>";inherits:true;initial-value:0}
+@keyframes ringfill{from{--p:0}}
+@keyframes growy{from{transform:scaleY(0)}}
+@keyframes barx{from{transform:scaleX(0)}}
+.anim-in .rg .r{animation:ringfill .8s var(--ease) both}
+.anim-in .seq .wk i{animation:growy .45s var(--ease) both;transform-origin:bottom}
+.anim-in .seq .wk div:nth-child(2) i{animation-delay:40ms}.anim-in .seq .wk div:nth-child(3) i{animation-delay:80ms}.anim-in .seq .wk div:nth-child(4) i{animation-delay:120ms}
+.anim-in .seq .wk div:nth-child(5) i{animation-delay:160ms}.anim-in .seq .wk div:nth-child(6) i{animation-delay:200ms}.anim-in .seq .wk div:nth-child(7) i{animation-delay:240ms}.anim-in .seq .wk div:nth-child(8) i{animation-delay:280ms}
+.anim-in .vbar i,.anim-in .hs .stk,.anim-in .desf .dbar i,.anim-in .bd .pg i{animation:barx .7s var(--ease) both;transform-origin:left}
+/* M10: aviso com tempo do desfazer */
+.toast{overflow:hidden;transform:translateX(-50%) translateY(40px);transition:transform .32s var(--spring),opacity .2s ease}
+.toast .tb{position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(10,32,24,.45);transform-origin:left;animation:tbar linear forwards}
+@keyframes tbar{to{transform:scaleX(0)}}
+/* M12: destaque da série atual depois da rolagem automática */
+.act.flash{animation:actflash 1s ease-out}
+@keyframes actflash{0%{box-shadow:inset 0 0 0 2px var(--act);background:#22304A}100%{box-shadow:inset 0 0 0 2px transparent}}
+/* M13: gráfico que se desenha */
+canvas.chrev{animation:chrev .6s var(--ease)}
+@keyframes chrev{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 /* G3: fim de treino */
 .card.resumo.fim{position:relative;overflow:hidden;background:linear-gradient(160deg,#1E3328 0%,var(--panel) 55%)}
 .fim .cf{position:absolute;inset:0;pointer-events:none}
@@ -606,6 +666,11 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
     <div class="note">Sequência de semanas (descanso faz parte do plano; deload conta como semana cumprida) e anéis por grupo muscular na faixa de séries dos últimos 7 dias. Premia constância, não esforço: o anel para em 100%.</div>
   </div>
   <div class="card">
+    <h2>Animações</h2>
+    <div class="seg" id="segMov" role="group" aria-label="Animações"><button type="button" data-m="c">Completas</button><button type="button" data-m="r">Reduzidas</button></div>
+    <div class="note">Reduzidas desliga transições e animações (só as cores mudam). Com "reduzir movimento" ligado no celular, elas já ficam desligadas. Vale só neste aparelho.</div>
+  </div>
+  <div class="card">
     <h2>Texto na sessão</h2>
     <div class="seg" id="segTexto" role="group" aria-label="Tamanho do texto na sessão"><button type="button" data-t="n">Normal</button><button type="button" data-t="g">Grande</button></div>
     <div class="note">Grande aumenta cerca de 15% a sessão em andamento e a barra de descanso, para ler a carga com o celular no suporte ou no banco. Vale só neste aparelho.</div>
@@ -626,7 +691,7 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.24</div>
+  <div class="foot" id="verFooter">Tracker · v2.43</div>
 </section>
 </main>
 
@@ -647,13 +712,13 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
 <div class="toast" id="toast"><span id="toastMsg">Salvo</span></div>
 
 <!-- U10: ajuda ("?") -->
-<div class="sheet" id="helpSheet" hidden role="dialog" aria-modal="true" aria-labelledby="hpTitle"><div class="sheet-in">
+<div class="sheet" id="helpSheet" hidden role="dialog" aria-modal="true" aria-labelledby="hpTitle"><div class="sheet-in"><div class="grab" aria-hidden="true"></div>
   <div class="sheet-h"><h3 id="hpTitle">Ajuda</h3><button type="button" class="sheet-x" id="hpClose" aria-label="Fechar ajuda">✕</button></div>
   <div class="helpbody" id="hpBody"></div>
 </div></div>
 
 <!-- D6: gráfico por exercício -->
-<div class="sheet" id="chartSheet" hidden role="dialog" aria-modal="true" aria-labelledby="chTitle"><div class="sheet-in">
+<div class="sheet" id="chartSheet" hidden role="dialog" aria-modal="true" aria-labelledby="chTitle"><div class="sheet-in"><div class="grab" aria-hidden="true"></div>
   <div class="sheet-h"><div style="min-width:0"><h3 id="chTitle">Exercício</h3><div class="s" id="chSub"></div></div><button type="button" class="sheet-x" id="chClose" aria-label="Fechar gráfico">✕</button></div>
   <div class="chwrap" id="chWrap"><canvas id="exChart" aria-label="Gráfico do exercício"></canvas></div>
   <div id="chBody"></div>
@@ -1985,7 +2050,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.24";
+const APP_VERSION="2.43";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -2085,21 +2150,53 @@ function toast(m,fn,label,ms){
   const t=$("#toast");$("#toastMsg").textContent=m;
   t.querySelectorAll("button").forEach(b=>b.remove());
   if(fn){const b=document.createElement("button");b.textContent=label||"Desfazer";b.onclick=()=>{t.classList.remove("show");fn();};t.appendChild(b);}
+  // M10 (v2.40): barra fina com o tempo que resta para desfazer
+  t.querySelectorAll(".tb").forEach(x=>x.remove());
+  if(fn){const bar=document.createElement("i");bar.className="tb";bar.style.animationDuration=(ms||6000)+"ms";t.appendChild(bar);}
   t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),ms||(fn?6000:1800));
 }
 
+// ---------- M0 (v2.30): base do movimento ----------
+// Animações só sem "reduzir movimento" do sistema e sem "Animações: reduzidas" (preferência do aparelho, fora do db)
+const MOV_KEY="tracker_mov",_mqRM=matchMedia("(prefers-reduced-motion: reduce)");
+function movOn(){try{return !_mqRM.matches&&localStorage.getItem(MOV_KEY)!=="r";}catch(e){return !_mqRM.matches;}}
+function applyMov(){document.body.classList.toggle("mov-off",!movOn());}
+try{_mqRM.addEventListener("change",applyMov);}catch(e){}
+// animação pontual (Web Animations) com a curva do app; null quando desligado
+function anima(el,kf,op){if(!el||!el.animate||!movOn())return null;try{return el.animate(kf,Object.assign({easing:"cubic-bezier(.2,.8,.2,1)"},op));}catch(e){return null;}}
+function animaAltura(el,h0,h1,ms){
+  const a=anima(el,[{height:h0+"px",opacity:h0?1:0},{height:h1+"px",opacity:1}],{duration:ms||300});
+  if(a){el.style.overflow="hidden";a.finished.then(()=>{el.style.overflow="";}).catch(()=>{el.style.overflow="";});}
+  return a;
+}
+// M8: anéis, sequência e barras enchem quando a tela abre (classe por 1 s)
+function animTela(el){if(!el||!movOn())return;el.classList.remove("anim-in");void el.offsetWidth;el.classList.add("anim-in");clearTimeout(el._at);el._at=setTimeout(()=>el.classList.remove("anim-in"),1000);}
+// M5: onda a partir do ponto tocado nos botões principais
+document.addEventListener("pointerdown",e=>{
+  const b=e.target.closest(".btn,.rirb");if(!b||b.disabled||!movOn())return;
+  const r=b.getBoundingClientRect(),s=Math.max(r.width,r.height)/2,i=document.createElement("i");i.className="rip";
+  i.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-r.left-s/2}px;top:${e.clientY-r.top-s/2}px`;b.appendChild(i);setTimeout(()=>i.remove(),500);
+},{passive:true});
+
 // ---------- navegação ----------
 let view="treino";
+// M1 (v2.31): a tela nova entra do lado da aba tocada; a rolagem de cada aba é guardada
+const VIEWS=["treino","hist","dados"],_scrollV={};
+const _nind=document.createElement("i");_nind.className="nind";_nind.setAttribute("aria-hidden","true");$("#nav .in").appendChild(_nind);
+function navInd(){const b=$("#nav button.on");if(!b)return;_nind.style.left=b.offsetLeft+"px";_nind.style.width=b.offsetWidth+"px";}
+addEventListener("resize",navInd);
 function goView(v){
+  const de=view,dir=VIEWS.indexOf(v)-VIEWS.indexOf(de);_scrollV[de]=window.scrollY;
   view=v;
   $$(".view").forEach(s=>s.classList.toggle("active",s.id==="v-"+v));
   $$("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
-  render();window.scrollTo(0,0);
+  render();window.scrollTo(0,v===de?0:(_scrollV[v]||0));navInd();
+  if(dir){anima($("#v-"+v),[{opacity:0,transform:`translateX(${dir>0?28:-28}px)`},{opacity:1,transform:"none"}],{duration:280});animTela($("#v-"+v));}
 }
 $("#hdrDot").onclick=()=>{goView("dados");const b=$("#syncBox");if(b)b.scrollIntoView({behavior:"smooth",block:"start"});};
 $("#nav").onclick=e=>{const b=e.target.closest("button[data-v]");if(b)goView(b.dataset.v);};
 function render(){
-  document.body.classList.toggle("emsessao",!!db.ativa);applyTexto();
+  document.body.classList.toggle("emsessao",!!db.ativa);applyTexto();applyMov();
   if(view!=="treino"||db.ativa)startBarSync(null);
   if(view==="treino")renderTreino();else if(view==="hist")renderHist();else renderDados();
   renderHdr();renderRest();
@@ -2193,8 +2290,24 @@ const NIVEL_TXT={verde:"verde",amarelo:"amarelo",vermelho:"vermelho"};
 // U10: "?" — o texto da ajuda é guardado por render (helpReg) e abre na folha #helpSheet
 let helpReg={},helpN=0;
 function hlp(titulo,html){const id="h"+(++helpN);helpReg[id]={t:titulo,h:html};return `<button type="button" class="hlp" data-help="${id}" aria-label="Ajuda: ${esc(titulo)}">?</button>`;}
-function openHelp(id){const r=helpReg[id];if(!r)return;$("#hpTitle").textContent=r.t;$("#hpBody").innerHTML=r.h;$("#helpSheet").hidden=false;document.body.classList.add("noscroll");}
-function closeHelp(){$("#helpSheet").hidden=true;document.body.classList.remove("noscroll");}
+// M2 (v2.32): folhas sobem com mola e fecham deslizando (também arrastando para baixo)
+function sheetOpen(id){const s=$(id),inn=s.querySelector(".sheet-in");clearTimeout(s._ct);s.classList.remove("cl","op");inn.style.transform="";inn.scrollTop=0;s.hidden=false;
+  if(movOn()){void s.offsetWidth;s.classList.add("op");}document.body.classList.add("noscroll");}
+function sheetClose(id,after){
+  const s=$(id);if(s.hidden||s.classList.contains("cl"))return;const inn=s.querySelector(".sheet-in");
+  const fim=()=>{s.hidden=true;s.classList.remove("cl","op");inn.style.transform="";document.body.classList.remove("noscroll");if(after)after();};
+  if(!movOn())return fim();inn.style.transition="";inn.style.transform="";s.classList.remove("op");s.classList.add("cl");s._ct=setTimeout(fim,230);
+}
+function dragClose(id,closeFn){
+  const inn=$(id+" .sheet-in");let y0=null,dy=0,drag=false;
+  inn.addEventListener("touchstart",e=>{if(inn.scrollTop>0||e.touches.length>1){y0=null;return;}y0=e.touches[0].clientY;dy=0;drag=false;},{passive:true});
+  inn.addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;
+    if(!drag&&dy<-6){y0=null;return;}
+    if(dy>8||drag){if(!drag){drag=true;inn.style.transition="none";}e.preventDefault();inn.style.transform=`translateY(${Math.max(0,dy)}px)`;}},{passive:false});
+  inn.addEventListener("touchend",()=>{if(y0==null)return;y0=null;inn.style.transition="";if(drag&&dy>60)closeFn();else inn.style.transform="";drag=false;});
+}
+function openHelp(id){const r=helpReg[id];if(!r)return;$("#hpTitle").textContent=r.t;$("#hpBody").innerHTML=r.h;sheetOpen("#helpSheet");}
+function closeHelp(){sheetClose("#helpSheet");}
 // U10: RIR-alvo numa linha curta; o porquê (papel da ficha, Guia) fica no "?"; séries abaixo do alvo vão para Sinais de hoje
 function rirAlvoCurto(s,it){
   const cls=classOf(it.ex);if(!cls||it.plan.unidade!=="rep")return null;
@@ -2262,14 +2375,16 @@ function stepField(i,j,f,dir){
   const base=x[f]!=null?x[f]:suggestSet(it,j,lastPerformance(it.ex,db.sessoes,s.id))[f];
   const v=stepNum(base,passoOf(X[it.ex],f,it.plan.unidade),dir);
   x[f]=v;if(x.ts)x.auto=false;if(el)el.value=f==="kg"?fmtKg(v):String(v);save();
+  // M4 (v2.34): o número rola para o lado em que mudou; repetição ao segurar não acumula animação
+  if(el&&el.getAnimations){el.getAnimations().forEach(a=>a.cancel());anima(el,[{transform:`translateY(${dir>0?"45%":"-45%"})`,opacity:.15},{transform:"none",opacity:1}],{duration:220});}
 }
 // segurar o botão repete o passo (depois de 450 ms, a cada 130 ms); o clique simples dá um passo
 let _stpT=null,_stpRep=false;
-function stpStop(){clearTimeout(_stpT);clearInterval(_stpT);_stpT=null;}
+function stpStop(){clearTimeout(_stpT);clearInterval(_stpT);_stpT=null;$$("#treinoBox .ctl.hold").forEach(c=>c.classList.remove("hold"));}
 $("#treinoBox").addEventListener("pointerdown",e=>{
   const b=e.target.closest(".stp");if(!b)return;_stpRep=false;stpStop();
   const go=()=>{_stpRep=true;stepField(+b.dataset.i,+b.dataset.j,b.dataset.f,+b.dataset.d);};
-  _stpT=setTimeout(()=>{go();_stpT=setInterval(go,130);},450);
+  _stpT=setTimeout(()=>{go();const c=b.closest(".ctl");if(c&&movOn())c.classList.add("hold");_stpT=setInterval(go,130);},450);
 });
 ["pointerup","pointercancel","pointerleave"].forEach(t=>$("#treinoBox").addEventListener(t,stpStop));
 function setRir(i,j,k){
@@ -2282,6 +2397,11 @@ function setRir(i,j,k){
 let resumoId=null;
 let _confeteId=null,_medalNovas={sid:null,ids:[]};
 const CF=["#6FA8FF","#3FC28A","#F0B44C","#F07A6A","#ECEFF3","#9CC3FF"];
+// M11 (v2.41): os números do fechamento contam até o valor (só na primeira exibição)
+function contarResumo(){
+  $$(".fim .tile b[data-to]").forEach(b=>{const to=+b.dataset.to,suf=b.dataset.suf||"";b.removeAttribute("data-to");if(!movOn()||!to)return;
+    const t0=performance.now(),f=t=>{const k=Math.min(1,(t-t0)/700),e=1-Math.pow(1-k,3);b.textContent=Math.round(to*e)+suf;if(k<1)requestAnimationFrame(f);};b.textContent="0"+suf;requestAnimationFrame(f);});
+}
 function prTx(p){
   if(p.tipo==="e1rm")return `e1RM <span class="num">${fmtKg(p.v)}</span> kg (<span class="num">${fmtKg(p.kg)} × ${p.reps}</span>)${p.prev?` · <span class="num">+${fmtN((p.v/p.prev-1)*100,1)}%</span> sobre o anterior`:""}`;
   return `<span class="num">${p.reps}</span> ${unitW(p.unidade)}${p.kg?` com <span class="num">${fmtKg(p.kg)}</span> kg`:""}${p.prev!=null?` · <span class="num">+${p.reps-p.prev}</span> sobre o anterior`:""}`;
@@ -2302,10 +2422,11 @@ function resumoCard(){
   const cf=_confeteId!==s.id&&db.settings.gamif!==false;_confeteId=s.id;
   let h=`<div class="card resumo fim">${cf?`<div class="cf" aria-hidden="true">${Array.from({length:16},(_,k)=>`<i style="left:${3+k*6}%;background:${CF[k%CF.length]};animation-delay:${(k%6)*45}ms;transform:rotate(${k*37}deg)"></i>`).join("")}</div>`:""}
     <div class="fz"><div class="k">${esc(s.nome)} concluído · ${fmtWDay(s.data)}</div><div class="tt">Bom treino!</div></div>
-    <div class="tiles"><div class="tile"><b class="num">${st.min}</b><span>minutos</span></div><div class="tile"><b class="num">${st.done}/${st.plan}</b><span>séries</span></div><div class="tile"><b class="num">${prs.length}</b><span>${prs.length===1?"recorde":"recordes"}</span></div></div>
+    <div class="tiles"><div class="tile"><b class="num"${cf?` data-to="${st.min}"`:""}>${st.min}</b><span>minutos</span></div><div class="tile"><b class="num"${cf?` data-to="${st.done}" data-suf="/${st.plan}"`:""}>${st.done}/${st.plan}</b><span>séries</span></div><div class="tile"><b class="num"${cf?` data-to="${prs.length}"`:""}>${prs.length}</b><span>${prs.length===1?"recorde":"recordes"}</span></div></div>
     <div class="rsub">${s.pse!=null?`PSE <span class="num">${s.pse}</span> · <span class="num">${fmtN(st.cargaInterna)}</span> UA`:"sem PSE"} · ${s.personal?"com personal":"sem personal"}${s.nota?" · “"+esc(s.nota)+"”":""}</div>`;
   prs.slice(0,3).forEach(p=>{h+=`<div class="prc"><span class="m">PR</span><div><b>${esc(exName(p.ex))}</b><small>${prTx(p)}</small></div></div>`;});
   if(prs.length>3)h+=`<div class="rsub" style="margin-top:8px;text-align:left">E mais <span class="num">${prs.length-3}</span> ${prs.length-3===1?"recorde":"recordes"}: ${prs.slice(3).map(p=>esc(exName(p.ex))).join(", ")}.</div>`;
+  if(cf)requestAnimationFrame(contarResumo);   // M11
   if(registroCompleto(s))h+='<div class="prc rc"><span class="m">✓</span><div><b>Registro completo</b><small>RIR em todas as séries e PSE da sessão</small></div></div>';
   if(_medalNovas.sid===s.id)MEDALHAS.filter(m=>_medalNovas.ids.includes(m.id)).forEach(m=>{h+=`<div class="prc md"><span class="m num">${esc(m.ic)}</span><div><b>Medalha: ${esc(m.nome)}</b><small>nova no Histórico › Medalhas</small></div></div>`;});
   if(sigs.length){h+='<div class="plbl">Sinais de progressão</div>';sigs.forEach(o=>{h+=`<div style="font-size:13px;font-weight:600;margin-top:6px">${esc(exName(o.it.ex))}</div>${progressHtml(o.sg)}`;});}
@@ -2420,7 +2541,7 @@ function renderSessao(){
   // S9: faixa enxuta (letra, nome, tempo, séries e progresso); personal, pré-treino e limpar no "⋯"
   const ps=preSummary(s.pre);
   h+=`<div class="card strip"><div class="srow"><div class="letter sm">${esc(s.ficha)}</div><div class="sinfo"><b>${esc(s.nome)}</b>
-      <span class="s"><span class="num" id="elapsed">${fmtClock((now-s.inicio)/1000)}</span> · <span class="num">${st.done}/${st.plan}</span> séries${s.personal?" · com personal":""}${ps?" · pré-treino ✓":""}</span></div>
+      <span class="s"><span class="num" id="elapsed">${fmtClock((now-s.inicio)/1000)}</span> · <span class="num" id="stDone">${st.done}/${st.plan}</span> séries${s.personal?" · com personal":""}${ps?" · pré-treino ✓":""}</span></div>
       <button type="button" class="more${sessMenu?" on":""}" data-act="smenu" aria-expanded="${sessMenu}" aria-label="Opções da sessão">⋯</button></div>
     <div class="bar"><i style="width:${pct}%"></i></div>`;
   if(sessMenu){
@@ -2442,8 +2563,18 @@ function renderSessao(){
   else if(conferir)h+=conferirCard(s);
   else h+=`<button type="button" class="btn" data-act="finish" style="margin-top:14px">Finalizar ${esc(s.nome)}</button>`;
   if(!preOpen)h+=SAFETY;
+  // M3 (v2.33): o cartão que fecha encolhe e o que abre cresce, no mesmo movimento (medido antes de trocar o HTML)
+  const pb=box.querySelector(".exbody"),prevH=pb?pb.offsetHeight:0,pt=pb&&pb.closest(".ex")&&pb.closest(".ex").querySelector("[data-act=toggle]"),prevI=pt?+pt.dataset.i:null;
   box.innerHTML=h;renderHdr();
+  if(_animNow&&_animNow.entra!=null){
+    const nb=box.querySelector(".exbody");if(nb)animaAltura(nb,0,nb.offsetHeight,300);
+    if(prevI!=null&&prevI!==openEx&&prevH){const c=box.querySelector(`[data-act="toggle"][data-i="${prevI}"]`),card=c&&c.closest(".ex");if(card){const h0=card.offsetHeight;animaAltura(card,h0+prevH,h0,300);}}
+  }
+  // M4 (v2.34): o contador de séries do topo rola quando muda
+  if(_lastDoneN!=null&&_lastDoneN!==st.done&&_lastDoneS===s.id)anima($("#stDone"),[{transform:`translateY(${st.done>_lastDoneN?"60%":"-60%"})`,opacity:0},{transform:"none",opacity:1}],{duration:220});
+  _lastDoneN=st.done;_lastDoneS=s.id;
 }
+let _lastDoneN=null,_lastDoneS=null;
 
 // U8: fazer depois (vai para o fim da sessão) ou trocar só hoje (mesmo músculo principal; séries e faixa do original)
 function exMenuHtml(s,it,i,done){
@@ -2494,10 +2625,15 @@ function bigRestHtml(r){
     <div class="mid"><div class="tm num" id="bigTm">${v.tm}</div><div class="el" id="bigLb">${v.el}</div></div>
     <button type="button" class="rb" data-act="restskip" aria-label="Pular o descanso"><i>${SKIP_SVG}</i></button></div>`;
 }
+let _breathKey=null;
 function bigRestSync(big,r){
   const w=Math.round(big.clientWidth),v=bigRestVals(r);
   if(w&&big.dataset.w!==String(w)){big.dataset.w=w;const sv=big.querySelector("svg.ring"),d=capPath(w,CAP_H,CAP_S);sv.setAttribute("viewBox","0 0 "+w+" "+CAP_H);sv.querySelectorAll("path").forEach(p=>p.setAttribute("d",d));}
   big.style.setProperty("--c",v.c);big.classList.toggle("over",v.over);
+  // M6 (v2.36): pulso nos últimos 3 s; no zero a cápsula respira uma vez
+  {const now=Date.now(),lf=restState(r,now).left;
+    if(!v.over&&lf<=3&&lf>0&&big.dataset.pl!==String(lf)){big.dataset.pl=lf;anima($("#bigTm"),[{transform:"scale(1)"},{transform:"scale(1.1)",offset:.4},{transform:"scale(1)"}],{duration:600});}
+    if(v.over&&_breathKey!==r.end&&now-r.end<15000){_breathKey=r.end;anima(big,[{transform:"scale(1)"},{transform:"scale(1.04)",offset:.35},{transform:"scale(1)"}],{duration:600});}}
   $("#bigPrg").setAttribute("stroke-dashoffset",(100-v.f*100).toFixed(2));
   $("#bigTm").textContent=v.tm;$("#bigLb").innerHTML=v.el;
 }
@@ -2550,7 +2686,7 @@ function exCard(s,it,i){
       const sg=suggestSet(it,j,lp),key=i+"/"+j;
       if(x.ts&&editSet!==key){
         const rr=p.unidade==="rep"?(x.rir!=null?`RIR <b class="num">${rirTx(x.rir)}</b>`:"RIR —"):"";
-        h+=`<button type="button" class="dset${x.auto?" auto":""}${_animNow&&_animNow.i===i&&_animNow.j===j?" novo":""}" data-act="editset" data-i="${i}" data-j="${j}" aria-label="Série ${j+1} feita: ${esc(setTxt(x,p.unidade))}${x.rir!=null?", RIR "+rirTx(x.rir):""}. Tocar para corrigir"><span class="k num"${x.auto?' title="confirmada com o valor sugerido"':""}>${x.auto?"≈":j+1}</span><span class="v num">${setTxt(x,p.unidade)}${p.unidade==="rep"?"":""}</span><span class="r">${rr}</span><span class="ok" aria-hidden="true"><i>✓</i></span></button>`;
+        h+=`<button type="button" class="dset${x.auto?" auto":""}${_animNow&&_animNow.i===i&&_animNow.j===j?" novo":""}" data-act="editset" data-i="${i}" data-j="${j}" aria-label="Série ${j+1} feita: ${esc(setTxt(x,p.unidade))}${x.rir!=null?", RIR "+rirTx(x.rir):""}. Tocar para corrigir"><span class="k num"${x.auto?' title="confirmada com o valor sugerido"':""}>${x.auto?"≈":j+1}</span><span class="v num">${setTxt(x,p.unidade)}${p.unidade==="rep"?"":""}</span><span class="r">${_prSets.has(s.id+"/"+i+"/"+j)?'<span class="prchip">PR</span>':""}${rr}</span><span class="ok" aria-hidden="true"><i>✓</i></span></button>`;
         if(p.unidade==="rep"&&x.rir==null&&j===lastJ){
           const al=rirAlvoDe(s,it,j);
           h+=`<div class="ask"><div class="l">Quantas reps sobravam na série ${j+1}?${al?` <span class="num">(alvo ${alvoTx(al)})</span>`:""}</div>${rirRow(null,al,i,j,true)}</div>`;
@@ -2633,7 +2769,7 @@ function markSet(i,j){
   if(x.ts){
     const prev={...x},tPrev=s.teste;x.ts=null;haptic("desmarcar");
     if(isAnchor(fichaBy(s.ficha),it.ex)&&!it.series.some(y=>y.ts)&&!s.ajuste)delete s.teste; // âncora sem série feita: o teste sai
-    save();renderTreino();
+    save();renderTreino();{const a=$("#treinoBox .exbody .act");if(a)animaAltura(a,0,a.offsetHeight,250);}   // M9: a série volta a ser a atual abrindo espaço
     toast("Série "+(j+1)+" desmarcada",()=>{Object.assign(x,prev);s.teste=tPrev;save();renderTreino();});return;
   }
   const v=readInputs(i,j),sg=suggestSet(it,j,lastPerformance(it.ex,db.sessoes,s.id));
@@ -2657,6 +2793,10 @@ function markSet(i,j){
   // D4 (uma vez por exercício: só quando o sinal aparece) e D1 (PR contra o histórico e as séries anteriores desta sessão)
   const prC=prCheck(x,it.plan.unidade,prOf(it.ex,db.sessoes,{ativa:s,semSerie:x})),prM=prMsg(prC,it.plan.unidade);
   haptic(prC&&prC.novo?"pr":"serie");   // só PR novo tem o padrão próprio
+  // M7 (v2.37): o ✓ salta com brilho e o selo PR fica na linha até o fim da sessão
+  if(prC&&prC.novo){const k=s.id+"/"+i+"/"+j;_prSets.add(k);const row=$(`#treinoBox .dset[data-i="${i}"][data-j="${j}"]`);
+    if(row){const r=row.querySelector(".r");if(r&&!r.querySelector(".prchip"))r.insertAdjacentHTML("afterbegin",'<span class="prchip">PR</span>');
+      if(movOn()){const ok=row.querySelector(".ok"),ch=r&&r.querySelector(".prchip");if(ok)ok.classList.add("pr");if(ch)ch.classList.add("in");}}}
   const depois=stopSignals(it,cls),avisos=[];
   if(depois.queda&&!antes.queda)avisos.push("Reps caíram mais de 30% desde a 1ª série: critério de parada do Guia atingido (§9.5). A decisão é sua.");
   tetoNovos(fracAntes,fracSets(s,X)).forEach(m=>avisos.push((M[m]?M[m].nome:m)+" passou de "+TETO_SESSAO+" séries fracionadas nesta sessão: retorno decrescente acima de ~11 (Remmert 2025, preprint)."));
@@ -2664,9 +2804,10 @@ function markSet(i,j){
   if(avisos.length)toast(avisos.join(" "),null,null,6000);
   else if(primeiraAncora&&s.teste&&s.teste.nivel)toast("Teste de prontidão: "+s.teste.nivel+" — a conduta do Guia está no topo da sessão",null,null,4000);
   else if(prM)toast(prM,null,null,3500);
-  if(doneEx&&openEx!=null)focusAtual(false);
+  if(doneEx&&openEx!=null){if(movOn())setTimeout(()=>focusAtual(false),320);else focusAtual(false);}   // M3: rola depois que o cartão abriu
   else if(!doneEx)keepCurVisible();
 }
+const _prSets=new Set();
 // S2: leva o cartão do exercício aberto para o topo, mas sempre com o "✓ Concluir" acima da barra de descanso
 // (no texto Grande o cartão + o bloco da série passam da área livre). min = só rola se o botão estiver escondido.
 function focusAtual(min){
@@ -2675,8 +2816,12 @@ function focusAtual(min){
   const lim=(rb.hidden?innerHeight-64:rb.querySelector(".in").getBoundingClientRect().top)-8,ab=act.getBoundingClientRect().bottom;
   let d=min?Math.max(0,ab-lim):card.getBoundingClientRect().top-hdr;
   if(!min&&ab-d>lim)d+=ab-d-lim;
-  if(Math.abs(d)>2)window.scrollBy({top:d,behavior:"smooth"});
+  if(Math.abs(d)>2){window.scrollBy({top:d,behavior:"smooth"});flashAtual();}
 }
+// M9 (v2.39): a linha nova ("+ série") abre espaço em vez de a lista pular
+function linhaEntra(){const fs=$$("#treinoBox .exbody .fset"),el=fs.length?fs[fs.length-1]:$("#treinoBox .exbody .act");if(el)animaAltura(el,0,el.offsetHeight,250);}
+// M12 (v2.42): o bloco da série atual pisca uma vez depois da rolagem automática
+function flashAtual(){const a=$("#treinoBox .exbody .act");if(!a||!movOn())return;a.classList.remove("flash");void a.offsetWidth;a.classList.add("flash");}
 // U4: depois do ✓, a série seguinte (com − / + e RIR) fica acima da barra de descanso — rola só o necessário, sem tirar a série do topo
 function keepCurVisible(){
   const last=$("#treinoBox .exbody .act");if(!last)return;
@@ -2684,7 +2829,7 @@ function keepCurVisible(){
   const row=ask&&ask.previousElementSibling?ask.previousElementSibling:last;
   const rb=$("#restBar"),lim=(rb.hidden?innerHeight-64:rb.querySelector(".in").getBoundingClientRect().top)-8;
   const top=row.getBoundingClientRect().top-($("header").getBoundingClientRect().bottom+8),d=Math.min(last.getBoundingClientRect().bottom-lim,top);
-  if(d>0)window.scrollBy({top:d,behavior:"smooth"});
+  if(d>0){window.scrollBy({top:d,behavior:"smooth"});flashAtual();}
 }
 
 $("#treinoBox").addEventListener("click",e=>{
@@ -2701,7 +2846,7 @@ $("#treinoBox").addEventListener("click",e=>{
   else if(a==="step"){if(_stpRep){_stpRep=false;return;}stepField(i,j,b.dataset.f,+b.dataset.d);}
   else if(a==="toggle"){openEx=openEx===i?null:i;renderTreino();}
   else if(a==="set")markSet(i,j);
-  else if(a==="addset"){const it=db.ativa.itens[i];it.series.push({kg:null,reps:null,rir:null,ts:null});save();renderTreino();toast("Série extra adicionada",()=>{const y=it.series[it.series.length-1];if(!y.ts&&it.series.length>it.plan.series){it.series.pop();save();renderTreino();}});}
+  else if(a==="addset"){const it=db.ativa.itens[i];it.series.push({kg:null,reps:null,rir:null,ts:null});save();renderTreino();linhaEntra();toast("Série extra adicionada",()=>{const y=it.series[it.series.length-1];if(!y.ts&&it.series.length>it.plan.series){it.series.pop();save();renderTreino();}});}
   else if(a==="rest"){audioUnlock();startRest(db.ativa.itens[i].plan.descanso,i,true);}
   else if(a==="personal"){db.ativa.personal=!db.ativa.personal;save();renderTreino();}
   else if(a==="preopen"){preOpen=!preOpen;renderTreino();if(preOpen){const c=$("#preCard");if(c)c.scrollIntoView({behavior:"smooth",block:"start"});}}
@@ -2742,6 +2887,7 @@ $("#treinoBox").addEventListener("click",e=>{
     const s=db.ativa,n=s.itens.length,antes=s.itens.slice(),rAntes=s.rest?s.rest.i:null,nome=exName(s.itens[i].ex);
     s.itens.push(s.itens.splice(i,1)[0]);if(s.rest)s.rest.i=idxAfterMove(s.rest.i,i,n);
     exMenu=null;openEx=nextOpenEx(s.itens,i-1);save();renderTreino();renderRest();
+    {const cs=$$("#treinoBox .ex"),ult=cs[cs.length-1];anima(ult,[{opacity:0,transform:"translateY(24px)"},{opacity:1,transform:"none"}],{duration:250});}   // M9
     const el=openEx!=null&&$(`#treinoBox [data-act="toggle"][data-i="${openEx}"]`);if(el)el.closest(".ex").scrollIntoView({behavior:"smooth",block:"start"});
     toast(nome+" foi para o fim da sessão",()=>{s.itens=antes;if(s.rest&&rAntes!=null)s.rest.i=rAntes;openEx=i;save();renderTreino();renderRest();});
   }
@@ -2924,7 +3070,7 @@ function openChart(exId){
     h+="</tbody></table>";
   }
   $("#chBody").innerHTML=h;
-  $("#chartSheet").hidden=false;document.body.classList.add("noscroll");
+  sheetOpen("#chartSheet");
   if(!ok)return;
   const labels=pts.map(q=>fmtDay(q.data)),unid=pts[pts.length-1].unidade,hasKg=pts.some(q=>q.best.kg>0);
   const pc=pts.map((_,k)=>k===hst.pr?"#3FC28A":"#ECEFF3"),pr=pts.map((_,k)=>k===hst.pr?6:3);
@@ -2935,13 +3081,15 @@ function openChart(exId){
     if(hasKg)ds.push({label:"carga da melhor série (kg)",data:pts.map(q=>q.best.kg),borderColor:"#A3ABB6",borderDash:[5,4],borderWidth:1.5,pointRadius:2,pointBackgroundColor:"#A3ABB6",tension:.2});
   }else ds.push({...main,label:hasKg?"carga da melhor série (kg)":(unid==="s"?"melhor tempo (s)":"melhor série (reps)"),data:pts.map(q=>hasKg?q.best.kg:q.best.reps)});
   const tick={color:"#A3ABB6",font:{family:"IBM Plex Mono",size:11}},grid={color:"rgba(46,52,61,.7)"};
+  {const cv=$("#exChart");cv.classList.remove("chrev");if(movOn()){void cv.offsetWidth;cv.classList.add("chrev");}}
   exChartObj=new Chart($("#exChart"),{type:"line",data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:false,
     interaction:{mode:"index",intersect:false},
     plugins:{legend:{labels:{color:"#A3ABB6",boxWidth:12,font:{size:11}}},
       tooltip:{callbacks:{afterBody:c=>{const q=pts[c[0].dataIndex];return "melhor série: "+setTxt(q.best,q.unidade)+(q.best.rir!=null?" R"+q.best.rir:"")+(c[0].dataIndex===hst.pr?" · PR":"");}}}},
     scales:{x:{ticks:{...tick,maxRotation:0,autoSkip:true},grid},y:{ticks:tick,grid}}}});
 }
-function closeChart(){$("#chartSheet").hidden=true;document.body.classList.remove("noscroll");if(exChartObj){exChartObj.destroy();exChartObj=null;}}
+function closeChart(){sheetClose("#chartSheet",()=>{if(exChartObj){exChartObj.destroy();exChartObj=null;}});}
+dragClose("#helpSheet",closeHelp);dragClose("#chartSheet",closeChart);
 $("#chClose").onclick=closeChart;
 $("#hpClose").onclick=closeHelp;
 $("#helpSheet").addEventListener("click",e=>{if(e.target.id==="helpSheet")closeHelp();});
@@ -3149,7 +3297,7 @@ function renderGraf(){
   const ord=[...new Set([...FICHAS.flatMap(f=>f.itens.map(it=>it.ex)),...Object.keys(cnt)])].filter(id=>cnt[id]);
   h+=`<div class="card"><h2><span>Por exercício</span><span>e1RM e melhor série</span></h2>${ord.length?ord.map(id=>`<button type="button" class="gx" data-act="chart" data-ex="${esc(id)}"><span><i class="dot" style="background:${grOf(id).cor};margin-right:6px"></i>${esc(exName(id))}</span><span class="v"><span class="num">${cnt[id]}</span> ${cnt[id]===1?"sessão":"sessões"} ›</span></button>`).join(""):'<div class="empty">Nenhum exercício registrado ainda.</div>'}</div>`;
   $("#histBox").innerHTML=h;
-  GRAFICOS.forEach((g,k)=>{if(ds[k].n>=g.min&&ok(g))grafObjs.push(g.desenho($("#gr_"+g.id),ds[k]));});
+  GRAFICOS.forEach((g,k)=>{if(ds[k].n>=g.min&&ok(g)){const cv=$("#gr_"+g.id);if(movOn())cv.classList.add("chrev");grafObjs.push(g.desenho(cv,ds[k]));}});
 }
 
 // ---------- H3 · exportar: CSV por série e arquivar ficha ----------
@@ -3396,7 +3544,11 @@ $("#histBox").addEventListener("click",e=>{
   const a=b.dataset.act,i=+b.dataset.i,j=+b.dataset.j;
   if(a==="chart")return openChart(b.dataset.ex);
   if(a==="retroimg")return retroImg();
-  if(a==="htab"){histTab=b.dataset.t;window.scrollTo(0,0);return renderHist();}
+  if(a==="htab"){
+    const ord=["resumo","volume","recup","graf","exp"],d=ord.indexOf(b.dataset.t)-ord.indexOf(histTab);histTab=b.dataset.t;window.scrollTo(0,0);renderHist();
+    if(d){$$("#histBox > :not(.htabs)").forEach(el=>anima(el,[{opacity:0,transform:`translateX(${d>0?28:-28}px)`},{opacity:1,transform:"none"}],{duration:280}));animTela($("#histBox"));}
+    return;
+  }
   if(a==="faixasedit"){faixasEdit=!faixasEdit;return renderHist();}
   if(a==="dlstart"||a==="dlend"){
     const prev=JSON.parse(JSON.stringify(db.settings.deloads)),now=Date.now(),hoje=dayKey(now);
@@ -3482,6 +3634,7 @@ function applyTexto(){document.body.classList.toggle("txtg",textoGrande());}
 function renderDados(){
   $("#tglSom").classList.toggle("on",!!db.settings.som);$("#tglSom").textContent=(db.settings.som?"✓ ":"")+"Som";
   $$("#segTexto button").forEach(b=>b.classList.toggle("on",(b.dataset.t==="g")===textoGrande()));
+  {let r=false;try{r=localStorage.getItem(MOV_KEY)==="r";}catch(e){}$$("#segMov button").forEach(b=>b.classList.toggle("on",(b.dataset.m==="r")===r));}
   $("#tglGamif").classList.toggle("on",db.settings.gamif!==false);$("#tglGamif").textContent=(db.settings.gamif!==false?"✓ ":"")+"Mostrar na tela inicial e no Histórico";
   $$("#segMeta button").forEach(b=>b.classList.toggle("on",+b.dataset.m===(db.settings.metaSemana||3)));$("#segMeta").classList.toggle("dim",db.settings.gamif===false);
   $$("#segVol button").forEach(b=>b.classList.toggle("on",b.dataset.v===(db.settings.volume||"m")));$("#segVol").classList.toggle("dim",!db.settings.som);
@@ -3571,6 +3724,7 @@ function renderFracTab(){
 $("#tglGamif").onclick=()=>{db.settings.gamif=db.settings.gamif===false;save();renderDados();};
 $("#segMeta").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;db.settings.metaSemana=+b.dataset.m;save();renderDados();};
 $("#segVol").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;db.settings.volume=b.dataset.v;db.settings.som=true;save();renderDados();audioUnlock();beep();};
+$("#segMov").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;try{b.dataset.m==="r"?localStorage.setItem(MOV_KEY,"r"):localStorage.removeItem(MOV_KEY);}catch(x){}applyMov();renderDados();};
 $("#segTexto").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;try{b.dataset.t==="g"?localStorage.setItem(TXT_KEY,"g"):localStorage.removeItem(TXT_KEY);}catch(x){}applyTexto();renderDados();};
 $("#tglSom").onclick=()=>{db.settings.som=!db.settings.som;save();renderDados();if(db.settings.som){audioUnlock();beep();}};
 $("#tglVib").onclick=()=>{db.settings.vibrar=!db.settings.vibrar;save();renderDados();if(db.settings.vibrar&&navigator.vibrate)navigator.vibrate(150);};
