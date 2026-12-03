@@ -58,4 +58,6 @@ self.addEventListener("fetch", e => {
     e.respondWith(networkFirst(req, isShell ? SHELL : url.origin + url.pathname)); return;
   }
   if (url.hostname === "fonts.googleapis.com" || url.hostname === "fonts.gstatic.com") e.respondWith(cacheFirst(req));
+  // ícones do app (logo do cabeçalho e abertura, v2.12): cache primeiro, para aparecerem também sem rede
+  else if (url.origin === self.location.origin && /\/icons\/[^/]+\.png$/.test(url.pathname)) e.respondWith(cacheFirst(req));
 });

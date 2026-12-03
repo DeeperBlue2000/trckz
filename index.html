@@ -24,8 +24,13 @@ button{cursor:pointer}
 .num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
 .muted{color:var(--muted)}
 header{position:sticky;top:0;z-index:20;background:rgba(18,20,23,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px}
-header .hrow{max-width:560px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-header h1{font-size:18px;margin:0;font-weight:700}
+header .hrow{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px}
+header h1{font-size:18px;margin:0;font-weight:700;display:flex;align-items:center;gap:8px}
+header .hlogo{width:26px;height:26px;border-radius:7px;flex:none}
+#splash{position:fixed;inset:0;z-index:200;background:#0A0C15;display:grid;place-items:center;transition:opacity .25s ease}
+#splash[hidden]{display:none}
+#splash img{width:132px;height:132px;border-radius:30px}
+#splash.out{opacity:0}
 /* U11: ponto de estado da nuvem (verde = salvo · âmbar = pendente · cinza = só neste aparelho); toque abre Dados › Sincronização */
 .hdot{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;margin:-15px -14px -15px -10px;border:0;background:transparent;padding:0}
 .hdot i{width:10px;height:10px;border-radius:50%;background:var(--muted);opacity:.7}
@@ -92,17 +97,137 @@ body.txtg .rirs{gap:4px}
 .exhead .pr b{font-size:17px;font-weight:600}
 .exhead .pr small{font-size:12px;color:var(--muted)}
 .exhead .pr .c{display:block;font-size:12px;color:var(--muted);margin-top:2px}
-/* v2.01: timer grande entre séries do mesmo exercício */
-.bigrest{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.bring{width:160px;height:160px;border-radius:50%;background:conic-gradient(var(--act) calc(var(--p,0)*1%),var(--panel-3) 0);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
-.bring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--panel-2)}
-.bring b,.bring span{position:relative}
-.bring b{font-size:52px;font-weight:600;line-height:1;letter-spacing:-.03em}
-.bring span{font-size:12.5px;color:var(--muted);margin-top:4px}
-.bigrest.over .bring{background:conic-gradient(var(--amber) 100%,var(--panel-3) 0)}
-.bigrest.over .bring b{color:var(--amber)}
-.bbt{display:grid;gap:8px}
-.bbt .btn{min-height:52px;margin:0}
+/* v2.15: timer entre séries do mesmo exercício — cápsula (versão B: sem brilho, camada --panel-3, tokens do app) */
+.bigrest{--c:#6FA8FF;position:relative;height:92px;border-radius:46px;background:var(--panel-3);display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:4px;padding:0 14px;margin:0 0 12px}
+.bigrest svg.ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.bigrest .trk{fill:none;stroke:var(--line);stroke-width:3.5}
+.bigrest .prg{fill:none;stroke:var(--c);stroke-width:3.5;stroke-linecap:round;transition:stroke-dashoffset .5s linear,stroke .3s linear}
+.bigrest .mid{position:relative;text-align:center;min-width:0;line-height:1}
+.bigrest .tm{font-size:46px;font-weight:600;letter-spacing:-.035em;color:var(--c);transition:color .3s linear;font-variant-numeric:tabular-nums}
+.bigrest .el{margin-top:6px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bigrest .el b{font-family:"IBM Plex Mono",monospace;font-weight:500;color:var(--txt)}
+.bigrest.over .el b{color:var(--red)}
+.bigrest .rb{position:relative;width:48px;height:48px;min-height:48px;border:0;padding:0;margin:0;background:transparent;display:grid;place-items:center;color:var(--act-soft)}
+.bigrest .rb i{width:40px;height:40px;border-radius:50%;background:#2C333C;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:600;letter-spacing:-.02em}
+.bigrest .rb svg{width:16px;height:16px}
+.vlab{font-size:12.5px;color:var(--muted);margin:14px 0 -6px}
+.seg.dim{opacity:.55}
+/* E4: microanimações (≤ 300 ms; nada com "reduzir movimento") */
+.dset .ok i{font-style:normal;display:block;line-height:1}
+@keyframes ckpop{0%{transform:scale(.45)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes ckdraw{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes pipfill{from{background-size:0% 100%}}
+@keyframes entra{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.dset.novo .ok{animation:ckpop .22s ease-out}
+.dset.novo .ok i{animation:ckdraw .2s .06s ease-out both}
+.pips i.novo{background:#2E343D linear-gradient(var(--green),var(--green)) no-repeat left/100% 100%;animation:pipfill .3s ease-out}
+.exbody.entra{animation:entra .25s ease-out}
+@media (prefers-reduced-motion:reduce){.dset.novo .ok,.dset.novo .ok i,.pips i.novo,.exbody.entra{animation:none}}
+/* E5: histórico — barra por grupo na sessão */
+.hs .hb{display:block;margin-top:8px}
+.hs .stk{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px;background:var(--panel-3)}
+.hs .stk i{display:block;min-width:3px}
+.hs .lg{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:6px;font-size:11.5px;color:var(--muted)}
+.hs .lg span{white-space:nowrap}
+.hs .lg .dot{width:7px;height:7px;margin-right:4px}
+.hs .lg b{color:var(--txt);font-weight:500}
+.hs .q{display:block;font-size:12px;margin-top:5px;color:var(--muted)}
+.hs .q .prn{color:var(--green);font-weight:600}
+/* G3: fim de treino */
+.card.resumo.fim{position:relative;overflow:hidden;background:linear-gradient(160deg,#1E3328 0%,var(--panel) 55%)}
+.fim .cf{position:absolute;inset:0;pointer-events:none}
+.fim .cf i{position:absolute;top:-14px;width:7px;height:12px;border-radius:2px;opacity:0;animation:cf .95s ease-out forwards}
+@keyframes cf{0%{opacity:1;translate:0 0}100%{opacity:0;translate:0 170px}}
+@media (prefers-reduced-motion:reduce){.fim .cf{display:none}}
+.fim .fz{text-align:center;margin:6px 0 2px}
+.fim .fz .k{font-size:12.5px;color:var(--muted)}
+.fim .fz .tt{font-size:24px;font-weight:700;margin-top:2px}
+.fim .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 8px}
+.fim .tile{background:var(--panel-2);border-radius:12px;padding:10px 6px;text-align:center}
+.fim .tile b{display:block;font-size:21px;font-weight:600}
+.fim .tile span{font-size:11.5px;color:var(--muted)}
+.fim .rsub{font-size:12.5px;color:var(--muted);text-align:center;margin-bottom:6px}
+.prc{display:flex;align-items:center;gap:10px;background:rgba(63,194,138,.10);border-radius:12px;padding:10px 12px;margin-top:8px}
+.prc .m{width:34px;height:34px;flex:none;border-radius:50%;background:var(--green);color:#0B1A13;display:grid;place-items:center;font-weight:800;font-size:12.5px}
+.prc b{font-size:14px}
+.prc small{display:block;color:var(--muted);font-size:12px}
+.prc.rc,.prc.md{background:var(--panel-2)}
+.prc.rc .m,.prc.md .m{background:#2C333C;color:var(--green)}
+/* G4: medalhas */
+.bdg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bd{background:var(--panel-2);border-radius:14px;padding:12px 6px 10px;text-align:center;font-size:11.5px;color:var(--muted);line-height:1.25}
+.bd .ic{width:44px;height:44px;margin:0 auto 6px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;background:var(--panel-3);color:#6B7480}
+.bd.on{color:var(--txt)}
+.bd.on .ic{background:linear-gradient(135deg,#3FC28A,#2C7A58);color:#0B1A13}
+.bd .pg{height:4px;border-radius:2px;background:var(--panel-3);margin:7px 8px 0;overflow:hidden}
+.bd .pg i{display:block;height:100%;background:var(--green)}
+/* G5: desafio */
+.desf .k,.retro .k{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.desf b{display:block;font-size:16.5px;margin-top:3px}
+.desf .dbar{height:10px;border-radius:5px;background:var(--panel-3);overflow:hidden;margin:10px 0 6px}
+.desf .dbar i{display:block;height:100%;border-radius:5px;background:var(--green);opacity:.75}
+.desf .dbar.ok i{opacity:1}
+.desf .s{font-size:12.5px;color:var(--muted)}
+/* G6: nível */
+.nivel .steps{display:flex;gap:4px;margin:4px 0 6px}
+.nivel .steps i{flex:1;height:8px;border-radius:4px;background:var(--panel-3)}
+.nivel .steps i.on{background:var(--green)}
+.nivel p{margin:0 0 8px;font-size:13px}
+/* G7: retrospectiva */
+.card.retro{background:linear-gradient(160deg,#22324F,var(--panel) 62%)}
+.retro .big{font-size:46px;font-weight:600;line-height:1;margin-top:10px}
+.retro .s{font-size:13px;color:var(--muted)}
+.retro .rr{display:flex;gap:22px;margin:14px 0 8px}
+.retro .rr b{display:block;font-size:22px;font-weight:600}
+.retro .rr span{font-size:12px;color:var(--muted)}
+.retro .ln{font-size:13.5px;margin-top:4px}
+.retro .up{color:var(--green)}
+/* G1: sequência de semanas */
+.seq .sq{display:flex;align-items:center;gap:12px}
+.seq .fl{width:44px;height:44px;border-radius:13px;background:rgba(63,194,138,.12);display:grid;place-items:center;flex:none}
+.seq b{font-size:18px}
+.seq .s{font-size:12.5px;color:var(--muted)}
+.seq .s b{font-size:inherit;color:var(--txt)}
+.seq .wk{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:12px}
+.seq .wk div{text-align:center;font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
+.seq .wk i{display:block;height:28px;border-radius:7px;background:var(--panel-3);margin-bottom:4px;position:relative;overflow:hidden}
+.seq .wk i.ok{background:var(--green)}
+.seq .wk i.dl{background:repeating-linear-gradient(45deg,var(--green) 0 5px,#2C7A58 5px 10px)}
+.seq .wk i.cur{background:transparent;box-shadow:inset 0 0 0 2px var(--green)}
+.seq .wk i.cur:not(.ok)::after{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--f,0%);background:rgba(63,194,138,.35)}
+.seq .wk i.ok.cur{background:var(--green)}
+/* G2: anéis */
+.rings{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 6px}
+.rg{text-align:center;font-size:12px;line-height:1.25}
+.rg .r{width:72px;height:72px;margin:0 auto 5px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--panel-3) 0)}
+.rg .r b{width:58px;height:58px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:15px;font-weight:600}
+.rg.full .r b{color:var(--green)}
+.rg .nm{display:block}
+.rg .de{display:block;font-size:11px;color:var(--muted)}
+/* E2: mapa do corpo */
+.bmap{background:var(--panel-2);border-radius:14px;padding:10px 12px 12px;margin:0 0 12px}
+.bsvg{width:100%;max-width:290px;height:auto;display:block;margin:0 auto 8px}
+.bsvg text{fill:var(--muted);font:11px "IBM Plex Sans",sans-serif}
+.bleg{list-style:none;margin:0;padding:0;font-size:13px;display:flex;flex-wrap:wrap;gap:5px 14px;justify-content:center}
+.bleg li{display:flex;align-items:center;gap:7px;line-height:1.25}
+.bleg .dot{flex:none;width:9px;height:9px}
+.bmap.rec .bleg{font-size:12.5px}
+.helpbody .bsvg{max-width:230px}
+/* E3: "Hoje" em destaque */
+.card.hero{background:linear-gradient(150deg,#22324F 0%,var(--panel) 68%);padding:16px 16px 14px}
+.hero .hhead{display:flex;align-items:center;gap:14px}
+.hero .letter{width:60px;height:60px;flex:0 0 60px;border-radius:17px;background:var(--act);color:var(--on-act);font-size:30px;font-weight:800;border:0}
+.hero .hk{font-size:12px;font-weight:600;color:var(--act-soft);text-transform:uppercase;letter-spacing:.06em}
+.hero h3{margin:1px 0 2px;font-size:22px;font-weight:700;line-height:1.15}
+.hero .s{font-size:13px;color:var(--muted)}
+.hero .seg{margin:14px 0 10px;background:rgba(0,0,0,.18)}
+.hero .seg button{min-height:44px}
+.hero .hl{font-size:13px;color:var(--muted)}
+.hero .hl b{color:var(--txt);font-weight:600}
+.hero .chips{margin:10px 0 0}
+.hero .chip{background:rgba(255,255,255,.07);border-color:transparent}
+.hero .hfoot{font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center}
+.hero .hfoot b{color:var(--txt);font-weight:600}
 /* S9: faixa da sessão */
 .card.strip{padding:10px 12px 12px}
 .srow{display:flex;align-items:center;gap:10px}
@@ -244,12 +369,14 @@ body.txtg .rirs{gap:4px}
 .restbar .in{max-width:540px;margin:0 auto;background:#20262D;border:1.5px solid var(--act);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
 /* S6: barra compacta — anel do tempo, "Próximo: …" e +15 / Pular numa linha (a pergunta do RIR fica na série) */
 .restbar .in{padding:7px 8px 7px 8px;gap:6px;border-radius:16px}
-.rinfo{display:flex!important;align-items:center;gap:10px}
+/* E6 (v2.11): o anel virou a barra azul → vermelho do timer grande (restFrac/restCor) */
+.rinfo{display:flex!important;flex-direction:column;justify-content:center;gap:7px;text-align:left}
+.rinfo>.rtop{display:flex;align-items:center;gap:10px;min-width:0}
+.rtm{flex:none;font-size:22px;font-weight:600;line-height:1;letter-spacing:-.02em;transition:color .5s linear}
+.rbb{display:block;height:10px;border-radius:5px;background:var(--panel-3);overflow:hidden}
+.rbb i{display:block;height:100%;border-radius:5px;transition:width .5s linear,background-color .5s linear}
+.restbar.over .rtm{color:var(--red)!important}
 .restbar .rinfo{border:0;background:transparent;padding:0 4px 0 0;min-width:0;color:var(--txt)}
-.ring{flex:none;width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--act) calc(var(--p,0)*1%),#2E343D 0);display:grid;place-items:center}
-.ring b{width:42px;height:42px;border-radius:50%;background:#20262D;display:grid;place-items:center;font-size:13px;font-weight:600;letter-spacing:-.02em}
-.restbar.over .ring{background:conic-gradient(var(--amber) 100%,#2E343D 0)}
-.restbar.over .ring b{color:var(--amber)}
 .rtx{display:flex!important;flex-direction:column;min-width:0}
 .rnx{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .restbar #restPlus,.restbar #restSkip{min-width:52px;padding:0 8px;border:0;background:var(--panel-2)}
@@ -428,7 +555,14 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
 </script>
 </head>
 <body>
-<header><div class="hrow"><h1 id="hdrTitle">Tracker</h1><div class="hr"><div class="sub" id="hdrSub">treino</div><button type="button" class="hdot" id="hdrDot" aria-label="Estado da nuvem"><i></i></button></div></div></header>
+<div id="splash" hidden aria-hidden="true"><img src="icons/icon-512.png" alt=""></div>
+<script>
+// E1: abertura curta só no app instalado (continua a tela do sistema com o mesmo fundo do ícone)
+(function(){try{if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone))return;const s=document.getElementById("splash");s.hidden=false;
+  const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  addEventListener("load",()=>setTimeout(()=>{if(rm){s.remove();return;}s.classList.add("out");setTimeout(()=>s.remove(),260);},rm?0:220));}catch(e){}})();
+</script>
+<header><div class="hrow"><h1 id="hdrTitle"><img class="hlogo" src="icons/icon-192.png" alt="" width="26" height="26">Tracker</h1><div class="hr"><div class="sub" id="hdrSub">treino</div><button type="button" class="hdot" id="hdrDot" aria-label="Estado da nuvem"><i></i></button></div></div></header>
 
 <main>
 <!-- ============ TREINO: escolher a ficha / sessão em andamento ============ -->
@@ -460,7 +594,16 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
       <button class="tgl" id="tglSom">Som</button>
       <button class="tgl" id="tglVib">Vibração</button>
     </div>
-    <div class="note">Som: fim do descanso. Vibração: fim do descanso, um toque curto ao marcar cada série e um padrão diferente em PR — dá para confirmar sem olhar a tela. Com a tela bloqueada o celular pode atrasar o aviso; durante a sessão o app tenta manter a tela acesa.</div>
+    <div class="vlab">Volume do som</div>
+    <div class="seg" id="segVol" role="group" aria-label="Volume do som"><button type="button" data-v="b">Baixo</button><button type="button" data-v="m">Médio</button><button type="button" data-v="a">Alto</button></div>
+    <div class="note">Som: fim do descanso (tocar no volume toca um exemplo). Vibração: fim do descanso, um toque curto ao marcar cada série e um padrão diferente em PR — dá para confirmar sem olhar a tela. Com a tela bloqueada o celular pode atrasar o aviso; durante a sessão o app tenta manter a tela acesa.</div>
+  </div>
+  <div class="card">
+    <h2>Sequência e anéis</h2>
+    <button class="tgl" id="tglGamif" style="width:100%">Mostrar</button>
+    <div class="vlab">Semana conta com</div>
+    <div class="seg" id="segMeta" role="group" aria-label="Treinos para a semana contar"><button type="button" data-m="2">2</button><button type="button" data-m="3">3</button><button type="button" data-m="4">4</button><button type="button" data-m="5">5</button></div>
+    <div class="note">Sequência de semanas (descanso faz parte do plano; deload conta como semana cumprida) e anéis por grupo muscular na faixa de séries dos últimos 7 dias. Premia constância, não esforço: o anel para em 100%.</div>
   </div>
   <div class="card">
     <h2>Texto na sessão</h2>
@@ -483,12 +626,12 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.01</div>
+  <div class="foot" id="verFooter">Tracker · v2.24</div>
 </section>
 </main>
 
 <div class="restbar" id="restBar" hidden><div class="rpanel" id="restPanel" hidden></div><div class="in">
-  <button type="button" class="rinfo" id="restInfo" aria-expanded="false" aria-controls="restPanel"><span class="ring" id="restRing"><b class="num" id="restTm">0:00</b></span><span class="rtx"><span class="lb" id="restLbl">Descanso</span><b class="rnx" id="restNx"></b></span></button>
+  <button type="button" class="rinfo" id="restInfo" aria-expanded="false" aria-controls="restPanel"><span class="rtop"><b class="num rtm" id="restTm">0:00</b><span class="rtx"><span class="lb" id="restLbl">Descanso</span><b class="rnx" id="restNx"></b></span></span><span class="rbb"><i id="restFill"></i></span></button>
   <button type="button" id="restPlus" aria-label="Mais 15 segundos">+15</button>
   <button type="button" id="restSkip">Pular</button>
 </div></div>
@@ -1048,7 +1191,7 @@ function sessionPRs(s,sessoes){
     let best=null;
     for(const x of it.series){if(!x.ts)continue;
       const c=prCheck(x,it.plan.unidade,pr);
-      if(c.novo&&(!best||c.tipo==="e1rm"))best={i,ex:it.ex,tipo:c.tipo,v:c.v,kg:x.kg,reps:x.reps,unidade:it.plan.unidade};
+      if(c.novo&&(!best||c.tipo==="e1rm"))best={i,ex:it.ex,tipo:c.tipo,v:c.v,kg:x.kg,reps:x.reps,unidade:it.plan.unidade,prev:c.prev?(c.tipo==="e1rm"?c.prev.v:c.prev.reps):null};
       prAdd(pr,x,it.plan.unidade,s);}
     if(best)out.push(best);
   });
@@ -1107,6 +1250,20 @@ function restState(rest,now){
   const start=rest.end-rest.total*1000;
   return {left:Math.max(0,Math.ceil((rest.end-now)/1000)),over:Math.max(0,Math.floor((now-rest.end)/1000)),stop:now-start>=REST_STOP_X*rest.total*1000};
 }
+// v2.10: barra do descanso entre séries — fração que ainda falta (1 → 0, contínua, para a barra esvaziar suave)
+// e a cor: azul (#6FA8FF, cheia) → violeta → vermelho (#F07A6A, vazia), pela volta do matiz em HSL
+function restFrac(rest,now){if(!rest||!rest.end||!rest.total)return 0;return Math.max(0,Math.min(1,(rest.end-now)/(rest.total*1000)));}
+// v2.15 (cápsula B): só tokens do app — azul até faltar 25% do descanso, âmbar (atenção) até o zero;
+// depois do zero o vermelho (estado) é aplicado por quem desenha. Sem passar por violeta/rosa (cores de grupo).
+const REST_ALERTA=.25;
+function restCor(f){return (+f||0)>REST_ALERTA?"#6FA8FF":"#F0B44C";}
+// tempo decorrido desde o início do descanso (s); +15 não mexe no início
+function restDecorrido(rest,now){if(!rest||!rest.end)return 0;const ini=rest.ini!=null?rest.ini:rest.end-rest.total*1000;return Math.max(0,(now-ini)/1000);}
+// contorno da cápsula (largura w, altura h, traço s): começa no topo, no meio, e segue no sentido horário
+function capPath(w,h,s){
+  const R=(h-s)/2,x0=s/2,y0=s/2,xr=w-s/2-R,r=v=>Math.round(v*100)/100;
+  return "M "+r(w/2)+" "+r(y0)+" H "+r(xr)+" A "+r(R)+" "+r(R)+" 0 0 1 "+r(xr)+" "+r(y0+2*R)+" H "+r(x0+R)+" A "+r(R)+" "+r(R)+" 0 0 1 "+r(x0+R)+" "+r(y0)+" Z";
+}
 function isDropSet(rest,i,now){return !!rest&&rest.i===i&&rest.ini!=null&&now-rest.ini<DROP_JANELA*1000;}
 // Dicas pelo RIR registrado (textos descritivos)
 function rirTips(x,unidade,classe){
@@ -1154,6 +1311,17 @@ function fracSets(s,exercicios){
       for(const m in ms)out[m]=(out[m]||0)+ms[m]*w;}
   }
   return out;
+}
+// E5 (v2.17): séries fracionadas da sessão por grupo de cor (fracSets somado pelos músculos de cada grupo), maior primeiro
+function gruposSessao(s,exercicios,musculos){
+  const f=fracSets(s,exercicios),o={};
+  for(const m in f){const g=((musculos||{})[m]||{}).grupo;if(!g||!f[m])continue;o[g]=(o[g]||0)+f[m];}
+  return Object.keys(o).map(g=>({g,v:Math.round(o[g]*10)/10})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v||(a.g<b.g?-1:1));
+}
+// registro completo: PSE da sessão e RIR em todas as séries feitas de reps (prancha/segundos não tem RIR)
+function registroCompleto(s){
+  const d=(s.itens||[]).flatMap(it=>it.plan&&it.plan.unidade==="rep"?it.series.filter(x=>x.ts):[]);
+  return s.pse!=null&&d.length>0&&d.every(x=>x.rir!=null);
 }
 // soma por músculo das sessões finalizadas que começaram em [de, ate)
 function volumeBy(sessoes,exercicios,de,ate){
@@ -1228,6 +1396,106 @@ function recoveryDebt(m,sessoes,now,exercicios,params){
   return {D,cap,score,faixa:recupFaixa(score),contribs:contribs.sort((a,b)=>b.resto-a.resto)};
 }
 // músculos sem nenhum exercício com papel 1 no catálogo: estimativa de baixa confiança (só trabalho indireto)
+// G1 (v2.18): sequência de semanas (segunda a domingo). A semana conta com `meta` treinos finalizados ou com deload
+// (qualquer dia dela dentro de um deload). A semana em curso só soma quando já cumpriu; enquanto não cumpre, não quebra.
+function semanaIni(ts){const d=new Date(ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();}
+function semanasSeguidas(sessoes,meta,deloads,now,n){
+  meta=meta||3;n=n||8;
+  const fins=(sessoes||[]).filter(s=>s&&s.fim&&s.inicio<=now),cont={};
+  fins.forEach(s=>{const k=semanaIni(s.inicio);cont[k]=(cont[k]||0)+1;});
+  const atual=semanaIni(now),prim=fins.length?Math.min(atual,...fins.map(s=>semanaIni(s.inicio))):atual;
+  const sem=[];
+  for(let t=atual;t>=prim||sem.length<n;){
+    const d=new Date(t),fim=new Date(t);fim.setDate(fim.getDate()+6);
+    const a=dayKey(t),b=dayKey(fim.getTime()),dl=(deloads||[]).some(x=>x&&x.inicio<=b&&x.fim>=a),c=cont[t]||0;
+    sem.push({ini:a,n:c,deload:dl,ok:c>=meta||dl,atual:t===atual,antes:t<prim});
+    d.setDate(d.getDate()-7);t=d.getTime();
+    if(sem.length>600)break;
+  }
+  // sem[0] = semana atual; seguidas = da atual (se cumpriu) ou da anterior para trás
+  let seguidas=0;for(let k=sem[0].ok?0:1;k<sem.length&&sem[k].ok&&!sem[k].antes;k++)seguidas++;
+  let recorde=0,run=0;for(let k=sem.length-1;k>=0;k--){if(sem[k].ok&&!sem[k].antes){run++;recorde=Math.max(recorde,run);}else if(!(k===0&&!sem[0].ok))run=0;}
+  return {seguidas,recorde:Math.max(recorde,seguidas),meta,estaSemana:sem[0].n,semanas:sem.slice(0,n).reverse()};
+}
+// G2 (v2.19): anéis por grupo — séries fracionadas (mesma conta da aba Volume) somadas pelos músculos do grupo com
+// exercício direto nas fichas, sobre a soma das faixas mínimas desses músculos; o anel para em 100%.
+// vol: {músculo: séries}; low: músculos sem exercício direto; minOf(m) = mínimo da faixa do músculo
+function aneisSemana(vol,musculos,grupos,low,minOf){
+  const fora=new Set(low||[]),out=[];
+  for(const g of Object.keys(grupos||{})){
+    const ms=Object.keys(musculos||{}).filter(m=>musculos[m].grupo===g&&!fora.has(m));if(!ms.length)continue;
+    const v=Math.round(ms.reduce((a,m)=>a+((vol||{})[m]||0),0)*10)/10,alvo=ms.reduce((a,m)=>a+minOf(m),0);
+    out.push({g,v,alvo,pct:alvo?Math.min(100,Math.round(v/alvo*100)):0});
+  }
+  return out;
+}
+// G5 (v2.22): desafio da semana — só de processo (nunca de carga, reps ou volume), em rodízio pela semana
+const DESAFIOS=[
+  {id:"rir",nome:"RIR em todas as séries",unid:"séries"},
+  {id:"pre",nome:"Pré-treino antes de cada treino",unid:"treinos"},
+  {id:"pse",nome:"PSE em todas as sessões",unid:"sessões"},
+  {id:"desc",nome:"Descanso dentro do tempo em 80% das séries",unid:"intervalos"}];
+const DESC_TOL=60;   // s além do descanso planejado entre duas marcações (a execução da série + folga)
+function desafioDaSemana(ini){const k=Math.round(ini/(7*864e5)),n=DESAFIOS.length;return DESAFIOS[((k%n)+n)%n];}
+function progressoDesafio(sessoes,d,ini,fim){
+  const ss=(sessoes||[]).filter(s=>s&&s.fim&&s.inicio>=ini&&s.inicio<fim);let feito=0,de=0;
+  if(d.id==="rir")ss.forEach(s=>(s.itens||[]).forEach(it=>{if(it.plan.unidade!=="rep")return;it.series.forEach(x=>{if(!x.ts)return;de++;if(x.rir!=null)feito++;});}));
+  else if(d.id==="pre")ss.forEach(s=>{de++;if(preSignals(s.pre).filled)feito++;});
+  else if(d.id==="pse")ss.forEach(s=>{de++;if(s.pse!=null)feito++;});
+  else ss.forEach(s=>(s.itens||[]).forEach(it=>{const t=it.series.filter(x=>x.ts).map(x=>x.ts).sort((a,b)=>a-b);
+    for(let k=1;k<t.length;k++){de++;if((t[k]-t[k-1])/1000<=(it.plan.descanso||0)+DESC_TOL)feito++;}}));
+  return {feito,de,ok:de>0&&(d.id==="desc"?feito/de>=.8:feito===de)};
+}
+// semanas já encerradas em que o desafio daquela semana foi cumprido
+function desafiosCumpridos(sessoes,now){
+  const fins=(sessoes||[]).filter(s=>s&&s.fim);if(!fins.length)return 0;
+  const atual=semanaIni(now);let n=0;
+  for(let t=semanaIni(Math.min(...fins.map(s=>s.inicio)));t<atual;){const d=new Date(t);d.setDate(d.getDate()+7);const f=d.getTime();if(progressoDesafio(fins,desafioDaSemana(t),t,f).ok)n++;t=f;}
+  return n;
+}
+// G4 (v2.21): medalhas de constância e de registro — nunca de carga, falha ou volume; recalculadas do histórico
+const MEDALHAS=[
+  {id:"t1",nome:"Primeiro treino",ic:"1",c:"treinos",alvo:1},{id:"t10",nome:"10 treinos",ic:"10",c:"treinos",alvo:10},
+  {id:"t25",nome:"25 treinos",ic:"25",c:"treinos",alvo:25},{id:"t50",nome:"50 treinos",ic:"50",c:"treinos",alvo:50},
+  {id:"t100",nome:"100 treinos",ic:"100",c:"treinos",alvo:100},
+  {id:"s4",nome:"4 semanas seguidas",ic:"4s",c:"semanas",alvo:4},{id:"s8",nome:"8 semanas seguidas",ic:"8s",c:"semanas",alvo:8},
+  {id:"s12",nome:"12 semanas seguidas",ic:"12s",c:"semanas",alvo:12},
+  {id:"r100",nome:"100 séries com RIR",ic:"RIR",c:"rir",alvo:100},{id:"r500",nome:"500 séries com RIR",ic:"RIR",c:"rir",alvo:500},
+  {id:"p10",nome:"10 recordes",ic:"PR",c:"prs",alvo:10},{id:"p50",nome:"50 recordes",ic:"PR",c:"prs",alvo:50},
+  {id:"c10",nome:"10 registros completos",ic:"✓",c:"completos",alvo:10},{id:"pre10",nome:"10 pré-treinos",ic:"PRÉ",c:"pre",alvo:10},
+  {id:"pse30",nome:"30 sessões com PSE",ic:"PSE",c:"pse",alvo:30},
+  {id:"d1",nome:"Primeiro desafio",ic:"D1",c:"desafios",alvo:1},{id:"d5",nome:"5 desafios",ic:"D5",c:"desafios",alvo:5},
+  {id:"bk",nome:"Primeiro backup",ic:"BK",c:"backup",alvo:1}];
+function medalCtx(sessoes,settings,now){
+  const fins=(sessoes||[]).filter(s=>s&&s.fim),st=settings||{};let rir=0;
+  fins.forEach(s=>(s.itens||[]).forEach(it=>{if(it.plan.unidade==="rep")it.series.forEach(x=>{if(x.ts&&x.rir!=null)rir++;});}));
+  return {treinos:fins.length,semanas:fins.length?semanasSeguidas(fins,st.metaSemana||3,st.deloads,now,1).recorde:0,rir,
+    prs:fins.reduce((a,s)=>a+sessionPRs(s,fins).length,0),completos:fins.filter(registroCompleto).length,
+    pre:fins.filter(s=>preSignals(s.pre).filled).length,pse:fins.filter(s=>s.pse!=null).length,desafios:desafiosCumpridos(fins,now),backup:st.ultimoBackup?1:0};
+}
+function medalhasDe(ctx){return MEDALHAS.map(m=>{const a=ctx[m.c]||0;return Object.assign({},m,{atual:a,ganha:a>=m.alvo,pct:Math.round(Math.min(a,m.alvo)/m.alvo*100)});});}
+// G6 (v2.23): nível 1–10 pelo ganho de e1RM desde o início da ficha vigente (degraus de 4%); nunca cai (usa o melhor e1RM)
+const NIVEL_PASSO=.04;
+function nivelExercicio(exId,sessoes,desde){
+  const pts=exHistory(exId,sessoes).pts.filter(p=>p.e1rm!=null&&(!desde||p.data>=desde));
+  if(pts.length<2)return null;
+  const ini=pts[0].e1rm,atual=Math.max(...pts.map(p=>p.e1rm)),g=atual/ini-1;
+  const nivel=Math.max(1,Math.min(10,1+Math.floor(g/NIVEL_PASSO+1e-9)));
+  return {nivel,ini,atual,ganhoPct:Math.round(g*100),proximo:nivel<10?Math.round(ini*(1+NIVEL_PASSO*nivel)*10)/10:null};
+}
+// G7 (v2.24): retrospectiva do mês (mes 0–11) — só números de treino
+const MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+function retroMes(sessoes,ano,mes){
+  const pre=ano+"-"+String(mes+1).padStart(2,"0"),fins=(sessoes||[]).filter(s=>s&&s.fim),ss=fins.filter(s=>s.data&&s.data.slice(0,7)===pre);
+  if(!ss.length)return null;
+  let min=0,vol=0,prs=0;
+  ss.forEach(s=>{const st=sessionStats(s,s.fim);if(s.fim>s.inicio)min+=Math.round((s.fim-s.inicio)/6e4);vol+=st.volume||0;prs+=sessionPRs(s,fins).length;});
+  const antes=fins.filter(s=>s.data<pre+"-01"),exs=[...new Set(ss.flatMap(s=>s.itens.filter(it=>it.series.some(x=>x.ts)).map(it=>it.ex)))];
+  let mais=null;
+  exs.forEach(ex=>{const a=prOf(ex,antes).e1rm,b=prOf(ex,ss).e1rm;if(a&&b&&b.v>a.v){const p=Math.round((b.v/a.v-1)*100);if(p>0&&(!mais||p>mais.pct))mais={ex,pct:p};}});
+  const cnt={};ss.forEach(s=>{cnt[s.ficha]=(cnt[s.ficha]||0)+1;});const fk=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||(a<b?-1:1))[0];
+  return {mes:pre,nome:MESES[mes]+" de "+ano,treinos:ss.length,minutos:min,ton:Math.round(vol/100)/10,prs,mais,constante:{ficha:fk,n:cnt[fk]}};
+}
 function lowConfidence(exercicios,musculos){
   const dir=new Set();for(const k in exercicios||{})for(const [m,v] of Object.entries(exercicios[k].musculos||{}))if(v===1)dir.add(m);
   return Object.keys(musculos||{}).filter(m=>!dir.has(m));
@@ -1663,13 +1931,61 @@ function trFcTrigger(noites,now){
   return {ativo,base,ultimas,falta:faltaBase||faltaJan?{base:faltaBase,janela:faltaJan}:null};
 }
 // sono de hoje para o pré-treino (C3): a noite registrada no Control com a data de hoje
+// E2 (v2.13): mapa do corpo — regiões esquemáticas por músculo do catálogo; frente centrada em x=0, costas em x=140.
+// forma: [vista "f"|"c", "e" cx cy rx ry | "r" x y w h raio, espelha?]
+const BODY_BASE=[["c",0,16,11],["r",-5,25,10,10,3],["r",-24,33,48,68,12],["r",-37,37,11,44,5,1],["r",-39,79,10,40,5,1],["r",-23,97,20,55,8,1],["r",-20,150,14,46,6,1]];
+const BODY_REG={
+  peito:[["f","r",-21,39,19,19,7,1]],deltoide_anterior:[["f","e",-25,41,6,6,1]],
+  deltoide_medial:[["f","e",-33,43,4.5,7,1],["c","e",-33,43,4.5,7,1]],biceps:[["f","r",-36,50,9,26,4,1]],
+  antebraco:[["f","r",-38,83,8,30,4,1],["c","r",-38,83,8,30,4,1]],abdomen:[["f","r",-10,61,20,36,6]],
+  quadriceps:[["f","r",-21,104,13,44,6,1]],adutores:[["f","r",-8,104,5,30,2.5,1]],
+  trapezio_meio:[["c","r",-12,35,24,20,7]],deltoide_posterior:[["c","e",-25,41,6,6,1]],costas:[["c","r",-23,50,11,30,5,1]],
+  triceps:[["c","r",-36,47,9,29,4,1]],eretores:[["c","r",-6,58,12,38,4]],abdutores:[["c","e",-17,99,6,5,1]],
+  gluteo:[["c","e",-11,109,10,9,1]],isquios:[["c","r",-21,121,14,28,6,1]],panturrilha:[["c","e",-13,167,6,13,1]]
+};
+// fill(m) → {cor, op} ou null (sem destaque); nomes: {m: nome} para o <title> de cada região
+function bodySvg(fill,nomes,rotulo){
+  const ex=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const sh=(f,dx,attrs,inner)=>{
+    const out=[],one=(mx)=>{
+      if(f[0]==="c")return `<circle cx="${dx+f[1]}" cy="${f[2]}" r="${f[3]}"${attrs}>${inner}</circle>`;
+      if(f[0]==="e")return `<ellipse cx="${dx+(mx?-f[1]:f[1])}" cy="${f[2]}" rx="${f[3]}" ry="${f[4]}"${attrs}>${inner}</ellipse>`;
+      return `<rect x="${dx+(mx?-(f[1]+f[3]):f[1])}" y="${f[2]}" width="${f[3]}" height="${f[4]}" rx="${f[5]}"${attrs}>${inner}</rect>`;
+    };
+    out.push(one(false));const esp=f[0]==="c"?false:f[0]==="e"?f[5]:f[6];if(esp)out.push(one(true));return out.join("");
+  };
+  let h=`<svg class="bsvg" viewBox="-46 0 232 214" role="img" aria-label="${ex(rotulo||"Mapa do corpo")}" xmlns="http://www.w3.org/2000/svg">`;
+  for(const dx of [0,140])h+=BODY_BASE.map(f=>sh(f,dx,' fill="#262C34"',"")).join("");
+  for(const m in BODY_REG){
+    const v=fill(m),a=v?` fill="${ex(v.cor)}" fill-opacity="${v.op==null?1:v.op}"`:' fill="#343B45"',t=nomes&&nomes[m]?`<title>${ex(nomes[m])}</title>`:"";
+    for(const r of BODY_REG[m])h+=sh(r.slice(1),r[0]==="f"?0:140,a,t);
+  }
+  return h+'<text x="0" y="210" text-anchor="middle">frente</text><text x="140" y="210" text-anchor="middle">costas</text></svg>';
+}
+// E3 (v2.14): duração esperada do treino — mediana das últimas 5 sessões da ficha (10–240 min); sem histórico,
+// estimativa pela ficha: cada série ≈ 40 s de execução + o descanso planejado
+function duracaoEsperada(f,sessoes){
+  const d=(sessoes||[]).filter(s=>s.ficha===f.letra&&s.fim&&s.inicio&&s.origem!=="personal").sort((a,b)=>b.inicio-a.inicio)
+    .map(s=>(s.fim-s.inicio)/6e4).filter(m=>m>=10&&m<=240).slice(0,5).sort((a,b)=>a-b);
+  if(d.length){const k=d.length>>1,md=d.length%2?d[k]:(d[k-1]+d[k])/2;return {min:Math.round(md/5)*5||5,base:"historico"};}
+  const seg=(f.itens||[]).reduce((a,it)=>a+it.series*(40+(it.descanso||0)),0);
+  return {min:Math.max(5,Math.round(seg/60/5)*5),base:"estimativa"};
+}
+// dias de calendário entre o dia (aaaa-mm-dd) e hoje
+function diasDesde(dia,now){const a=Date.parse(dia+"T00:00:00Z"),b=Date.parse(dayKey(now)+"T00:00:00Z");return Math.round((b-a)/864e5);}
+function haDiasTxt(n){return n<=0?"hoje":n===1?"ontem":"há "+n+" dias";}
+// sessões finalizadas desde segunda-feira (semana local)
+function semanaTreinos(sessoes,now){
+  const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));const ini=d.getTime();
+  return (sessoes||[]).filter(s=>s.fim&&s.inicio>=ini&&s.inicio<=now).length;
+}
 function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:null;return n&&n.sono!=null?n.sono:null;}
 </script>
 
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.01";
+const APP_VERSION="2.24";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -1726,7 +2042,7 @@ function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=gKeyOf(it.ex);if(
 // settings.faixas: {músculo: "padrao"|"prioritario"|"manutencao"} (V2; ausente = padrão)
 // settings.papelFicha: {letra: papel} (P2; ausente = PAPEL_PADRAO) · settings.deloads: [{inicio, fim}] (P4, "AAAA-MM-DD")
 // settings.calib: {rir:[{id, ts, ex, reps, rir, extra}], tempos:{rapido, inter, lento} em h} (P5)
-function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,vibrar:true,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]}};}
+function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,volume:"m",vibrar:true,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]}};}
 function migrate(r){
   if(!r||typeof r!=="object")return fresh();
   r.schemaVersion=1;
@@ -1734,7 +2050,7 @@ function migrate(r){
   if(!r.ativa||!Array.isArray(r.ativa.itens))r.ativa=null;
   if(!r.pre||typeof r.pre!=="object"||!r.pre.dor)r.pre=null;
   if(!r.arquivados||typeof r.arquivados!=="object"||Array.isArray(r.arquivados))r.arquivados={};
-  r.settings=Object.assign({som:true,vibrar:true,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]},r.settings||{});
+  r.settings=Object.assign({som:true,volume:"m",vibrar:true,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]},r.settings||{});
   if(!Array.isArray(r.settings.vigencias))r.settings.vigencias=[];
   if(!r.settings.papelFicha||typeof r.settings.papelFicha!=="object")r.settings.papelFicha={};
   if(!Array.isArray(r.settings.deloads))r.settings.deloads=[];
@@ -1802,6 +2118,9 @@ function renderHdr(){
 // ============================================================
 let pick=null;     // letra escolhida à mão (null = a sugerida pela rotação)
 let openEx=null;   // exercício aberto na sessão (índice)
+// E4 (v2.16): microanimações — a série recém-concluída (✓ que se desenha, traço que enche) e o cartão que acabou de abrir.
+// _anim é consumido no próximo render (redesenhos seguidos não repetem a animação).
+let _anim=null,_animNow=null,_lastOpen;
 let finishing=false, pseSel=null;
 let conferir=false, sessMenu=false, exMenu=null, exMenuTroca=false, esqOk=null, editSet=null; // S1: editSet = "i/j" da série feita aberta para corrigir // U9: esqOk = id da sessão em que o usuário escolheu continuar // U8: menu do exercício aberto (índice) e a lista de trocas // U6: aviso de séries faltando antes do Finalizar; menu da sessão (Limpar)
 let preOpen=false; // cartão do pré-treino aberto
@@ -1961,17 +2280,34 @@ function setRir(i,j,k){
 }
 // D5: resumo depois de salvar (fica no topo da tela Treino até fechar)
 let resumoId=null;
+let _confeteId=null,_medalNovas={sid:null,ids:[]};
+const CF=["#6FA8FF","#3FC28A","#F0B44C","#F07A6A","#ECEFF3","#9CC3FF"];
+function prTx(p){
+  if(p.tipo==="e1rm")return `e1RM <span class="num">${fmtKg(p.v)}</span> kg (<span class="num">${fmtKg(p.kg)} × ${p.reps}</span>)${p.prev?` · <span class="num">+${fmtN((p.v/p.prev-1)*100,1)}%</span> sobre o anterior`:""}`;
+  return `<span class="num">${p.reps}</span> ${unitW(p.unidade)}${p.kg?` com <span class="num">${fmtKg(p.kg)}</span> kg`:""}${p.prev!=null?` · <span class="num">+${p.reps-p.prev}</span> sobre o anterior`:""}`;
+}
+// G4: medalhas ganhas que ainda não foram mostradas (a primeira vez marca todas como vistas, sem aviso)
+function medalhasNovas(){
+  const ganhas=medalhasDe(medalCtx(db.sessoes,db.settings,Date.now())).filter(m=>m.ganha).map(m=>m.id),vis=db.settings.medalhasVistas;
+  if(!Array.isArray(vis)){db.settings.medalhasVistas=ganhas;return [];}
+  const novas=ganhas.filter(id=>!vis.includes(id));if(novas.length)db.settings.medalhasVistas=[...vis,...novas];
+  return db.settings.gamif===false?[]:novas;
+}
 function resumoCard(){
   const s=resumoId&&db.sessoes.find(x=>x.id===resumoId);if(!s)return "";
   const st=sessionStats(s,Date.now()),prs=sessionPRs(s,db.sessoes);
   const sigs=s.itens.map(it=>({it,sg:progressSignal(it.ex,db.sessoes,classOf(it.ex))})).filter(o=>o.sg);
   const prox=fichaBy(nextFichaLetter(LETRAS,db.sessoes));
-  let h=`<div class="card resumo"><h2><span>Treino salvo</span><span>${fmtWDay(s.data)}</span></h2>
-    <div class="fhead"><div class="letter">${esc(s.ficha)}</div><div><h3>${esc(s.nome)}</h3><div class="s">${s.personal?"com personal":"sem personal"}${s.nota?" · “"+esc(s.nota)+"”":""}</div></div></div>
-    <div class="kpis"><div class="kpi"><b class="num">${st.done}/${st.plan}</b><span>séries</span></div><div class="kpi"><b class="num">${st.min}</b><span>minutos</span></div>
-    <div class="kpi"><b class="num">${s.pse!=null?s.pse:"—"}</b><span>${s.pse!=null?`PSE · <span class="num">${fmtN(st.cargaInterna)}</span> UA`:"sem PSE"}</span></div></div>
-    <div class="plbl">PRs da sessão</div>`;
-  h+=prs.length?prs.map(p=>`<div class="rline"><span>${esc(exName(p.ex))}</span><span class="num">${p.tipo==="e1rm"?"e1RM "+fmtKg(p.v)+" kg":p.reps+" "+unitW(p.unidade)}${p.kg?` (${fmtKg(p.kg)} kg${p.tipo==="e1rm"?" × "+p.reps:""})`:""}</span></div>`).join(""):'<div class="muted" style="font-size:13px">Nenhum PR nesta sessão.</div>';
+  // G3 (v2.20): fechamento comemorado — confete leve uma vez, 3 números, um cartão por PR, registro completo e medalhas novas
+  const cf=_confeteId!==s.id&&db.settings.gamif!==false;_confeteId=s.id;
+  let h=`<div class="card resumo fim">${cf?`<div class="cf" aria-hidden="true">${Array.from({length:16},(_,k)=>`<i style="left:${3+k*6}%;background:${CF[k%CF.length]};animation-delay:${(k%6)*45}ms;transform:rotate(${k*37}deg)"></i>`).join("")}</div>`:""}
+    <div class="fz"><div class="k">${esc(s.nome)} concluído · ${fmtWDay(s.data)}</div><div class="tt">Bom treino!</div></div>
+    <div class="tiles"><div class="tile"><b class="num">${st.min}</b><span>minutos</span></div><div class="tile"><b class="num">${st.done}/${st.plan}</b><span>séries</span></div><div class="tile"><b class="num">${prs.length}</b><span>${prs.length===1?"recorde":"recordes"}</span></div></div>
+    <div class="rsub">${s.pse!=null?`PSE <span class="num">${s.pse}</span> · <span class="num">${fmtN(st.cargaInterna)}</span> UA`:"sem PSE"} · ${s.personal?"com personal":"sem personal"}${s.nota?" · “"+esc(s.nota)+"”":""}</div>`;
+  prs.slice(0,3).forEach(p=>{h+=`<div class="prc"><span class="m">PR</span><div><b>${esc(exName(p.ex))}</b><small>${prTx(p)}</small></div></div>`;});
+  if(prs.length>3)h+=`<div class="rsub" style="margin-top:8px;text-align:left">E mais <span class="num">${prs.length-3}</span> ${prs.length-3===1?"recorde":"recordes"}: ${prs.slice(3).map(p=>esc(exName(p.ex))).join(", ")}.</div>`;
+  if(registroCompleto(s))h+='<div class="prc rc"><span class="m">✓</span><div><b>Registro completo</b><small>RIR em todas as séries e PSE da sessão</small></div></div>';
+  if(_medalNovas.sid===s.id)MEDALHAS.filter(m=>_medalNovas.ids.includes(m.id)).forEach(m=>{h+=`<div class="prc md"><span class="m num">${esc(m.ic)}</span><div><b>Medalha: ${esc(m.nome)}</b><small>nova no Histórico › Medalhas</small></div></div>`;});
   if(sigs.length){h+='<div class="plbl">Sinais de progressão</div>';sigs.forEach(o=>{h+=`<div style="font-size:13px;font-weight:600;margin-top:6px">${esc(exName(o.it.ex))}</div>${progressHtml(o.sg)}`;});}
   if(s.pse==null&&!s.semPse)h+=`<div class="note">Sem PSE por enquanto: a partir das <span class="num">${DF_HM.format(new Date(s.fim+PSE_ESPERA_MIN*60e3))}</span> a tela Treino pergunta como foi (até 24 h depois).</div>`;
   if(prox)h+=`<div class="note">Próxima ficha da rotação: <b>${esc(prox.nome)}</b>.</div>`;
@@ -2012,16 +2348,20 @@ function renderTreino(){
     :lastDone?"sugerida · depois do Treino "+esc(lastDone.ficha)+" de "+fmtDay(lastDone.data):"sugerida · primeira da rotação";
   const sets=f.itens.reduce((a,it)=>a+it.series,0),gs=groupsOf(f);
   const dlA=deloadAtivo(db.settings.deloads,Date.now());
-  let h=pseCard()+resumoCard()+`<div class="card"><h2><span>Próximo treino</span></h2>
-    <div class="fhead"><div class="letter">${esc(f.letra)}</div><div><h3>${esc(f.nome)}</h3><div class="s">${why}</div></div></div>
-    <div class="seg" role="tablist">${LETRAS.map(x=>`<button type="button" data-act="pick" data-l="${esc(x)}" class="${x===l?"on":""}">${esc(x)}</button>`).join("")}</div>
-    <div class="kpis"><div class="kpi"><b class="num">${f.itens.length}</b><span>exercícios</span></div><div class="kpi"><b class="num">${sets}</b><span>séries</span></div>
-    <div class="kpi"><b class="num">${lastSame?fmtDay(lastSame.data):"—"}</b><span>última vez</span></div></div>
+  // E3: cartão em destaque — letra grande, sugerido/escolhido, último treino, duração esperada, grupos e Começar
+  const now=Date.now(),dur=duracaoEsperada(f,db.sessoes),semN=semanaTreinos(db.sessoes,now),sono=trSonoHoje(ctl,now);
+  const ultTx=lastDone?`último treino ${haDiasTxt(diasDesde(lastDone.data,now))} (${esc(lastDone.ficha)})`:"primeiro treino";
+  let h=pseCard()+resumoCard()+`<div class="card hero"><div class="hhead"><div class="letter">${esc(f.letra)}</div><div style="min-width:0">
+      <div class="hk">${l!==sug?"Escolhido por você":"Sugerido para hoje"}</div><h3>${esc(f.nome)}</h3>
+      <div class="s">${ultTx} · <span class="num">~${dur.min}</span> min</div></div></div>
+    <div class="seg" role="tablist" aria-label="Ficha">${LETRAS.map(x=>`<button type="button" data-act="pick" data-l="${esc(x)}" class="${x===l?"on":""}">${esc(x)}</button>`).join("")}</div>
+    <div class="hl"><b class="num">${f.itens.length}</b> exercícios · <b class="num">${sets}</b> séries · ${lastSame?`este treino em <b class="num">${fmtDay(lastSame.data)}</b>`:"este treino ainda não foi feito"}${l!==sug?` · a sugerida é a <b>${esc(sug)}</b>`:""}</div>
     <div class="chips">${gs.map(g=>`<span class="chip"><i class="dot" style="background:${G[g].cor}"></i>${esc(G[g].nome)}</span>`).join("")}</div>
-    <button type="button" class="btn startbtn" id="startBtn" data-act="start" data-l="${esc(l)}">Começar ${esc(f.nome)}</button></div>`;
+    <button type="button" class="btn startbtn" id="startBtn" data-act="start" data-l="${esc(l)}">Começar ${esc(f.nome)}</button>
+    ${hfoot(gamifOn()?"":`Esta semana: <b class="num">${semN}</b> ${semN===1?"treino":"treinos"}`,sono!=null?`sono hoje <b class="num">${fmtN(sono,Number.isInteger(sono)?0:1)}</b> h`:"",dur.base==="estimativa"?"duração estimada pela ficha":"")}</div>`;
   if(dlA)h+=`<div class="card backup"><div style="font-size:13.5px"><b>Deload em curso</b> até ${fmtDay(dlA.fim)}. O Guia (§9.8) sugere metade das séries, mesmas cargas, RIR 3–4.</div></div>`;
   const bk=backupCard(),nv=nuvemEmDia();   // U11: com a nuvem em dia, o lembrete vai para o fim da tela
-  h+=(nv?"":bk)+(preOpen?preCard():preLine())+recupStrip(f);
+  h+=retroCard(now,true)+(nv?"":bk)+(preOpen?preCard():preLine())+seqCard(now)+desafioCard(now)+aneisCard(now)+recupStrip(f);
   if(!listOpen){
     h+=`<div class="card slim"><button type="button" class="rowbtn" data-act="listopen" aria-expanded="false"><span class="t"><b>Exercícios</b>Ver os <span class="num">${f.itens.length}</span> exercícios e a última vez de cada</span><span class="go">ver ›</span></button></div>`;
     if(nv)h+=bk;
@@ -2073,6 +2413,8 @@ function renderSessao(){
   const s=db.ativa,now=Date.now(),st=sessionStats(s,now),box=$("#treinoBox");helpReg={};helpN=0;
   const esq=esqOk===s.id||finishing?null:esquecida(s,now);
   if(openEx==null||openEx>=s.itens.length)openEx=finishing?null:firstOpen(s);
+  _animNow=_anim&&now-_anim.t<1500?_anim:null;_anim=null;
+  const entra=_lastOpen!==undefined&&openEx!=null&&openEx!==_lastOpen;_lastOpen=openEx;_animNow=Object.assign({},_animNow,{entra:entra?openEx:null});
   const pct=st.plan?Math.min(100,Math.round(st.done/st.plan*100)):0;
   let h=esq?esqCard(s,esq):"";
   // S9: faixa enxuta (letra, nome, tempo, séries e progresso); personal, pré-treino e limpar no "⋯"
@@ -2135,13 +2477,41 @@ function restBig(s,i){
   const r=s&&s.rest;if(!r||finishing||openEx!==i||r.i!==i)return false;
   const it=s.itens[i];return !!it&&it.series.filter(x=>x.ts).length<it.plan.series;
 }
+// v2.15: cápsula (mockup docs/Mockups_Timer_Capsula_v2.html, versão B) — contorno que esvazia, +15 à esquerda,
+// pular à direita; no centro o que falta e o decorrido; depois do zero, o número grande vira o decorrido.
+// O contorno é desenhado com a largura real em renderRest (bigRestSync).
+const CAP_H=92,CAP_S=3.5;
+const SKIP_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6v12l8.5-6zM12.5 6v12l8.5-6z"/></svg>';
+function bigRestVals(r){
+  const now=Date.now(),rs=restState(r,now),over=rs.left<=0,f=over?0:restFrac(r,now),dec=restDecorrido(r,now);
+  return {over,f,c:over?"#F07A6A":restCor(f),tm:over?fmtClock(dec):fmtClock(rs.left),
+    el:over?`<b>+${fmtClock(rs.over)}</b> além do descanso`:`<b>${fmtClock(dec)}</b> decorrido`};
+}
 function bigRestHtml(r){
-  const rs=restState(r,Date.now()),over=rs.left<=0,p=Math.max(0,Math.min(100,100-rs.left/r.total*100));
-  return `<div class="bigrest${over?" over":""}" id="bigRest" role="timer" aria-live="off"><div class="bring" id="bigRing" style="--p:${p.toFixed(1)}"><b class="num" id="bigTm">${over?"+"+fmtClock(rs.over):fmtClock(rs.left)}</b><span id="bigLb">${over?"além do descanso":"descanso"}</span></div>
-    <div class="bbt"><button type="button" class="btn btn-ghost" data-act="restplus">+15 s</button><button type="button" class="btn btn-ghost" data-act="restskip">Pular</button></div></div>`;
+  const d=capPath(300,CAP_H,CAP_S),v=bigRestVals(r);
+  return `<div class="bigrest${v.over?" over":""}" id="bigRest" role="timer" aria-live="off" style="--c:${v.c}"><svg class="ring" viewBox="0 0 300 ${CAP_H}" preserveAspectRatio="none" aria-hidden="true"><path class="trk" d="${d}"/><path class="prg" id="bigPrg" d="${d}" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${(100-v.f*100).toFixed(2)}"/></svg>
+    <button type="button" class="rb" data-act="restplus" aria-label="Mais 15 segundos"><i class="num">+15</i></button>
+    <div class="mid"><div class="tm num" id="bigTm">${v.tm}</div><div class="el" id="bigLb">${v.el}</div></div>
+    <button type="button" class="rb" data-act="restskip" aria-label="Pular o descanso"><i>${SKIP_SVG}</i></button></div>`;
+}
+function bigRestSync(big,r){
+  const w=Math.round(big.clientWidth),v=bigRestVals(r);
+  if(w&&big.dataset.w!==String(w)){big.dataset.w=w;const sv=big.querySelector("svg.ring"),d=capPath(w,CAP_H,CAP_S);sv.setAttribute("viewBox","0 0 "+w+" "+CAP_H);sv.querySelectorAll("path").forEach(p=>p.setAttribute("d",d));}
+  big.style.setProperty("--c",v.c);big.classList.toggle("over",v.over);
+  $("#bigPrg").setAttribute("stroke-dashoffset",(100-v.f*100).toFixed(2));
+  $("#bigTm").textContent=v.tm;$("#bigLb").innerHTML=v.el;
 }
 function restPlus15(){const r=db.ativa&&db.ativa.rest;if(!r)return;const now=Date.now();if(r.end<now){r.total+=Math.ceil((now-r.end)/1000);r.end=now;}r.end+=15000;r.total+=15;r.avisado=false;save();renderRest();}
 function restSkip(){if(!db.ativa)return;db.ativa.rest=null;save();if($("#bigRest"))renderTreino();renderRest();}
+// E2: mapa do corpo do exercício (papel 1 = cor do grupo; 0,5 = a mesma cor clara), com os nomes escritos ao lado
+const NOMES_M=()=>Object.fromEntries(Object.keys(M).map(m=>[m,M[m].nome]));
+function exMapa(ex){
+  const mm=(X[ex]||{}).musculos;if(!mm||!Object.keys(mm).length)return "";
+  const cor=m=>(G[(M[m]||{}).grupo]||{cor:"#8A93A0"}).cor;
+  const svg=bodySvg(m=>mm[m]?{cor:cor(m),op:mm[m]===1?1:.42}:null,NOMES_M(),"Músculos de "+exName(ex));
+  const ls=Object.keys(mm).sort((a,b)=>mm[b]-mm[a]).map(m=>`<li><i class="dot" style="background:${cor(m)};opacity:${mm[m]===1?1:.5}"></i>${esc((M[m]||{nome:m}).nome)} <span class="muted">· ${mm[m]===1?"direto":"indireto"}</span></li>`).join("");
+  return `<div class="bmap">${svg}<ul class="bleg">${ls}</ul></div>`;
+}
 // S6: série marcada mais recente da sessão (para perguntar o RIR depois que o cartão dela fechou)
 function ultimaSerie(s){let o=null;s.itens.forEach((it,i)=>it.series.forEach((x,j)=>{if(x.ts&&(!o||x.ts>=o.x.ts))o={i,j,x};}));return o;}
 function exCard(s,it,i){
@@ -2151,17 +2521,17 @@ function exCard(s,it,i){
     <button type="button" class="exhead" data-act="toggle" data-i="${i}" aria-expanded="${open}">
       <span class="n num">${complete?"✓":i+1}</span>
       <span><span class="nm" style="display:block">${esc(exName(it.ex))}</span><span class="gr"><i class="dot" style="background:${g.cor}"></i>${esc(g.nome)}${cl}${anc}</span></span>
-      <span class="pr">${prescHtml(p)}<span class="pips" role="img" aria-label="${done} de ${it.series.length} ${it.series.length===1?"série":"séries"} feitas">${it.series.map(x=>`<i${x.ts?' class="on"':""}></i>`).join("")}</span></span>
+      <span class="pr">${prescHtml(p)}<span class="pips" role="img" aria-label="${done} de ${it.series.length} ${it.series.length===1?"série":"séries"} feitas">${it.series.map((x,j)=>`<i${x.ts?(_animNow&&_animNow.i===i&&_animNow.j===j?' class="on novo"':' class="on"'):""}></i>`).join("")}</span></span>
     </button>`;
   if(open){
     const lp=lastPerformance(it.ex,db.sessoes,s.id),unit=p.unidade==="s"?"seg":"reps",cls=classOf(it.ex);
     const pl=prLine(prOf(it.ex,db.sessoes),p.unidade,lp&&lp.sets[0]?lp.sets[0].kg:null),ss=stopSignals(it,cls);
-    h+='<div class="exbody">';
+    h+=`<div class="exbody${_animNow&&_animNow.entra===i?" entra":""}">`;
     const pKg=passoOf(X[it.ex],"kg",p.unidade),pR=passoOf(X[it.ex],"reps",p.unidade),cur=it.series.findIndex(y=>!y.ts);
     // S3: um ⓘ só por exercício (RIR-alvo, sinal de progressão e como registrar)
     const ra=rirAlvoCurto(s,it),pg=progressCurto(progressSignal(it.ex,db.sessoes,cls));
     const ult=lp?`<p>${fmtDay(lp.data)}, Treino ${esc(lp.ficha)}: <span class="num">${lp.sets.map(x=>setTxt(x,p.unidade)+(x.rir!=null?" R"+x.rir:"")).join(" · ")}</span></p>`:"<p>Primeira vez registrada deste exercício.</p>";
-    const ajuda="<h4>Última vez</h4>"+ult+(pl?`<p>${pl}</p>`:"")+(ra?"<h4>RIR-alvo</h4>"+ra.help:"")+(pg?"<h4>Sinal de progressão</h4>"+pg.help:"")+`<h4>Como registrar</h4><p><b>Campos vazios</b> usam o valor sugerido (em cinza: a série anterior desta sessão ou a da última vez). Concluída assim, a série fica com ≈.</p><p><b>− / +</b> mudam a carga em ${fmtKg(pKg)} kg e ${p.unidade==="s"?"os segundos em "+pR+" s":"as reps em 1"}; segurar repete. Tocar no número abre o teclado.</p>${p.unidade==="rep"?"<p><b>RIR</b> = repetições que ainda sobravam (0 = falha). Ele é perguntado logo depois de concluir a série; a borda tracejada marca o RIR-alvo.</p>":""}<p>Tocar numa <b>série feita</b> abre para corrigir carga, ${p.unidade==="s"?"segundos":"reps e RIR"} ou desmarcar.</p><p><b>⋯</b> (no fim do cartão): descanso manual, gráfico, fazer depois ou trocar só hoje (máquina ocupada).</p>`;
+    const ajuda=exMapa(it.ex)+"<h4>Última vez</h4>"+ult+(pl?`<p>${pl}</p>`:"")+nivelHtml(it.ex,true)+(ra?"<h4>RIR-alvo</h4>"+ra.help:"")+(pg?"<h4>Sinal de progressão</h4>"+pg.help:"")+`<h4>Como registrar</h4><p><b>Campos vazios</b> usam o valor sugerido (em cinza: a série anterior desta sessão ou a da última vez). Concluída assim, a série fica com ≈.</p><p><b>− / +</b> mudam a carga em ${fmtKg(pKg)} kg e ${p.unidade==="s"?"os segundos em "+pR+" s":"as reps em 1"}; segurar repete. Tocar no número abre o teclado.</p>${p.unidade==="rep"?"<p><b>RIR</b> = repetições que ainda sobravam (0 = falha). Ele é perguntado logo depois de concluir a série; a borda tracejada marca o RIR-alvo.</p>":""}<p>Tocar numa <b>série feita</b> abre para corrigir carga, ${p.unidade==="s"?"segundos":"reps e RIR"} ou desmarcar.</p><p><b>⋯</b> (no fim do cartão): descanso manual, gráfico, fazer depois ou trocar só hoje (máquina ocupada).</p>`;
     const chips=[lp?`Última <b class="num">${setTxt(lp.sets[0],p.unidade)}</b>`:"Primeira vez",ra&&ra.txt].filter(Boolean).map(t=>`<span class="chip2">${t}</span>`).join("")+(pg?`<span class="chip2${pg.warn?" warn":""}">${pg.txt}</span>`:"");
     h+=`<div class="exinfo"><div class="chips2">${chips}</div>${hlp(exName(it.ex),ajuda)}</div>`;
     if(ss.queda||ss.falha)h+='<div class="ralvo warn">⚠ ver Sinais de hoje, no topo</div>';
@@ -2180,7 +2550,7 @@ function exCard(s,it,i){
       const sg=suggestSet(it,j,lp),key=i+"/"+j;
       if(x.ts&&editSet!==key){
         const rr=p.unidade==="rep"?(x.rir!=null?`RIR <b class="num">${rirTx(x.rir)}</b>`:"RIR —"):"";
-        h+=`<button type="button" class="dset${x.auto?" auto":""}" data-act="editset" data-i="${i}" data-j="${j}" aria-label="Série ${j+1} feita: ${esc(setTxt(x,p.unidade))}${x.rir!=null?", RIR "+rirTx(x.rir):""}. Tocar para corrigir"><span class="k num"${x.auto?' title="confirmada com o valor sugerido"':""}>${x.auto?"≈":j+1}</span><span class="v num">${setTxt(x,p.unidade)}${p.unidade==="rep"?"":""}</span><span class="r">${rr}</span><span class="ok" aria-hidden="true">✓</span></button>`;
+        h+=`<button type="button" class="dset${x.auto?" auto":""}${_animNow&&_animNow.i===i&&_animNow.j===j?" novo":""}" data-act="editset" data-i="${i}" data-j="${j}" aria-label="Série ${j+1} feita: ${esc(setTxt(x,p.unidade))}${x.rir!=null?", RIR "+rirTx(x.rir):""}. Tocar para corrigir"><span class="k num"${x.auto?' title="confirmada com o valor sugerido"':""}>${x.auto?"≈":j+1}</span><span class="v num">${setTxt(x,p.unidade)}${p.unidade==="rep"?"":""}</span><span class="r">${rr}</span><span class="ok" aria-hidden="true"><i>✓</i></span></button>`;
         if(p.unidade==="rep"&&x.rir==null&&j===lastJ){
           const al=rirAlvoDe(s,it,j);
           h+=`<div class="ask"><div class="l">Quantas reps sobravam na série ${j+1}?${al?` <span class="num">(alvo ${alvoTx(al)})</span>`:""}</div>${rirRow(null,al,i,j,true)}</div>`;
@@ -2272,7 +2642,7 @@ function markSet(i,j){
   if(err){toast(err);const el=$(`#treinoBox input[data-f="${reps==null?"reps":"kg"}"][data-i="${i}"][data-j="${j}"]`);if(el)el.focus();return;}
   const cls=classOf(it.ex),antes=stopSignals(it,cls),fracAntes=fracSets(s,X),primeiraAncora=isAnchor(fichaBy(s.ficha),it.ex)&&!it.series.some(y=>y.ts);
   // R3: campo vazio confirmado com o valor sugerido → auto:true (dá para medir o planejado × o feito)
-  x.kg=kg;x.reps=reps;if(v.rir!=null)x.rir=v.rir;x.ts=Date.now();
+  x.kg=kg;x.reps=reps;if(v.rir!=null)x.rir=v.rir;x.ts=Date.now();_anim={i,j,t:x.ts};
   x.auto=(v.kg==null&&sg.kg!=null)||(v.reps==null&&sg.reps!=null);
   // P1: 1ª série do âncora → teste de prontidão gravado na sessão
   if(primeiraAncora)s.teste=anchorTest(s,it.ex,db.sessoes);
@@ -2345,6 +2715,8 @@ $("#treinoBox").addEventListener("click",e=>{
   }
   else if(a==="backup")exportBackup();
   else if(a==="chart")openChart(b.dataset.ex);
+  else if(a==="retroimg")retroImg();
+  else if(a==="retrofechar"){const r=retroAnterior(Date.now());if(r){db.settings.retroVisto=r.mes;save();}renderTreino();}
   else if(a==="resumoclose"){resumoId=null;renderTreino();}
   else if(a==="aplicar"){
     const prev=db.ativa;if(!prev||!prev.teste)return;
@@ -2425,7 +2797,9 @@ function saveSession(){
   const s=db.ativa;const n=$("#fNota");if(n)s.nota=n.value.trim();
   s.fim=finishTime(s,Date.now());s.pse=pseSel;s.rest=null;
   db.sessoes.push(s);db.ativa=null;finishing=false;pseSel=null;openEx=null;resumoId=s.id;restOpen=false;
+  _medalNovas={sid:s.id,ids:medalhasNovas()};
   save();wakeOff();render();window.scrollTo(0,0);
+  if(sessionPRs(s,db.sessoes).length)haptic("pr");
   toast(s.nome+" salvo ✓",()=>{db.sessoes=db.sessoes.filter(x=>x.id!==s.id);s.fim=null;db.ativa=s;finishing=true;pseSel=s.pse;resumoId=null;save();wakeOn();render();});
 }
 
@@ -2434,10 +2808,13 @@ function saveSession(){
 // ============================================================
 let actx=null;
 function audioUnlock(){try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume();}catch(e){}}
+// v2.10: volume do bipe (settings.volume) — alto troca a onda por quadrada, que se ouve melhor com barulho em volta
+const VOLUME_SOM={b:{ganho:.06,onda:"sine",nome:"Baixo"},m:{ganho:.3,onda:"sine",nome:"Médio"},a:{ganho:.8,onda:"square",nome:"Alto"}};
 function beep(){
   if(!db.settings.som||!actx)return;
-  try{const t=actx.currentTime;[0,.25,.5].forEach((d,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=k===2?1320:880;
-    g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);
+  const v=VOLUME_SOM[db.settings.volume]||VOLUME_SOM.m;
+  try{const t=actx.currentTime;[0,.25,.5].forEach((d,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.type=v.onda;o.frequency.value=k===2?1320:880;
+    g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v.ganho,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);
     o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.2);});}catch(e){}
 }
 // rest = {end, total (s), i (exercício), j (série que abriu o descanso), ini (quando começou), avisado}
@@ -2455,10 +2832,7 @@ function renderRest(){
   if(big){
     bar.hidden=true;restOpen=false;document.body.classList.remove("restopen");document.body.classList.add("resting");   // avisos no topo: não cobrem o Concluir
     if(_restH){_restH="";document.documentElement.style.removeProperty("--rest-h");}
-    big.classList.toggle("over",over);
-    $("#bigTm").textContent=over?"+"+fmtClock(rs.over):fmtClock(rs.left);
-    $("#bigLb").textContent=over?"além do descanso":"descanso";
-    $("#bigRing").style.setProperty("--p",Math.max(0,Math.min(100,100-rs.left/r.total*100)).toFixed(1));
+    bigRestSync(big,r);
     return;
   }
   bar.hidden=false;
@@ -2469,7 +2843,8 @@ function renderRest(){
   const oque=!comp?exName(itR.ex||"")+(ns>=0?" · série "+(ns+1):""):nx!=null?"Próximo: "+exName(db.ativa.itens[nx].ex)+" · "+db.ativa.itens[nx].plan.series+"×"+rangeTxt(db.ativa.itens[nx].plan):"todas as séries feitas";
   $("#restLbl").textContent=(over?"Além do descanso":"Descanso")+(restOpen?"":" · detalhes ▴");
   $("#restNx").textContent=oque;
-  $("#restRing").style.setProperty("--p",Math.max(0,Math.min(100,100-rs.left/r.total*100)).toFixed(1));
+  const f=restFrac(r,Date.now()),cor=restCor(f),fi=$("#restFill");
+  fi.style.width=(f*100).toFixed(1)+"%";fi.style.background=cor;$("#restTm").style.color=over?"":cor;
   $("#restInfo").setAttribute("aria-expanded",String(restOpen));
   const pn=$("#restPanel");pn.hidden=!restOpen;
   document.body.classList.toggle("restopen",restOpen);   // com o painel aberto, o toast sobe para o topo
@@ -2542,6 +2917,7 @@ function openChart(exId){
   if(pts.length){
     const p=pts[hst.pr];
     h+=`<div class="note" style="margin-top:4px">${hst.temE1rm?`PR: e1RM <b class="num">${fmtKg(p.e1rm)}</b> kg em ${fmtDay(p.data)}`:`Melhor série: <b class="num">${setTxt(p.best,p.unidade)}</b> em ${fmtDay(p.data)}`}. e1RM = Epley com reps + RIR, só em séries de até 12 reps até a falha e RIR ≤ 3 (revisão 12/2026 §6.12).</div>`;
+    h+=nivelHtml(exId,false);
     h+='<table class="ftab" style="margin-top:10px"><thead><tr><th>Dia</th><th>Melhor série</th><th>e1RM</th></tr></thead><tbody>';
     pts.slice().reverse().slice(0,12).forEach(q=>{const k=pts.indexOf(q);
       h+=`<tr><td>${fmtDay(q.data)}${k===hst.pr?' <span class="badge pr">PR</span>':""}</td><td class="num">${setTxt(q.best,q.unidade)}${q.best.rir!=null?" R"+q.best.rir:""}</td><td class="num">${q.e1rm!=null?fmtKg(q.e1rm):"—"}</td></tr>`;});
@@ -2641,7 +3017,7 @@ function renderVolume(){
   const tem=fins.some(s=>s.inicio>=now-7*864e5)&&fins.some(s=>s.inicio<=now-7*864e5+864e5);
   const dl=deloadAtivo(db.settings.deloads,now);
   const fx=m=>{const f=faixaOf(modoOf(m),!!dl);return f.max!=null?`${f.min}–${f.max}`:`≥${f.min}`;};
-  let h=histTabs()+`<div class="card"><h2><span>Volume por músculo</span><span>séries fracionadas</span></h2>
+  let h=histTabs()+aneisCard(now)+`<div class="card"><h2><span>Volume por músculo</span><span>séries fracionadas</span></h2>
     <div class="vleg"><span><i class="lg bar"></i>últimos 7 dias</span><span><i class="lg zone"></i>faixa semanal</span><span><i class="lg tick"></i>plano das fichas</span></div>`;
   if(dl)h+=`<div class="note warn">Deload até ${fmtDay(dl.fim)}: a faixa está pela metade (Guia §9.8).</div>`;
   if(!fins.some(s=>s.inicio>=now-7*864e5))h+='<div class="note">Nenhum treino nos últimos 7 dias: por enquanto só aparecem a faixa e o plano das fichas.</div>';
@@ -2663,6 +3039,11 @@ function renderVolume(){
 function renderRecup(){
   const now=Date.now(),low=new Set(lowConfidence(X,M)),tem=db.sessoes.some(s=>s.fim&&s.inicio>=now-RECUP.horizonteDias*864e5);
   let h=histTabs()+`<div class="card"><h2><span>Recuperação estimada</span><span>agora</span></h2>`;
+  // E2: o mesmo mapa do corpo, pintado pela recuperação (os números ficam na lista abaixo)
+  const sc={};Object.keys(M).forEach(m=>{sc[m]=recoveryDebt(m,db.sessoes,now,X,recupParams()).score;});
+  const corR=v=>v>=70?"#3FC28A":v>=45?"#F0B44C":"#F07A6A";
+  h+=`<div class="bmap rec">${bodySvg(m=>sc[m]!=null?{cor:corR(sc[m]),op:sc[m]>=90?.55:.9}:null,Object.fromEntries(Object.keys(M).map(m=>[m,M[m].nome+" · "+sc[m]+"%"])),"Recuperação estimada por músculo")}
+    <ul class="bleg"><li><i class="dot" style="background:#3FC28A"></i>recuperado ou quase (≥ 70%)</li><li><i class="dot" style="background:#F0B44C"></i>parcial (45–69%)</li><li><i class="dot" style="background:#F07A6A"></i>fatigado (&lt; 45%)</li></ul></div>`;
   if(!tem)h+=`<div class="note">Nenhum treino nos últimos ${RECUP.horizonteDias} dias: todos os grupos aparecem recuperados.</div>`;
   Object.keys(M).forEach(m=>{
     const r=recoveryDebt(m,db.sessoes,now,X,recupParams()),dr=e1rmDrop(m,db.sessoes,X,now),open=recOpen===m;
@@ -2837,14 +3218,14 @@ function renderHist(){
     <div class="kpi"><b class="num">${w28.length}</b><span>treinos · 28 d</span></div>
     <div class="kpi"><b class="num">${pses.length?fmtN(pses.reduce((a,b)=>a+b,0)/pses.length,1):"—"}</b><span>PSE média · 28 d</span></div></div></div>`;
   const pend=psePendente(db.sessoes,now);
-  h=histTabs()+h+qualCard(now)+calCard(now)+cargaCard(now)+deloadCard(now);
+  h=histTabs()+h+seqCard(now)+medalhasCard(now)+retroCard(now,false)+qualCard(now)+calCard(now)+cargaCard(now)+deloadCard(now);
   h+=novo?novoCard():`<button type="button" class="btn btn-ghost btn-sm" data-act="novo" style="margin-bottom:12px">+ Registrar treino esquecido</button>`;
   if(!list.length){box.innerHTML=h+'<div class="card"><div class="empty">Nenhum treino salvo ainda.</div></div>';return;}
   list.forEach(s=>{
     const st=sessionStats(s,now),open=histOpen===s.id;
     h+=`<button type="button" class="hs" data-act="open" data-id="${esc(s.id)}" aria-expanded="${open}"><span class="letter">${esc(s.ficha)}</span><span>
       <span class="t" style="display:block">${fmtWDay(s.data)} · ${esc(s.nome)}${s.personal?'<span class="badge">personal</span>':""}${s.teste&&s.teste.nivel?`<span class="badge t-${s.teste.nivel}">teste ${s.teste.nivel}</span>`:""}</span>
-      <span class="m" style="display:block"><span class="num">${st.min}</span> min · <span class="num">${st.done}/${st.plan}</span> séries${s.pse!=null?` · PSE <span class="num">${s.pse}</span> · <span class="num">${fmtN(st.cargaInterna)}</span> UA`:pend&&pend.id===s.id?' · <span class="warn">PSE pendente</span>':" · sem PSE"}</span></span></button>`;
+      <span class="m" style="display:block"><span class="num">${st.min}</span> min · <span class="num">${st.done}/${st.plan}</span> séries${s.pse!=null?` · PSE <span class="num">${s.pse}</span> · <span class="num">${fmtN(st.cargaInterna)}</span> UA`:pend&&pend.id===s.id?' · <span class="warn">PSE pendente</span>':" · sem PSE"}</span>${histExtra(s)}</span></button>`;
     if(open){
       const au=autoStats(s),ps=preSummary(s.pre);
       h+='<div class="hdet">';
@@ -2862,6 +3243,94 @@ function renderHist(){
     }
   });
   box.innerHTML=h;
+}
+// E5: barra empilhada das séries fracionadas por grupo (com nomes e números), PRs da sessão e registro completo
+function histExtra(s){
+  const gs=s.fim?gruposSessao(s,X,M):[],prs=s.fim?sessionPRs(s,db.sessoes).length:0,rc=registroCompleto(s);
+  let h="";
+  if(gs.length){
+    const tx=gs.map(o=>(G[o.g]||{nome:o.g}).nome+" "+fmtN(o.v,o.v%1?1:0)).join(", ");
+    h+=`<span class="hb"><span class="stk" role="img" aria-label="Séries fracionadas por grupo: ${esc(tx)}">${gs.map(o=>`<i style="flex:${o.v};background:${(G[o.g]||{cor:"#8A93A0"}).cor}"></i>`).join("")}</span>
+      <span class="lg">${gs.map(o=>`<span><i class="dot" style="background:${(G[o.g]||{cor:"#8A93A0"}).cor}"></i>${esc((G[o.g]||{nome:o.g}).nome)} <b class="num">${fmtN(o.v,o.v%1?1:0)}</b></span>`).join("")}</span></span>`;
+  }
+  const q=[prs?`<span class="prn">${prs} ${prs===1?"PR":"PRs"}</span>`:"",rc?"registro completo":""].filter(Boolean);
+  if(q.length)h+=`<span class="q">${q.join(" · ")}</span>`;
+  return h;
+}
+const hfoot=(...p)=>{const t=p.filter(Boolean);return t.length?`<div class="hfoot">${t.join(" · ")}</div>`:"";};
+// G4: medalhas (Histórico › Resumo)
+function medalhasCard(now){
+  if(!gamifOn())return "";
+  const md=medalhasDe(medalCtx(db.sessoes,db.settings,now)),n=md.filter(m=>m.ganha).length;
+  return `<div class="card"><h2><span>Medalhas</span><span><span class="num">${n}</span> de <span class="num">${md.length}</span></span></h2><div class="bdg">${md.map(m=>`<div class="bd${m.ganha?" on":""}" role="img" aria-label="${esc(m.nome)}: ${m.ganha?"ganha":m.atual+" de "+m.alvo}"><div class="ic num">${esc(m.ic)}</div><span>${esc(m.nome)}</span>${m.ganha?"":`<div class="pg"><i style="width:${m.pct}%"></i></div>`}</div>`).join("")}</div>
+    <div class="note">Marcos de constância e de registro, recalculados do histórico. Nenhuma depende de carga, falha ou volume.</div></div>`;
+}
+// G5: desafio da semana (tela inicial)
+function desafioCard(now){
+  if(!gamifOn())return "";
+  const ini=semanaIni(now),fd=new Date(ini);fd.setDate(fd.getDate()+7);
+  const d=desafioDaSemana(ini),p=progressoDesafio(db.sessoes,d,ini,fd.getTime()),pct=p.de?Math.round(p.feito/p.de*100):0;
+  return `<div class="card desf"><div class="k">Desafio desta semana</div><b>${esc(d.nome)}</b><div class="dbar${p.ok?" ok":""}"><i style="width:${pct}%"></i></div>
+    <div class="s">${p.de?`<span class="num">${p.feito}</span> de <span class="num">${p.de}</span> ${d.unid}${p.ok?" — cumprido ✓":""}`:"ainda sem treino nesta semana"} · termina domingo</div></div>`;
+}
+// G6: nível do exercício (no ⓘ e no gráfico)
+function nivelHtml(ex,titulo){
+  if(db.settings.gamif===false)return "";
+  const n=nivelExercicio(ex,db.sessoes,FD.vigente_desde||null);if(!n)return "";
+  return `${titulo?"<h4>Nível</h4>":""}<div class="nivel"><div class="steps" role="img" aria-label="Nível ${n.nivel} de 10">${Array.from({length:10},(_,k)=>`<i${k<n.nivel?' class="on"':""}></i>`).join("")}</div>
+    <p>Nível <b class="num">${n.nivel}</b> de 10 · e1RM <span class="num">${fmtKg(n.atual)}</span> kg, <span class="num">${n.ganhoPct>=0?"+":""}${n.ganhoPct}%</span> desde o início da ficha${n.proximo?` · próximo nível com e1RM de <span class="num">${fmtKg(n.proximo)}</span> kg`:" · nível máximo"}.</p></div>`;
+}
+// G7: retrospectiva do mês anterior
+const hmTx=m=>m>=60?Math.floor(m/60)+" h "+String(m%60).padStart(2,"0"):m+" min";
+function retroAnterior(now){const d=new Date(now);d.setDate(1);d.setMonth(d.getMonth()-1);return retroMes(db.sessoes,d.getFullYear(),d.getMonth());}
+function retroCard(now,inicio){
+  if(!gamifOn())return "";
+  const r=retroAnterior(now);if(!r)return "";
+  if(inicio&&(new Date(now).getDate()>7||db.settings.retroVisto===r.mes))return "";
+  const el=r.ton>=5?` · ≈ <span class="num">${Math.round(r.ton/5)}</span> ${Math.round(r.ton/5)===1?"elefante":"elefantes"}`:"";
+  return `<div class="card retro"><div class="k">Retrospectiva · ${esc(r.nome)}</div><div class="big num">${r.treinos}</div><div class="s">${r.treinos===1?"treino":"treinos"} · <span class="num">${hmTx(r.minutos)}</span></div>
+    <div class="rr"><div><b class="num">${fmtN(r.ton,1)} t</b><span>levantadas${el}</span></div><div><b class="num">${r.prs}</b><span>${r.prs===1?"recorde":"recordes"}</span></div></div>
+    ${r.mais?`<div class="ln">Mais evoluiu: <b>${esc(exName(r.mais.ex))}</b> <span class="num up">+${r.mais.pct}%</span> <span class="muted">e1RM</span></div>`:""}
+    <div class="ln">Mais frequente: <b>Treino ${esc(r.constante.ficha)}</b> (<span class="num">${r.constante.n}</span>×)</div>
+    <div class="row2" style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" data-act="retroimg">Salvar imagem</button>${inicio?'<button type="button" class="btn btn-ghost btn-sm" data-act="retrofechar">Fechar</button>':""}</div></div>`;
+}
+async function retroImg(){
+  const r=retroAnterior(Date.now());if(!r)return;
+  try{await document.fonts.ready;}catch(e){}
+  const c=document.createElement("canvas");c.width=1080;c.height=1350;const x=c.getContext("2d");
+  const g=x.createLinearGradient(0,0,1080,1350);g.addColorStop(0,"#22324F");g.addColorStop(.62,"#121417");x.fillStyle=g;x.fillRect(0,0,1080,1350);
+  const T=(t,px,y,cor,w,mono)=>{let p=px;do{x.font=(w||600)+" "+p+"px "+(mono?"'IBM Plex Mono', monospace":"'IBM Plex Sans', sans-serif");p-=2;}while(x.measureText(t).width>900&&p>20);x.fillStyle=cor||"#ECEFF3";x.fillText(t,90,y);};
+  T("TRACKER · RETROSPECTIVA",34,150,"#9CC3FF",600);
+  T(r.nome.charAt(0).toUpperCase()+r.nome.slice(1),68,240,"#ECEFF3",700);
+  T(String(r.treinos),260,520,"#ECEFF3",600,true);
+  T((r.treinos===1?"treino":"treinos")+" · "+hmTx(r.minutos),48,600,"#A3ABB6",500);
+  T(fmtN(r.ton,1)+" t levantadas"+(r.ton>=5?" (≈ "+Math.round(r.ton/5)+" elefantes)":""),52,760,"#ECEFF3",600);
+  T(r.prs+(r.prs===1?" recorde":" recordes"),52,850,"#3FC28A",600);
+  if(r.mais)T("Mais evoluiu: "+exName(r.mais.ex)+" +"+r.mais.pct+"%",40,980,"#ECEFF3",500);
+  T("Mais frequente: Treino "+r.constante.ficha+" ("+r.constante.n+"×)",40,1050,"#ECEFF3",500);
+  try{const im=new Image();im.src="icons/icon-192.png";await im.decode();x.drawImage(im,840,1110,150,150);}catch(e){}
+  c.toBlob(b=>{if(!b)return toast("Não deu para gerar a imagem");const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="tracker_retro_"+r.mes+".png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);toast("Imagem salva");},"image/png");
+}
+// G1: sequência de semanas
+const gamifOn=()=>db.settings.gamif!==false&&db.sessoes.some(s=>s.fim);
+const FLAME='<svg viewBox="0 0 24 24" width="22" height="22" fill="#3FC28A" aria-hidden="true"><path d="M12 2c1 4 5 5.5 5 11a5 5 0 0 1-10 0c0-2.4 1.2-3.8 2.3-5 .2 1.7.9 2.8 2 3.3C11 8 12.5 5 12 2z"/></svg>';
+function seqCard(now){
+  if(!gamifOn())return "";
+  const q=semanasSeguidas(db.sessoes,db.settings.metaSemana||3,db.settings.deloads,now,8),falta=Math.max(0,q.meta-q.estaSemana);
+  const lb=w=>w.atual?"hoje":w.deload?"deload":fmtDay(w.ini).slice(0,5);
+  return `<div class="card seq"><div class="sq"><div class="fl">${FLAME}</div><div><b><span class="num">${q.seguidas}</span> ${q.seguidas===1?"semana seguida":"semanas seguidas"}</b>
+    <div class="s">semana conta com <span class="num">${q.meta}</span> treinos · recorde <span class="num">${q.recorde}</span></div></div></div>
+    <div class="wk" role="img" aria-label="Últimas 8 semanas: ${q.semanas.map(w=>w.atual?"esta semana "+w.n+" de "+q.meta:(w.ok?"cumprida":"não cumprida")+(w.deload?" (deload)":"")).join(", ")}">${q.semanas.map(w=>`<div><i class="${w.atual?(w.ok?"ok cur":"cur"):w.deload?"dl":w.ok?"ok":""}"${w.atual&&!w.ok?` style="--f:${Math.round(w.n/q.meta*100)}%"`:""}></i>${lb(w)}</div>`).join("")}</div>
+    <div class="s" style="margin-top:8px">Esta semana: <b class="num">${q.estaSemana}</b> de <span class="num">${q.meta}</span>${falta?` — falta${falta>1?"m":""} <span class="num">${falta}</span> até domingo`:" — cumprida ✓"}.</div></div>`;
+}
+// G2: anéis da semana por grupo (últimos 7 dias, como a aba Volume)
+function aneisCard(now){
+  if(!gamifOn())return "";
+  const dl=deloadAtivo(db.settings.deloads,now),v7=volumeBy(db.sessoes,X,now-7*864e5,now+1);
+  const an=aneisSemana(v7,M,G,lowConfidence(X,M),m=>faixaOf(modoOf(m),!!dl).min);
+  const fx=v=>fmtN(v,v%1?1:0);
+  return `<div class="card"><h2><span>Anéis da semana</span><span>últimos 7 dias</span></h2><div class="rings">${an.map(o=>`<div class="rg${o.pct>=100?" full":""}"><div class="r" style="--c:${G[o.g].cor};--p:${o.pct}" role="img" aria-label="${esc(G[o.g].nome)}: ${fx(o.v)} de ${fx(o.alvo)} séries"><b class="num">${fx(o.v)}</b></div><span class="nm">${esc(G[o.g].nome)}</span><span class="de">de <span class="num">${fx(o.alvo)}</span></span></div>`).join("")}</div>
+    <div class="note">Séries fracionadas por grupo (diretas 1, indiretas 0,5, pelo RIR) sobre a faixa mínima${dl?" — pela metade no deload":""}. O anel fecha na faixa e não passa de 100%: acima dela não há ganho a mais.</div></div>`;
 }
 function novoCard(){
   const today=dayKey(Date.now());
@@ -2926,6 +3395,7 @@ $("#histBox").addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;
   const a=b.dataset.act,i=+b.dataset.i,j=+b.dataset.j;
   if(a==="chart")return openChart(b.dataset.ex);
+  if(a==="retroimg")return retroImg();
   if(a==="htab"){histTab=b.dataset.t;window.scrollTo(0,0);return renderHist();}
   if(a==="faixasedit"){faixasEdit=!faixasEdit;return renderHist();}
   if(a==="dlstart"||a==="dlend"){
@@ -3012,6 +3482,9 @@ function applyTexto(){document.body.classList.toggle("txtg",textoGrande());}
 function renderDados(){
   $("#tglSom").classList.toggle("on",!!db.settings.som);$("#tglSom").textContent=(db.settings.som?"✓ ":"")+"Som";
   $$("#segTexto button").forEach(b=>b.classList.toggle("on",(b.dataset.t==="g")===textoGrande()));
+  $("#tglGamif").classList.toggle("on",db.settings.gamif!==false);$("#tglGamif").textContent=(db.settings.gamif!==false?"✓ ":"")+"Mostrar na tela inicial e no Histórico";
+  $$("#segMeta button").forEach(b=>b.classList.toggle("on",+b.dataset.m===(db.settings.metaSemana||3)));$("#segMeta").classList.toggle("dim",db.settings.gamif===false);
+  $$("#segVol button").forEach(b=>b.classList.toggle("on",b.dataset.v===(db.settings.volume||"m")));$("#segVol").classList.toggle("dim",!db.settings.som);
   $("#tglVib").classList.toggle("on",!!db.settings.vibrar);$("#tglVib").textContent=(db.settings.vibrar?"✓ ":"")+"Vibração";
   const sz=new Blob([localStorage.getItem(KEY)||""]).size;
   $("#dataInfo").textContent=db.sessoes.length+(db.sessoes.length===1?" treino salvo":" treinos salvos")+" · "+fmtN(sz/1024,1)+" KB · snapshots automáticos a cada 2 min de uso";
@@ -3095,6 +3568,9 @@ function renderFracTab(){
   });
   $("#fracTab").innerHTML=h+"</tbody>";
 }
+$("#tglGamif").onclick=()=>{db.settings.gamif=db.settings.gamif===false;save();renderDados();};
+$("#segMeta").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;db.settings.metaSemana=+b.dataset.m;save();renderDados();};
+$("#segVol").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;db.settings.volume=b.dataset.v;db.settings.som=true;save();renderDados();audioUnlock();beep();};
 $("#segTexto").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;try{b.dataset.t==="g"?localStorage.setItem(TXT_KEY,"g"):localStorage.removeItem(TXT_KEY);}catch(x){}applyTexto();renderDados();};
 $("#tglSom").onclick=()=>{db.settings.som=!db.settings.som;save();renderDados();if(db.settings.som){audioUnlock();beep();}};
 $("#tglVib").onclick=()=>{db.settings.vibrar=!db.settings.vibrar;save();renderDados();if(db.settings.vibrar&&navigator.vibrate)navigator.vibrate(150);};
@@ -3307,18 +3783,19 @@ if(db.ativa)wakeOn();
     const el=openEx!=null&&$(`#treinoBox [data-act="toggle"][data-i="${openEx}"]`);if(el)el.closest(".ex").scrollIntoView({block:"start"});
   }else if(at==="sessao")toast("Nenhuma sessão em andamento");
 })();
+// G4: na primeira abertura com medalhas, as já ganhas contam como vistas (sem aviso de tudo de uma vez)
+try{if(!Array.isArray(db.settings.medalhasVistas)&&db.sessoes.some(s=>s.fim)){medalhasNovas();save();}}catch(e){}
 // PWA: manifest + ícone gerados em runtime; service worker só em http(s)
 (function(){
   try{
-    const c=document.createElement("canvas");c.width=c.height=192;const x=c.getContext("2d");
-    x.fillStyle="#121417";x.fillRect(0,0,192,192);x.fillStyle="#6FA8FF";
-    x.fillRect(40,86,112,20);x.fillRect(28,62,22,68);x.fillRect(142,62,22,68);x.fillRect(14,78,14,36);x.fillRect(164,78,14,36);
-    const icon=c.toDataURL("image/png");
-    const manifest={name:"Tracker — Treino",short_name:"Tracker",display:"standalone",background_color:"#121417",theme_color:"#121417",start_url:"./",
+    // v2.10: ícone do app = icons/icon-192|512.png (desenho do usuário)
+    const icon=new URL("icons/icon-192.png",location.href).href;
+    const manifest={name:"Tracker — Treino",short_name:"Tracker",display:"standalone",background_color:"#0A0C15",theme_color:"#121417",start_url:"./",
       icons:[{src:icon,sizes:"192x192",type:"image/png"}]};
     // U9: em http(s) o manifest é o arquivo (o Android precisa buscá-lo para instalar com os atalhos do ícone); no file://, o gerado aqui
     const ml=document.createElement("link");ml.rel="manifest";ml.href=/^https?:$/.test(location.protocol)?"manifest.webmanifest":URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/json"}));document.head.appendChild(ml);
     const li=document.createElement("link");li.rel="icon";li.href=icon;document.head.appendChild(li);
+    const la=document.createElement("link");la.rel="apple-touch-icon";la.href=icon;document.head.appendChild(la);
   }catch(e){}
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
 })();
