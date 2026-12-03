@@ -368,7 +368,7 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v1.85</div>
+  <div class="foot" id="verFooter">Tracker · v1.86</div>
 </section>
 </main>
 
@@ -591,6 +591,14 @@ function psePendente(sessoes,now){
 function pseCobertura(sessoes,now,dias){
   const fs=(sessoes||[]).filter(s=>s.fim&&now-s.inicio<(dias||28)*864e5),com=fs.filter(s=>s.pse!=null).length;
   return {n:fs.length,com,pct:fs.length?Math.round(com/fs.length*100):null};
+}
+// U9: sessão esquecida aberta — sem registro há mais de ESQUECIDA_H horas (última série, ou o início se não há série)
+const ESQUECIDA_H=3;
+function esquecida(s,now){
+  if(!s)return null;
+  const ts=(s.itens||[]).flatMap(it=>it.series.filter(x=>x.ts).map(x=>x.ts)),ultima=ts.length?Math.max(...ts):s.inicio;
+  if(now-ultima<=ESQUECIDA_H*3600e3)return null;
+  return {ultima,feitas:ts.length,fim:finishTime(s,now)};
 }
 // U8: máquina ocupada — só na sessão em andamento; a ficha não muda
 // índice de cada item depois de mandar o i para o fim (para remapear descanso e cartão aberto)
@@ -1518,7 +1526,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="1.85";
+const APP_VERSION="1.86";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -1648,7 +1656,7 @@ function renderHdr(){
 let pick=null;     // letra escolhida à mão (null = a sugerida pela rotação)
 let openEx=null;   // exercício aberto na sessão (índice)
 let finishing=false, pseSel=null;
-let conferir=false, sessMenu=false, exMenu=null, exMenuTroca=false; // U8: menu do exercício aberto (índice) e a lista de trocas // U6: aviso de séries faltando antes do Finalizar; menu da sessão (Limpar)
+let conferir=false, sessMenu=false, exMenu=null, exMenuTroca=false, esqOk=null; // U9: esqOk = id da sessão em que o usuário escolheu continuar // U8: menu do exercício aberto (índice) e a lista de trocas // U6: aviso de séries faltando antes do Finalizar; menu da sessão (Limpar)
 let preOpen=false; // cartão do pré-treino aberto
 let listOpen=false, recupOpen=false; // U1: lista de exercícios e recuperação recolhidas na tela inicial
 
@@ -1886,9 +1894,11 @@ function firstOpen(s){const i=s.itens.findIndex(it=>it.series.filter(x=>x.ts).le
 
 function renderSessao(){
   const s=db.ativa,now=Date.now(),st=sessionStats(s,now),box=$("#treinoBox");
+  const esq=esqOk===s.id||finishing?null:esquecida(s,now);
   if(openEx==null||openEx>=s.itens.length)openEx=finishing?null:firstOpen(s);
   const pct=st.plan?Math.min(100,Math.round(st.done/st.plan*100)):0;
-  let h=`<div class="card"><div class="fhead"><div class="letter">${esc(s.ficha)}</div><div style="flex:1"><h3>${esc(s.nome)}</h3>
+  let h=esq?esqCard(s,esq):"";
+  h+=`<div class="card"><div class="fhead"><div class="letter">${esc(s.ficha)}</div><div style="flex:1"><h3>${esc(s.nome)}</h3>
       <div class="s">início ${DF_HM.format(new Date(s.inicio))} · <span class="num" id="elapsed">${fmtClock((now-s.inicio)/1000)}</span></div></div>
       <button type="button" class="tgl ${s.personal?"on":""}" data-act="personal">${s.personal?"✓ ":""}Com personal</button></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
@@ -1925,6 +1935,16 @@ function exMenuHtml(s,it,i,done){
     if(it.troca)h+=`<button type="button" class="troca" data-act="extrocar" data-i="${i}" data-ex="${esc(it.troca.de)}">Voltar para ${esc(exName(it.troca.de))}<span class="s">o da ficha</span></button>`;
   }
   return h+'</div>';
+}
+// U9: sessão aberta há horas sem registro — fecha em 1 toque com o término sugerido (finishTime)
+function esqCard(s,e){
+  const dia=d=>dayKey(d)===dayKey(Date.now())?"":fmtDay(dayKey(d))+" ";
+  return `<div class="card" style="border-color:var(--amber)"><h2><span>Esqueceu de finalizar?</span></h2>
+    <div style="font-size:14px">${e.feitas?`Último registro ${dia(e.ultima)}às <span class="num">${DF_HM.format(new Date(e.ultima))}</span> (<span class="num">${e.feitas}</span> ${e.feitas===1?"série":"séries"}).`:`Sessão aberta ${dia(s.inicio)}às <span class="num">${DF_HM.format(new Date(s.inicio))}</span>, sem série marcada.`}</div>
+    ${e.feitas?`<button type="button" class="btn" data-act="esqsalvar" style="margin-top:12px">Salvar com término às ${dia(e.fim)}${DF_HM.format(new Date(e.fim))}</button>
+    <div class="muted" style="font-size:12px;margin-top:6px">${Date.now()-e.fim<PSE_JANELA_H*3600e3?"Sem PSE agora: o pedido vem na tela Treino (até 24 h depois do término).":"Já passou de 24 h do término: a PSE fica em branco (dá para preencher no Histórico)."}</div>`
+    :`<button type="button" class="btn" data-act="discard" style="margin-top:12px">Limpar a sessão</button>`}
+    <button type="button" class="btn btn-ghost btn-sm" data-act="esqcontinuar" style="margin-top:8px">Continuar treinando</button></div>`;
 }
 function exCard(s,it,i){
   const g=grOf(it.ex),p=it.plan,done=it.series.filter(x=>x.ts).length,complete=done>=p.series,open=openEx===i;
@@ -2099,6 +2119,8 @@ $("#treinoBox").addEventListener("click",e=>{
   else if(a==="voltarfalta"){conferir=false;const f=faltando(db.ativa);openEx=f.exs.length?f.exs[0]:null;renderTreino();
     const el=openEx!=null&&$(`#treinoBox [data-act="toggle"][data-i="${openEx}"]`);if(el)el.closest(".ex").scrollIntoView({behavior:"smooth",block:"start"});}
   else if(a==="smenu"){sessMenu=!sessMenu;renderTreino();}
+  else if(a==="esqcontinuar"){esqOk=db.ativa.id;renderTreino();}
+  else if(a==="esqsalvar"){pseSel=null;saveSession();}
   else if(a==="exmenu"){exMenu=exMenu===i?null:i;exMenuTroca=false;renderTreino();}
   else if(a==="extroca"){exMenuTroca=!exMenuTroca;renderTreino();}
   else if(a==="exdepois"){
@@ -3011,6 +3033,19 @@ fillPreSono();
 render();
 loadSbLib();
 if(db.ativa)wakeOn();
+// U9: atalhos do ícone (manifest shortcuts) — ?atalho=comecar | sessao; a URL é limpa para recarregar não repetir
+(function(){
+  const at=new URLSearchParams(location.search).get("atalho");if(!at)return;
+  history.replaceState(null,"",location.pathname+location.hash);
+  if(at==="comecar"&&!db.ativa){
+    const l=nextFichaLetter(LETRAS,db.sessoes);if(!fichaBy(l))return;
+    startSession(l);
+    toast(db.ativa.nome+" começou",()=>{db.ativa=null;save();wakeOff();render();});
+  }else if(db.ativa){
+    openEx=firstOpen(db.ativa);renderTreino();
+    const el=openEx!=null&&$(`#treinoBox [data-act="toggle"][data-i="${openEx}"]`);if(el)el.closest(".ex").scrollIntoView({block:"start"});
+  }else if(at==="sessao")toast("Nenhuma sessão em andamento");
+})();
 // PWA: manifest + ícone gerados em runtime; service worker só em http(s)
 (function(){
   try{
@@ -3020,7 +3055,8 @@ if(db.ativa)wakeOn();
     const icon=c.toDataURL("image/png");
     const manifest={name:"Tracker — Treino",short_name:"Tracker",display:"standalone",background_color:"#121417",theme_color:"#121417",start_url:"./",
       icons:[{src:icon,sizes:"192x192",type:"image/png"}]};
-    const ml=document.createElement("link");ml.rel="manifest";ml.href=URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/json"}));document.head.appendChild(ml);
+    // U9: em http(s) o manifest é o arquivo (o Android precisa buscá-lo para instalar com os atalhos do ícone); no file://, o gerado aqui
+    const ml=document.createElement("link");ml.rel="manifest";ml.href=/^https?:$/.test(location.protocol)?"manifest.webmanifest":URL.createObjectURL(new Blob([JSON.stringify(manifest)],{type:"application/json"}));document.head.appendChild(ml);
     const li=document.createElement("link");li.rel="icon";li.href=icon;document.head.appendChild(li);
   }catch(e){}
   if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(()=>{});
