@@ -153,7 +153,12 @@ body.txtg .rirs{gap:4px}
 .hlp:active::before{border-color:var(--act-soft);color:var(--act-soft)}
 .helpbody h4{margin:14px 0 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.helpbody h4:first-child{margin-top:0}
 .exinfo .nw{white-space:nowrap}
-.exinfo{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;margin:-2px 0 6px;padding:0 2px}
+/* S4: informação do exercício em fichas curtas (última vez, RIR-alvo, progressão); o detalhe fica no ⓘ */
+.chips2{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.chip2{font-size:12.5px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);border-radius:20px;padding:4px 10px;white-space:nowrap}
+.chip2 b{color:var(--txt);font-weight:600}
+.chip2.warn{color:var(--amber)}.chip2.warn b{color:var(--amber)}
+.exinfo{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;margin:0 0 6px;padding:0 2px}
 .helpbody{font-size:14px;line-height:1.55}.helpbody p{margin:0 0 10px}
 .sinal{font-size:13.5px;padding:8px 0;border-top:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .sinal:first-of-type{border-top:0;padding-top:0}
@@ -423,7 +428,7 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v1.93</div>
+  <div class="foot" id="verFooter">Tracker · v1.94</div>
 </section>
 </main>
 
@@ -1610,7 +1615,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="1.93";
+const APP_VERSION="1.94";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -1822,14 +1827,14 @@ function rirAlvoCurto(s,it){
   const cls=classOf(it.ex);if(!cls||it.plan.unidade!=="rep")return null;
   const pp=papelOf(s.ficha),r3=!!(s.ajuste&&s.ajuste.rir3),a=rirAlvo(cls,pp,false,r3),u=rirAlvo(cls,pp,true,r3);
   const tx=v=>v[0]===v[1]?String(v[0]):v[0]+"–"+v[1];
-  return {txt:`RIR-alvo <b class="num">${tx(a)}</b>${tx(u)!==tx(a)?` · última <b class="num">${tx(u)}</b>`:""}`,help:
+  return {txt:`RIR-alvo <b class="num">${tx(a)}</b>${tx(u)!==tx(a)?` · últ. <b class="num">${tx(u)}</b>`:""}`,help:
     `<p>RIR = repetições que ainda sobravam ao parar (0 = falha). O alvo vem da classe do exercício (${esc(cls)}) e do papel da ficha: ${r3?"o teste de prontidão de hoje pediu RIR 3 em tudo (Guia §9.4)":"<b>"+esc(PAPEIS[pp].nome)+"</b> (Guia §9.3)"}.</p><p>Nos botões de RIR, a borda tracejada marca o alvo. É um sinal, não uma ordem: a decisão é sua e do Davir.</p>`};
 }
 // U10: progressão numa linha curta no cartão; o texto completo no "?"
 function progressCurto(sg){
   if(!sg)return null;
-  const curto=sg.tipo==="subir"?`↑ Guia sugere ~<span class="num">${fmtKg(sg.de)}–${fmtKg(sg.ate)}</span> kg`:`<span class="warn">↓ reps caindo com <span class="num">${fmtKg(sg.kg)}</span> kg</span>`;
-  return {txt:curto,help:progressHtml(sg).replace(/class="note[^"]*"/,"")};
+  const curto=sg.tipo==="subir"?`↑ Guia <b class="num">~${fmtKg(sg.de)}–${fmtKg(sg.ate)}</b> kg`:`↓ reps caindo com <b class="num">${fmtKg(sg.kg)}</b> kg`;
+  return {txt:curto,warn:sg.tipo!=="subir",help:progressHtml(sg).replace(/class="note[^"]*"/,"")};
 }
 // U10: os sinais do dia num cartão só, no topo da sessão (teste do âncora, dor, sono no plantão, parada, falha, RIR abaixo do alvo, teto)
 function sinaisCard(s){
@@ -2077,12 +2082,13 @@ function exCard(s,it,i){
     const lp=lastPerformance(it.ex,db.sessoes,s.id),unit=p.unidade==="s"?"seg":"reps",cls=classOf(it.ex);
     const pl=prLine(prOf(it.ex,db.sessoes),p.unidade,lp&&lp.sets[0]?lp.sets[0].kg:null),ss=stopSignals(it,cls);
     h+='<div class="exbody">';
-    h+=`<div class="last">${lp?`Última vez (${fmtDay(lp.data)}, Treino ${esc(lp.ficha)}): <span class="num">${lp.sets.map(x=>setTxt(x,p.unidade)+(x.rir!=null?" R"+x.rir:"")).join(" · ")}</span>`:"Primeira vez registrada deste exercício."}${pl?"<br>"+pl:""}</div>`;
     const pKg=passoOf(X[it.ex],"kg",p.unidade),pR=passoOf(X[it.ex],"reps",p.unidade),cur=it.series.findIndex(y=>!y.ts);
     // S3: um ⓘ só por exercício (RIR-alvo, sinal de progressão e como registrar)
     const ra=rirAlvoCurto(s,it),pg=progressCurto(progressSignal(it.ex,db.sessoes,cls));
-    const ajuda=(ra?"<h4>RIR-alvo</h4>"+ra.help:"")+(pg?"<h4>Sinal de progressão</h4>"+pg.help:"")+`<h4>Como registrar</h4><p><b>Campos vazios</b> usam o valor sugerido (em cinza: a série anterior desta sessão ou a da última vez). Concluída assim, a série fica com ≈.</p><p><b>− / +</b> mudam a carga em ${fmtKg(pKg)} kg e ${p.unidade==="s"?"os segundos em "+pR+" s":"as reps em 1"}; segurar repete. Tocar no número abre o teclado.</p>${p.unidade==="rep"?"<p><b>RIR</b> = repetições que ainda sobravam (0 = falha). Ele é perguntado logo depois de concluir a série; a borda tracejada marca o RIR-alvo.</p>":""}<p>Tocar numa <b>série feita</b> abre para corrigir carga, ${p.unidade==="s"?"segundos":"reps e RIR"} ou desmarcar.</p><p><b>Mais ▾</b>: fazer depois ou trocar só hoje (máquina ocupada).</p>`;
-    h+=`<div class="exinfo"><span>${[ra&&ra.txt,pg&&pg.txt].filter(Boolean).map(t=>`<span class="nw">${t}</span>`).join(" · ")||'<span class="muted">Como registrar</span>'}</span>${hlp(exName(it.ex),ajuda)}</div>`;
+    const ult=lp?`<p>${fmtDay(lp.data)}, Treino ${esc(lp.ficha)}: <span class="num">${lp.sets.map(x=>setTxt(x,p.unidade)+(x.rir!=null?" R"+x.rir:"")).join(" · ")}</span></p>`:"<p>Primeira vez registrada deste exercício.</p>";
+    const ajuda="<h4>Última vez</h4>"+ult+(pl?`<p>${pl}</p>`:"")+(ra?"<h4>RIR-alvo</h4>"+ra.help:"")+(pg?"<h4>Sinal de progressão</h4>"+pg.help:"")+`<h4>Como registrar</h4><p><b>Campos vazios</b> usam o valor sugerido (em cinza: a série anterior desta sessão ou a da última vez). Concluída assim, a série fica com ≈.</p><p><b>− / +</b> mudam a carga em ${fmtKg(pKg)} kg e ${p.unidade==="s"?"os segundos em "+pR+" s":"as reps em 1"}; segurar repete. Tocar no número abre o teclado.</p>${p.unidade==="rep"?"<p><b>RIR</b> = repetições que ainda sobravam (0 = falha). Ele é perguntado logo depois de concluir a série; a borda tracejada marca o RIR-alvo.</p>":""}<p>Tocar numa <b>série feita</b> abre para corrigir carga, ${p.unidade==="s"?"segundos":"reps e RIR"} ou desmarcar.</p><p><b>Mais ▾</b>: fazer depois ou trocar só hoje (máquina ocupada).</p>`;
+    const chips=[lp?`Última <b class="num">${setTxt(lp.sets[0],p.unidade)}</b>`:"Primeira vez",ra&&ra.txt].filter(Boolean).map(t=>`<span class="chip2">${t}</span>`).join("")+(pg?`<span class="chip2${pg.warn?" warn":""}">${pg.txt}</span>`:"");
+    h+=`<div class="exinfo"><div class="chips2">${chips}</div>${hlp(exName(it.ex),ajuda)}</div>`;
     if(ss.queda||ss.falha)h+='<div class="ralvo warn">⚠ ver Sinais de hoje, no topo</div>';
     // S1/S2: feitas = uma linha (toque corrige); a atual = bloco em destaque; futuras = linha clara com a sugestão; RIR só depois do ✓
     let lastJ=-1;it.series.forEach((y,k)=>{if(y.ts&&(lastJ<0||y.ts>=it.series[lastJ].ts))lastJ=k;});
