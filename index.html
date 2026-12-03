@@ -92,6 +92,22 @@ body.txtg .rirs{gap:4px}
 .exhead .pr b{font-size:17px;font-weight:600}
 .exhead .pr small{font-size:12px;color:var(--muted)}
 .exhead .pr .c{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+/* S9: faixa da sessão */
+.card.strip{padding:10px 12px 12px}
+.srow{display:flex;align-items:center;gap:10px}
+.letter.sm{width:42px;height:42px;flex:0 0 42px;border-radius:12px;font-size:19px}
+.sinfo{flex:1;min-width:0}
+.sinfo b{display:block;font-size:16px;line-height:1.25}
+.sinfo .s{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.strip .bar{margin-top:10px;height:5px}
+.strip .more{flex:none;width:48px;height:48px;border-radius:12px;border:0;background:transparent;color:var(--muted);font-size:22px;letter-spacing:1px;line-height:1}
+.strip .more.on{background:var(--panel-3);color:var(--txt)}
+.smenu .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.smenu .mgrid .btn,.smenu .mgrid .tgl{width:auto;margin:0}
+/* S8: progresso em traços — um por série (verde = feita); o descanso planejado aparece no bloco da série atual */
+.pips{display:flex;gap:4px;justify-content:flex-end;margin-top:7px}
+.pips i{width:14px;height:5px;border-radius:3px;background:var(--line)}
+.pips i.on{background:var(--green)}
 .ex.complete .exhead .pr .c{color:var(--green)}
 .exbody{padding:0 12px 12px}
 .last{font-size:12.5px;color:var(--muted);background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;margin-bottom:10px}
@@ -112,6 +128,7 @@ body.txtg .rirs{gap:4px}
 .dset .ok{width:30px;height:30px;border-radius:50%;background:var(--green);color:#0a2018;display:grid;place-items:center;font-weight:800;font-size:15px}
 .ask{padding:2px 0 12px;border-bottom:1px solid var(--line)}
 .ask .l{font-size:13px;color:var(--txt);margin:6px 0 8px}
+.ask.askprev{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:4px 10px 10px;margin-bottom:6px}
 .ask .rirs{margin:0;grid-template-columns:repeat(5,minmax(0,1fr))}
 .act{margin-top:10px;background:var(--panel-2);border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px}
 .act .t{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin:0 2px 8px}
@@ -172,8 +189,13 @@ body.txtg .rirs{gap:4px}
 .exfoot{display:flex;gap:8px;margin-top:10px}
 /* U8: menu do exercício (fazer depois / trocar só hoje) */
 .exmenu{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.exmenu .row2{display:flex;gap:8px}
-.exmenu .row2 .btn{flex:1;width:auto}
+.exmenu .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.exmenu .mgrid .btn{width:auto;margin:0}
+/* S5: rodapé do exercício — link "+ série" e "⋯" */
+.exfoot2{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
+.exfoot2 .lnk{margin:0;padding:0 10px 0 4px;font-size:14px}
+.exfoot2 .more{width:48px;height:48px;border-radius:12px;border:0;background:transparent;color:var(--muted);font-size:22px;letter-spacing:1px;line-height:1}
+.exfoot2 .more.on{background:var(--panel-2);color:var(--txt)}
 .troca{display:block;width:100%;min-height:48px;text-align:left;padding:8px 10px;margin-top:6px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--txt);font-size:13.5px}
 .troca .s{display:block;font-size:12px;color:var(--muted)}
 .exfoot button{flex:1;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:transparent;color:var(--act-soft);font-weight:600;font-size:13px}
@@ -209,7 +231,17 @@ body.txtg .rirs{gap:4px}
 /* descanso + navegação fixos */
 .restbar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:30;padding:0 10px 8px}
 .restbar .in{max-width:540px;margin:0 auto;background:#20262D;border:1.5px solid var(--act);border-radius:14px;padding:10px 12px;display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-.restbar .tm{font-size:26px;font-weight:600;line-height:1}
+/* S6: barra compacta — anel do tempo, "Próximo: …" e +15 / Pular numa linha (a pergunta do RIR fica na série) */
+.restbar .in{padding:7px 8px 7px 8px;gap:6px;border-radius:16px}
+.rinfo{display:flex!important;align-items:center;gap:10px}
+.restbar .rinfo{border:0;background:transparent;padding:0 4px 0 0;min-width:0;color:var(--txt)}
+.ring{flex:none;width:52px;height:52px;border-radius:50%;background:conic-gradient(var(--act) calc(var(--p,0)*1%),#2E343D 0);display:grid;place-items:center}
+.ring b{width:42px;height:42px;border-radius:50%;background:#20262D;display:grid;place-items:center;font-size:13px;font-weight:600;letter-spacing:-.02em}
+.restbar.over .ring{background:conic-gradient(var(--amber) 100%,#2E343D 0)}
+.restbar.over .ring b{color:var(--amber)}
+.rtx{display:flex!important;flex-direction:column;min-width:0}
+.rnx{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.restbar #restPlus,.restbar #restSkip{min-width:52px;padding:0 8px;border:0;background:var(--panel-2)}
 .restbar .in>div{min-width:0}
 .restbar .lb{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .restbar .bar{margin-top:6px;height:5px}
@@ -352,6 +384,18 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
 .sheet-x{flex:none;width:48px;height:48px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--txt);font-size:18px}
 .chwrap{position:relative;height:240px}
 .chwrap[hidden]{display:none}
+/* S7: superfícies em camadas, sem contorno — fundo → cartão (--panel) → controle (--panel-3, mais claro) ou área rebaixada (--panel-2).
+   Os contornos ficam transparentes (mantêm a largura): estados com cor (âmbar, verde, azul, tracejado do RIR-alvo) continuam funcionando.
+   Tokens do Control (C:\claude\control\index.html :root) mantidos; --panel-3 e os raios maiores são só do Tracker. */
+:root{--panel-3:#232830;--r:18px;--r-sm:14px}
+.card,.ex,.hs,.hdet,.kpi,.seg,.letter,.exhead .n,.chip,.chip2,.badge,.act,.ask.askprev,.bar,.vbar,.rpanel{border-color:transparent}
+.ex{border-left-width:3px;border-left-color:var(--g)}
+.btn-ghost,.tgl,.stp,.rirb,.set input,.set select,.chk,.troca,.pse button,.field input,.dor select,.fsel,.sheet-x{border-color:transparent;background:var(--panel-3)}
+.steppers .ctl{border-color:transparent;background:var(--panel-3)}
+.restbar .in{border-color:transparent;background:#232A32}
+.restbar #restPlus,.restbar #restSkip{background:var(--panel-3)}
+.chip2,.kpi,.exhead .n,.letter{background:var(--panel-3)}
+.dset{border-bottom-color:rgba(46,52,61,.7)}
 </style>
 <!-- Chart.js 4.4.1 (MIT) embutido — mesma cópia do Control (C:\claude\control\index.html), para abrir sem rede e facilitar a fusão. Só o gráfico por exercício (D6) usa. -->
 <script id="chartjs">
@@ -428,15 +472,14 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v1.94</div>
+  <div class="foot" id="verFooter">Tracker · v1.99</div>
 </section>
 </main>
 
 <div class="restbar" id="restBar" hidden><div class="rpanel" id="restPanel" hidden></div><div class="in">
-  <button type="button" class="rinfo" id="restInfo" aria-expanded="false" aria-controls="restPanel"><span class="lb" id="restLbl">Descanso</span><span class="tm num" id="restTm">0:00</span><span class="bar"><i id="restProg" style="width:0%"></i></span></button>
-  <button type="button" id="restPlus">+15 s</button>
+  <button type="button" class="rinfo" id="restInfo" aria-expanded="false" aria-controls="restPanel"><span class="ring" id="restRing"><b class="num" id="restTm">0:00</b></span><span class="rtx"><span class="lb" id="restLbl">Descanso</span><b class="rnx" id="restNx"></b></span></button>
+  <button type="button" id="restPlus" aria-label="Mais 15 segundos">+15</button>
   <button type="button" id="restSkip">Pular</button>
-  <div class="rq" id="restRir" hidden></div>
 </div></div>
 
 <div class="startbar" id="startBar" hidden><button type="button" class="btn" id="startBarBtn">Começar</button></div>
@@ -1615,7 +1658,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="1.94";
+const APP_VERSION="1.99";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -1855,7 +1898,7 @@ function sinaisCard(s){
     rows.push(`<div class="sinal">${r}${hlp("Teste de prontidão",ajuda)}</div>`+(!s.ajuste&&(t.nivel==="amarelo"||t.nivel==="vermelho")?`<button type="button" class="btn btn-ghost btn-sm" data-act="aplicar" style="margin:2px 0 8px">Aplicar nesta sessão</button>`:""));
   }
   const ps=preSignals(s.pre);
-  if(ps.dor.length)rows.push(`<div class="sinal"><span class="warn">Dor acima de ${DOR_LIMITE}: ${ps.dor.map(regName).join(", ")}.</span>${hlp("Dor articular","<p>O Guia (§9.1) sugere trocar ou retirar o exercício que provoca a dor (Mais ▾ › Trocar só hoje). A decisão é sua e do Davir.</p>")}</div>`);
+  if(ps.dor.length)rows.push(`<div class="sinal"><span class="warn">Dor acima de ${DOR_LIMITE}: ${ps.dor.map(regName).join(", ")}.</span>${hlp("Dor articular","<p>O Guia (§9.1) sugere trocar ou retirar o exercício que provoca a dor (⋯ › Trocar só hoje). A decisão é sua e do Davir.</p>")}</div>`);
   if(ps.sonoPlantao&&!(t&&t.sono))rows.push(`<div class="sinal"><span class="warn">Sono no plantão abaixo de ${PLANTAO_SONO_MIN} h.</span>${hlp("Sono no plantão",`<p>No teste de prontidão o Guia (§9.4) trata o dia como vermelho: 1 série por exercício a RIR 3, ou só Zona 2 leve e mobilidade. A decisão é sua.</p>`)}</div>`);
   s.itens.forEach(it=>{
     const cls=classOf(it.ex),ss=stopSignals(it,cls),nm=esc(exName(it.ex));
@@ -2021,21 +2064,27 @@ function renderSessao(){
   if(openEx==null||openEx>=s.itens.length)openEx=finishing?null:firstOpen(s);
   const pct=st.plan?Math.min(100,Math.round(st.done/st.plan*100)):0;
   let h=esq?esqCard(s,esq):"";
-  h+=`<div class="card"><div class="fhead"><div class="letter">${esc(s.ficha)}</div><div style="flex:1"><h3>${esc(s.nome)}</h3>
-      <div class="s">início ${DF_HM.format(new Date(s.inicio))} · <span class="num" id="elapsed">${fmtClock((now-s.inicio)/1000)}</span></div></div>
-      <button type="button" class="tgl ${s.personal?"on":""}" data-act="personal">${s.personal?"✓ ":""}Com personal</button></div>
-    <div class="bar"><i style="width:${pct}%"></i></div>
-    <div class="preline" style="margin-top:6px"><span class="muted" style="font-size:12px"><span class="num">${st.done}/${st.plan}</span> séries · <span class="num">${st.exDone}/${st.exTotal}</span> exercícios concluídos</span><button type="button" class="lnk" data-act="smenu" aria-expanded="${sessMenu}">opções ${sessMenu?"▴":"▾"}</button></div>`;
-  if(sessMenu)h+=`<div class="smenu"><button type="button" class="btn btn-ghost btn-sm" data-act="discard">Limpar sessão</button><button type="button" class="btn btn-ghost btn-sm" data-act="smenu">Fechar</button></div><div class="muted" style="font-size:12px;margin-top:6px">Limpar descarta a sessão em andamento (dá para desfazer logo depois).</div>`;
-  if(s.data!==dayKey(now))h+=`<div class="note warn">Esta sessão começou em ${fmtDay(s.data)}. Finalize (a duração vai até a última série) ou limpe.</div>`;
-  if(!preOpen){
-    const ps=preSummary(s.pre);
-    h+=`<div class="preline">${ps?`<span>Pré-treino: ${ps}</span>`:'<span class="muted">Pré-treino não preenchido</span>'}<button type="button" class="lnk" data-act="preopen">${ps?"editar":"preencher"}</button></div>`;
+  // S9: faixa enxuta (letra, nome, tempo, séries e progresso); personal, pré-treino e limpar no "⋯"
+  const ps=preSummary(s.pre);
+  h+=`<div class="card strip"><div class="srow"><div class="letter sm">${esc(s.ficha)}</div><div class="sinfo"><b>${esc(s.nome)}</b>
+      <span class="s"><span class="num" id="elapsed">${fmtClock((now-s.inicio)/1000)}</span> · <span class="num">${st.done}/${st.plan}</span> séries${s.personal?" · com personal":""}${ps?" · pré-treino ✓":""}</span></div>
+      <button type="button" class="more${sessMenu?" on":""}" data-act="smenu" aria-expanded="${sessMenu}" aria-label="Opções da sessão">⋯</button></div>
+    <div class="bar"><i style="width:${pct}%"></i></div>`;
+  if(sessMenu){
+    h+=`<div class="smenu"><div class="mgrid"><button type="button" class="tgl ${s.personal?"on":""}" data-act="personal" aria-pressed="${!!s.personal}">${s.personal?"✓ ":""}Com personal</button><button type="button" class="btn btn-ghost btn-sm" data-act="preopen">${ps?"Editar pré-treino":"Pré-treino"}</button><button type="button" class="btn btn-ghost btn-sm" data-act="discard">Limpar sessão</button><button type="button" class="btn btn-ghost btn-sm" data-act="smenu">Fechar</button></div></div>`;
+    h+=`<div class="muted" style="font-size:12.5px;margin-top:8px">${ps?"Pré-treino: "+ps+". ":""}Início às <span class="num">${DF_HM.format(new Date(s.inicio))}</span>. Limpar descarta a sessão em andamento (dá para desfazer logo depois).</div>`;
   }
+  if(s.data!==dayKey(now))h+=`<div class="note warn">Esta sessão começou em ${fmtDay(s.data)}. Finalize (a duração vai até a última série) ou limpe.</div>`;
   h+='</div>';
   if(preOpen)h+=preCard();
   h+=sinaisCard(s);
   s.itens.forEach((it,i)=>{h+=exCard(s,it,i);});
+  // S6: sem exercício aberto (todas as séries feitas), a pergunta do RIR da última série fica antes do Finalizar
+  const ul=openEx==null?ultimaSerie(s):null;
+  if(ul&&ul.x.rir==null&&s.itens[ul.i].plan.unidade==="rep"){
+    const al=rirAlvoDe(s,s.itens[ul.i],ul.j),tx=v=>v?(v[0]===v[1]?String(v[0]):v[0]+"–"+v[1]):"";
+    h+=`<div class="ask askprev" style="margin-top:12px"><div class="l">${esc(exName(s.itens[ul.i].ex))}, série ${ul.j+1} (${esc(setTxt(ul.x,"rep"))}): quantas reps sobravam?${al?` <span class="num">(alvo ${tx(al)})</span>`:""}</div>${rirRow(null,al,ul.i,ul.j,true)}</div>`;
+  }
   if(finishing)h+=finishCard(s,st);
   else if(conferir)h+=conferirCard(s);
   else h+=`<button type="button" class="btn" data-act="finish" style="margin-top:14px">Finalizar ${esc(s.nome)}</button>`;
@@ -2045,7 +2094,7 @@ function renderSessao(){
 
 // U8: fazer depois (vai para o fim da sessão) ou trocar só hoje (mesmo músculo principal; séries e faixa do original)
 function exMenuHtml(s,it,i,done){
-  let h='<div class="exmenu"><div class="row2">';
+  let h=`<div class="exmenu"><div class="mgrid"><button type="button" class="btn btn-ghost btn-sm" data-act="rest" data-i="${i}">Descanso ${it.plan.descanso} s</button><button type="button" class="btn btn-ghost btn-sm" data-act="chart" data-ex="${esc(it.ex)}">Gráfico</button>`;
   h+=i<s.itens.length-1?`<button type="button" class="btn btn-ghost btn-sm" data-act="exdepois" data-i="${i}">Fazer depois</button>`:"";
   h+=done?"":`<button type="button" class="btn btn-ghost btn-sm" data-act="extroca" data-i="${i}" aria-expanded="${exMenuTroca}">Trocar só hoje</button>`;
   h+='</div>';
@@ -2069,6 +2118,8 @@ function esqCard(s,e){
     :`<button type="button" class="btn" data-act="discard" style="margin-top:12px">Limpar a sessão</button>`}
     <button type="button" class="btn btn-ghost btn-sm" data-act="esqcontinuar" style="margin-top:8px">Continuar treinando</button></div>`;
 }
+// S6: série marcada mais recente da sessão (para perguntar o RIR depois que o cartão dela fechou)
+function ultimaSerie(s){let o=null;s.itens.forEach((it,i)=>it.series.forEach((x,j)=>{if(x.ts&&(!o||x.ts>=o.x.ts))o={i,j,x};}));return o;}
 function exCard(s,it,i){
   const g=grOf(it.ex),p=it.plan,done=it.series.filter(x=>x.ts).length,complete=done>=p.series,open=openEx===i;
   const cl=(X[it.ex]?" · classe "+X[it.ex].classe:"")+(it.troca?" · troca de hoje":""),anc=isAnchor(fichaBy(s.ficha),it.ex)?" · âncora":"";
@@ -2076,7 +2127,7 @@ function exCard(s,it,i){
     <button type="button" class="exhead" data-act="toggle" data-i="${i}" aria-expanded="${open}">
       <span class="n num">${complete?"✓":i+1}</span>
       <span><span class="nm" style="display:block">${esc(exName(it.ex))}</span><span class="gr"><i class="dot" style="background:${g.cor}"></i>${esc(g.nome)}${cl}${anc}</span></span>
-      <span class="pr">${prescHtml(p)}<span class="c num">${done}/${it.series.length} · ${p.descanso} s</span></span>
+      <span class="pr">${prescHtml(p)}<span class="pips" role="img" aria-label="${done} de ${it.series.length} ${it.series.length===1?"série":"séries"} feitas">${it.series.map(x=>`<i${x.ts?' class="on"':""}></i>`).join("")}</span></span>
     </button>`;
   if(open){
     const lp=lastPerformance(it.ex,db.sessoes,s.id),unit=p.unidade==="s"?"seg":"reps",cls=classOf(it.ex);
@@ -2086,7 +2137,7 @@ function exCard(s,it,i){
     // S3: um ⓘ só por exercício (RIR-alvo, sinal de progressão e como registrar)
     const ra=rirAlvoCurto(s,it),pg=progressCurto(progressSignal(it.ex,db.sessoes,cls));
     const ult=lp?`<p>${fmtDay(lp.data)}, Treino ${esc(lp.ficha)}: <span class="num">${lp.sets.map(x=>setTxt(x,p.unidade)+(x.rir!=null?" R"+x.rir:"")).join(" · ")}</span></p>`:"<p>Primeira vez registrada deste exercício.</p>";
-    const ajuda="<h4>Última vez</h4>"+ult+(pl?`<p>${pl}</p>`:"")+(ra?"<h4>RIR-alvo</h4>"+ra.help:"")+(pg?"<h4>Sinal de progressão</h4>"+pg.help:"")+`<h4>Como registrar</h4><p><b>Campos vazios</b> usam o valor sugerido (em cinza: a série anterior desta sessão ou a da última vez). Concluída assim, a série fica com ≈.</p><p><b>− / +</b> mudam a carga em ${fmtKg(pKg)} kg e ${p.unidade==="s"?"os segundos em "+pR+" s":"as reps em 1"}; segurar repete. Tocar no número abre o teclado.</p>${p.unidade==="rep"?"<p><b>RIR</b> = repetições que ainda sobravam (0 = falha). Ele é perguntado logo depois de concluir a série; a borda tracejada marca o RIR-alvo.</p>":""}<p>Tocar numa <b>série feita</b> abre para corrigir carga, ${p.unidade==="s"?"segundos":"reps e RIR"} ou desmarcar.</p><p><b>Mais ▾</b>: fazer depois ou trocar só hoje (máquina ocupada).</p>`;
+    const ajuda="<h4>Última vez</h4>"+ult+(pl?`<p>${pl}</p>`:"")+(ra?"<h4>RIR-alvo</h4>"+ra.help:"")+(pg?"<h4>Sinal de progressão</h4>"+pg.help:"")+`<h4>Como registrar</h4><p><b>Campos vazios</b> usam o valor sugerido (em cinza: a série anterior desta sessão ou a da última vez). Concluída assim, a série fica com ≈.</p><p><b>− / +</b> mudam a carga em ${fmtKg(pKg)} kg e ${p.unidade==="s"?"os segundos em "+pR+" s":"as reps em 1"}; segurar repete. Tocar no número abre o teclado.</p>${p.unidade==="rep"?"<p><b>RIR</b> = repetições que ainda sobravam (0 = falha). Ele é perguntado logo depois de concluir a série; a borda tracejada marca o RIR-alvo.</p>":""}<p>Tocar numa <b>série feita</b> abre para corrigir carga, ${p.unidade==="s"?"segundos":"reps e RIR"} ou desmarcar.</p><p><b>⋯</b> (no fim do cartão): descanso manual, gráfico, fazer depois ou trocar só hoje (máquina ocupada).</p>`;
     const chips=[lp?`Última <b class="num">${setTxt(lp.sets[0],p.unidade)}</b>`:"Primeira vez",ra&&ra.txt].filter(Boolean).map(t=>`<span class="chip2">${t}</span>`).join("")+(pg?`<span class="chip2${pg.warn?" warn":""}">${pg.txt}</span>`:"");
     h+=`<div class="exinfo"><div class="chips2">${chips}</div>${hlp(exName(it.ex),ajuda)}</div>`;
     if(ss.queda||ss.falha)h+='<div class="ralvo warn">⚠ ver Sinais de hoje, no topo</div>';
@@ -2094,6 +2145,12 @@ function exCard(s,it,i){
     let lastJ=-1;it.series.forEach((y,k)=>{if(y.ts&&(lastJ<0||y.ts>=it.series[lastJ].ts))lastJ=k;});
     const rirTx=v=>v===RIR_MAX?RIR_MAX+"+":String(v),alvoTx=v=>v?(v[0]===v[1]?String(v[0]):v[0]+"–"+v[1]):"";
     const sugTx=sg=>(sg.kg!=null?fmtKg(sg.kg)+(p.unidade==="s"?" kg · ":" × "):"")+(sg.reps!=null?fmtN(sg.reps)+(p.unidade==="s"?" s":""):rangeTxt(p)+(p.unidade==="s"?" s":""));
+    // S6: a série mais recente da sessão é de outro exercício (o anterior fechou) e ficou sem RIR → pergunta aqui
+    const ul=ultimaSerie(s);
+    if(ul&&ul.i!==i&&ul.x.rir==null&&s.itens[ul.i].plan.unidade==="rep"){
+      const al=rirAlvoDe(s,s.itens[ul.i],ul.j);
+      h+=`<div class="ask askprev"><div class="l">${esc(exName(s.itens[ul.i].ex))}, série ${ul.j+1} (${esc(setTxt(ul.x,"rep"))}): quantas reps sobravam?${al?` <span class="num">(alvo ${alvoTx(al)})</span>`:""}</div>${rirRow(null,al,ul.i,ul.j,true)}</div>`;
+    }
     h+='<div class="sets u2">';
     it.series.forEach((x,j)=>{
       const sg=suggestSet(it,j,lp),key=i+"/"+j;
@@ -2122,7 +2179,8 @@ function exCard(s,it,i){
         h+=`<div class="fset"><span class="k num">${j+1}</span><span>${sg.kg!=null||sg.reps!=null?"sugerido ":""}<span class="num">${sugTx(sg)}</span></span></div>`;
       }
     });
-    h+=`</div><div class="exfoot"><button type="button" data-act="addset" data-i="${i}">+ série</button><button type="button" data-act="rest" data-i="${i}">Descanso ${p.descanso} s</button><button type="button" data-act="chart" data-ex="${esc(it.ex)}">Gráfico</button><button type="button" data-act="exmenu" data-i="${i}" aria-expanded="${exMenu===i}">Mais ${exMenu===i?"▴":"▾"}</button></div>`;
+    // S5: rodapé enxuto — "+ série" como link e o resto no "⋯"
+    h+=`</div><div class="exfoot2"><button type="button" class="lnk" data-act="addset" data-i="${i}">+ série</button><button type="button" class="more${exMenu===i?" on":""}" data-act="exmenu" data-i="${i}" aria-expanded="${exMenu===i}" aria-label="Mais ações do exercício">⋯</button></div>`;
     if(it.troca)h+=`<div class="note">No lugar de ${esc(exName(it.troca.de))}, só nesta sessão. A ficha não muda.</div>`;
     if(exMenu===i)h+=exMenuHtml(s,it,i,done);
     h+='</div>';
@@ -2371,30 +2429,20 @@ function renderRest(){
   const over=rs.left<=0;
   bar.classList.toggle("over",over);
   $("#restTm").textContent=over?"+"+fmtClock(rs.over):fmtClock(rs.left);
-  // U4: exercício concluído → a barra já diz qual é o próximo
-  const itR=db.ativa.itens[r.i]||{series:[],plan:{}},comp=itR.series.filter(x=>x.ts).length>=itR.plan.series,nx=comp?nextOpenEx(db.ativa.itens,r.i):null;
-  const oque=!comp?exName(itR.ex||""):nx!=null?"Próximo: "+exName(db.ativa.itens[nx].ex)+" · "+db.ativa.itens[nx].plan.series+"×"+rangeTxt(db.ativa.itens[nx].plan):"todas as séries feitas";
-  $("#restLbl").textContent=(over?"Além do descanso · ":"Descanso · ")+oque+(restOpen?"":" · detalhes ▴");
-  $("#restProg").style.width=Math.max(0,Math.min(100,100-rs.left/r.total*100))+"%";
+  // U4/S6: exercício concluído → "Próximo: …"; senão, o exercício e a série que vem
+  const itR=db.ativa.itens[r.i]||{series:[],plan:{}},comp=itR.series.filter(x=>x.ts).length>=itR.plan.series,nx=comp?nextOpenEx(db.ativa.itens,r.i):null,ns=itR.series.findIndex(x=>!x.ts);
+  const oque=!comp?exName(itR.ex||"")+(ns>=0?" · série "+(ns+1):""):nx!=null?"Próximo: "+exName(db.ativa.itens[nx].ex)+" · "+db.ativa.itens[nx].plan.series+"×"+rangeTxt(db.ativa.itens[nx].plan):"todas as séries feitas";
+  $("#restLbl").textContent=(over?"Além do descanso":"Descanso")+(restOpen?"":" · detalhes ▴");
+  $("#restNx").textContent=oque;
+  $("#restRing").style.setProperty("--p",Math.max(0,Math.min(100,100-rs.left/r.total*100)).toFixed(1));
   $("#restInfo").setAttribute("aria-expanded",String(restOpen));
-  restRirSync(r,over);
   const pn=$("#restPanel");pn.hidden=!restOpen;
   document.body.classList.toggle("restopen",restOpen);   // com o painel aberto, o toast sobe para o topo
   document.body.classList.add("resting");
   // U5: altura real da barra (com pergunta do RIR e painel) → espaço no fim da página; medida depois de abrir/fechar o painel
   const rh=bar.offsetHeight+"px";if(rh!==_restH){_restH=rh;document.documentElement.style.setProperty("--rest-h",rh);}
 }
-// U2: enquanto o descanso corre, pergunta o RIR da série que o abriu (só reps; some com o RIR dado ou o descanso no fim)
-let _rqKey="",_restH="";
-function restRirSync(r,over){
-  const el=$("#restRir"),s=db.ativa,it=r&&r.j!=null&&s?s.itens[r.i]:null,x=it?it.series[r.j]:null;
-  const want=!!(x&&x.ts&&x.rir==null&&it.plan.unidade==="rep"&&!over&&openEx!==r.i);   // S1: com o cartão aberto, a pergunta fica na própria série
-  const key=want?r.i+"/"+r.j:"";
-  if(key===_rqKey&&el.hidden===!want)return;  // a barra redesenha a cada 500 ms: só refaz quando muda
-  _rqKey=key;el.hidden=!want;
-  el.innerHTML=want?`<div class="lb">RIR da série <span class="num">${r.j+1}</span> · ${esc(exName(it.ex))}?</div>`+rirRow(null,rirAlvoDe(s,it,r.j),r.i,r.j,true):"";
-}
-$("#restRir").onclick=e=>{const b=e.target.closest("[data-act=rir]");if(b)setRir(+b.dataset.i,+b.dataset.j,+b.dataset.k);};
+let _restH="";
 // D2: painel do descanso — próxima série e alvo, última vez, PR e dicas pelo RIR da série que abriu o descanso
 function renderRestPanel(){
   const s=db.ativa,r=s&&s.rest;if(!r)return;
