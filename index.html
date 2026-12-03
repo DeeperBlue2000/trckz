@@ -164,9 +164,9 @@ body.txtg .rirs{gap:4px}
 .set input,.set select{width:100%;min-height:48px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel-2);text-align:center;font-family:"IBM Plex Mono",monospace;font-size:16px;padding:0 4px}
 .sets.u2 .set input{font-size:19px;font-weight:600}   /* U10: carga e reps maiores na sessão */
 /* U10: "?" abre a ajuda (padrão do Control); a explicação sai da linha */
-.hlp{flex:none;width:20px;height:20px;min-height:0;margin:-14px -14px -14px 0;padding:14px;box-sizing:content-box;border:0;background:transparent;color:#8A93A0;font-size:13px;font-weight:700;line-height:20px;vertical-align:middle}
-.hlp::before{content:"i";display:block;width:20px;height:20px;border-radius:50%;border:1.3px solid #5A6370;line-height:18px;text-align:center;font-style:italic;font-family:Georgia,"Times New Roman",serif}   /* S3: ⓘ discreto */
-.hlp{font-size:0}.hlp::before{font-size:12px}
+.hlp{flex:none;width:15px;height:15px;min-height:0;margin:-16.5px -16.5px -16.5px 0;padding:16.5px;box-sizing:content-box;border:0;background:transparent;color:#8A93A0;font-size:13px;font-weight:700;line-height:20px;vertical-align:middle}
+.hlp::before{content:"i";display:block;width:15px;height:15px;box-sizing:border-box;border-radius:50%;border:1px solid #5A6370;line-height:13px;text-align:center;font-style:italic;font-family:Georgia,"Times New Roman",serif}   /* S3: ⓘ discreto */
+.hlp{font-size:0}.hlp::before{font-size:10px}   /* v2.00: desenho de 15 px (toque continua 48 px) */
 .hlp:active::before{border-color:var(--act-soft);color:var(--act-soft)}
 .helpbody h4{margin:14px 0 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.helpbody h4:first-child{margin-top:0}
 .exinfo .nw{white-space:nowrap}
@@ -472,7 +472,7 @@ body.restopen .toast,body.resting .toast{bottom:auto;top:calc(60px + env(safe-ar
     <h2>Apagar</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v1.99</div>
+  <div class="foot" id="verFooter">Tracker · v2.00</div>
 </section>
 </main>
 
@@ -1658,7 +1658,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="1.99";
+const APP_VERSION="2.00";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
