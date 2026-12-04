@@ -686,20 +686,20 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
 // E1: abertura curta só no app instalado (continua a tela do sistema com o mesmo fundo do ícone)
 (function(){try{if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone))return;const s=document.getElementById("splash");s.hidden=false;
   // v2.60: na 1ª abertura do dia o ícone (em SVG, igual ao PNG) se monta: as metades do T abrem e encaixam,
-  // os arcos se redesenham e um brilho fecha (~1,6 s; toque pula).
+  // os arcos se redesenham e um brilho fecha (~3,5 s desde a v2.63; toque pula).
   // 132 px: no S23 a tela do sistema mostra o ícone perto disso (240 px deu salto, v2.61). tracker_abertura = "dia|ABR":
   // mudar ABR quando a animação mudar faz a próxima abertura animar de novo, mesmo que já tenha animado hoje. Animações desligadas (M0) → abertura parada de antes.
   let rm=matchMedia("(prefers-reduced-motion: reduce)").matches,anim=false;
-  try{rm=rm||localStorage.getItem("tracker_mov")==="r";const ABR="2",hoje=new Date().toDateString()+"|"+ABR;
+  try{rm=rm||localStorage.getItem("tracker_mov")==="r";const ABR="3",hoje=new Date().toDateString()+"|"+ABR;
     anim=!rm&&!!s.animate&&localStorage.getItem("tracker_abertura")!==hoje;if(anim)localStorage.setItem("tracker_abertura",hoje);}catch(e){}
   let saiu=false,an=[];
   const sair=()=>{if(saiu)return;saiu=true;an.forEach(a=>{try{a.finish();}catch(e){}});if(rm){s.remove();return;}s.classList.add("out");setTimeout(()=>s.remove(),260);};
   const montar=()=>{const q=c=>s.querySelector(c),E="cubic-bezier(.2,.7,.2,1)",M="cubic-bezier(.34,1.56,.64,1)";
-    [[q(".sae"),-1],[q(".sad"),1]].forEach(([el,x])=>an.push(el.animate([{transform:"translate(0,0)"},{transform:`translate(${x*28}px,8px)`,offset:.35,easing:M},{transform:"translate(0,0)"}],{duration:900,easing:E,fill:"forwards"})));
-    s.querySelectorAll(".sarc path").forEach((p,i)=>an.push(p.animate([{strokeDashoffset:0,opacity:1},{strokeDashoffset:100,opacity:.2,offset:.3},{strokeDashoffset:100,opacity:1,offset:.42},{strokeDashoffset:0,opacity:1}],{duration:1000,delay:i*40,easing:E,fill:"forwards"})));
-    an.push(q(".sgl").animate([{opacity:0},{opacity:0,offset:.62},{opacity:.7,offset:.78},{opacity:0}],{duration:1300,fill:"forwards"}));
-    an.push(q("svg").animate([{transform:"scale(1)"},{transform:"scale(1)",offset:.75},{transform:"scale(1.04)"}],{duration:1600,easing:E,fill:"forwards"}));
-    setTimeout(sair,1350);};
+    [[q(".sae"),-1],[q(".sad"),1]].forEach(([el,x])=>an.push(el.animate([{transform:"translate(0,0)"},{transform:`translate(${x*28}px,8px)`,offset:.35,easing:M},{transform:"translate(0,0)"}],{duration:2000,easing:E,fill:"forwards"})));
+    s.querySelectorAll(".sarc path").forEach((p,i)=>an.push(p.animate([{strokeDashoffset:0,opacity:1},{strokeDashoffset:100,opacity:.2,offset:.3},{strokeDashoffset:100,opacity:1,offset:.42},{strokeDashoffset:0,opacity:1}],{duration:2200,delay:i*90,easing:E,fill:"forwards"})));
+    an.push(q(".sgl").animate([{opacity:0},{opacity:0,offset:.62},{opacity:.7,offset:.78},{opacity:0}],{duration:2900,fill:"forwards"}));
+    an.push(q("svg").animate([{transform:"scale(1)"},{transform:"scale(1)",offset:.75},{transform:"scale(1.04)"}],{duration:3500,easing:E,fill:"forwards"}));
+    setTimeout(sair,3250);};
   if(anim)s.addEventListener("pointerdown",sair);
   addEventListener("load",()=>{if(anim){try{montar();}catch(e){sair();}}else setTimeout(sair,rm?0:220);});}catch(e){}})();
 </script>
@@ -779,7 +779,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.62</div>
+  <div class="foot" id="verFooter">Tracker · v2.63</div>
 </section>
 </main>
 
@@ -2138,7 +2138,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.62";
+const APP_VERSION="2.63";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
