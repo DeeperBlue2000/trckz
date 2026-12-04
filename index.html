@@ -779,7 +779,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.64</div>
+  <div class="foot" id="verFooter">Tracker · v2.65</div>
 </section>
 </main>
 
@@ -2138,7 +2138,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.64";
+const APP_VERSION="2.65";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -2934,6 +2934,7 @@ const _prSets=new Set();
 // quadro, então nada pula (vale também com animações reduzidas); (2) um movimento só — rolagem e tamanhos na mesma curva,
 // quadro a quadro. Um toque novo durante a transição a termina na hora (nada bloqueia o toque).
 let _e1=false,_trans=null;
+const TRANS_SERIE=450,TRANS_EX=550;   // ms — v2.65: mais lentas a pedido (eram 280 e 340); nada bloqueia o toque, então não atrasam o registro
 const EASE_OUT=p=>1-Math.pow(1-p,3),EASE_IO=p=>p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
 function transTween(ms,fn,ease){
   return new Promise(res=>{let done=false;const t0=performance.now(),E=ease||EASE_OUT;
@@ -2962,7 +2963,7 @@ function transDepois(o){
     const cima=(row||a).getBoundingClientRect().top-topoLivre(),d=Math.min(a.getBoundingClientRect().bottom-baseLivre(),cima);
     const s0=window.scrollY,s1=s0+Math.max(0,d);
     if(!movOn()){window.scrollTo(0,s1);return;}
-    const T=280;
+    const T=TRANS_SERIE;
     anima(row,[{opacity:0,transform:"translateY(26px)"},{opacity:1,transform:"none"}],{duration:T});
     anima(ask,[{opacity:0,transform:"translateY(18px)"},{opacity:1,transform:"none"}],{duration:T,delay:40,fill:"backwards"});
     const cap=a.querySelector(".bigrest");
@@ -2988,7 +2989,7 @@ function transDepois(o){
   set(1);const s1=destino();set(0);
   window.scrollTo(0,window.scrollY+(nh.getBoundingClientRect().top-o.top));          // âncora: o próximo cartão fica onde estava
   const s0=window.scrollY;
-  transTween(340,p=>{set(p);window.scrollTo(0,s0+(s1-s0)*p);if(p>=1)limpa();},EASE_IO);
+  transTween(TRANS_EX,p=>{set(p);window.scrollTo(0,s0+(s1-s0)*p);if(p>=1)limpa();},EASE_IO);
 }
 $("#treinoBox").addEventListener("pointerdown",transFim,true);   // tocar durante a transição leva direto ao fim
 // S2: leva o cartão do exercício aberto para o topo, mas sempre com o "✓ Concluir" acima da barra de descanso
