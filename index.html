@@ -33,7 +33,7 @@ header h1{font-size:var(--fs-5);margin:0;font-weight:700;display:flex;align-item
 header .hlogo{width:26px;height:26px;border-radius:var(--r-xs);flex:none}
 #splash{position:fixed;inset:0;z-index:200;background:#0A0C15;display:grid;place-items:center;transition:opacity .25s ease}
 #splash[hidden]{display:none}
-#splash svg{width:240px;height:240px;display:block}
+#splash svg{width:132px;height:132px;display:block}
 #splash.out{opacity:0}
 /* U11: ponto de estado da nuvem (verde = salvo · âmbar = pendente · cinza = só neste aparelho); toque abre Dados › Sincronização */
 .hdot{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;margin:-15px -14px -15px -10px;border:0;background:transparent;padding:0}
@@ -687,9 +687,10 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
 (function(){try{if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone))return;const s=document.getElementById("splash");s.hidden=false;
   // v2.60: na 1ª abertura do dia o ícone (em SVG, igual ao PNG) se monta: as metades do T abrem e encaixam,
   // os arcos se redesenham e um brilho fecha (~1,6 s; toque pula).
-  // v2.61: 240 px = tamanho em que o Android 12+ mostra o ícone maskable na tela do sistema (512 → 240 dp), para não haver salto. Animações desligadas (M0) → abertura parada de antes.
+  // 132 px: no S23 a tela do sistema mostra o ícone perto disso (240 px deu salto, v2.61). tracker_abertura = "dia|ABR":
+  // mudar ABR quando a animação mudar faz a próxima abertura animar de novo, mesmo que já tenha animado hoje. Animações desligadas (M0) → abertura parada de antes.
   let rm=matchMedia("(prefers-reduced-motion: reduce)").matches,anim=false;
-  try{rm=rm||localStorage.getItem("tracker_mov")==="r";const hoje=new Date().toDateString();
+  try{rm=rm||localStorage.getItem("tracker_mov")==="r";const ABR="2",hoje=new Date().toDateString()+"|"+ABR;
     anim=!rm&&!!s.animate&&localStorage.getItem("tracker_abertura")!==hoje;if(anim)localStorage.setItem("tracker_abertura",hoje);}catch(e){}
   let saiu=false,an=[];
   const sair=()=>{if(saiu)return;saiu=true;an.forEach(a=>{try{a.finish();}catch(e){}});if(rm){s.remove();return;}s.classList.add("out");setTimeout(()=>s.remove(),260);};
@@ -778,7 +779,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.61</div>
+  <div class="foot" id="verFooter">Tracker · v2.62</div>
 </section>
 </main>
 
@@ -2137,7 +2138,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.61";
+const APP_VERSION="2.62";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
