@@ -33,7 +33,7 @@ header h1{font-size:var(--fs-5);margin:0;font-weight:700;display:flex;align-item
 header .hlogo{width:26px;height:26px;border-radius:var(--r-xs);flex:none}
 #splash{position:fixed;inset:0;z-index:200;background:#0A0C15;display:grid;place-items:center;transition:opacity .25s ease}
 #splash[hidden]{display:none}
-#splash img{width:132px;height:132px;border-radius:var(--r)}
+#splash svg{width:132px;height:132px;display:block}
 #splash.out{opacity:0}
 /* U11: ponto de estado da nuvem (verde = salvo · âmbar = pendente · cinza = só neste aparelho); toque abre Dados › Sincronização */
 .hdot{flex:none;display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;margin:-15px -14px -15px -10px;border:0;background:transparent;padding:0}
@@ -676,12 +676,30 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
 </script>
 </head>
 <body>
-<div id="splash" hidden aria-hidden="true"><img src="icons/icon-512.png" alt=""></div>
+<div id="splash" hidden aria-hidden="true"><svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs><filter id="splGl" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter></defs>
+  <g class="sgl" opacity="0" filter="url(#splGl)" fill="#6FA8FF" stroke="#6FA8FF"><path fill="none" stroke-width="32" d="M157.4 134.9A142 142 0 0 1 354.6 134.9M115.7 259.2A142 142 0 0 0 187.2 361.2M396.3 259.2A142 142 0 0 1 324.8 361.2"/><path stroke="none" d="M117 147L237 218Q248 225 248 238L248 417L205 386L205 286L105 223L105 159Q105 142 117 147ZM395 147L275 218Q264 225 264 238L264 417L307 386L307 286L407 223L407 159Q407 142 395 147Z"/></g>
+  <g class="sarc" fill="none" stroke="#6FA8FF" stroke-width="32"><path pathLength="100" stroke-dasharray="100 100" d="M256 95A142 142 0 0 0 157.4 134.9"/><path pathLength="100" stroke-dasharray="100 100" d="M256 95A142 142 0 0 1 354.6 134.9"/><path pathLength="100" stroke-dasharray="100 100" d="M187.2 361.2A142 142 0 0 1 115.7 259.2"/><path pathLength="100" stroke-dasharray="100 100" d="M324.8 361.2A142 142 0 0 0 396.3 259.2"/></g>
+  <g fill="#6FA8FF" stroke="#0A0C15" stroke-width="16" stroke-linejoin="round" paint-order="stroke"><path class="sae" d="M117 147L237 218Q248 225 248 238L248 417L205 386L205 286L105 223L105 159Q105 142 117 147Z"/><path class="sad" d="M395 147L275 218Q264 225 264 238L264 417L307 386L307 286L407 223L407 159Q407 142 395 147Z"/></g>
+</svg></div>
 <script>
 // E1: abertura curta só no app instalado (continua a tela do sistema com o mesmo fundo do ícone)
 (function(){try{if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone))return;const s=document.getElementById("splash");s.hidden=false;
-  const rm=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  addEventListener("load",()=>setTimeout(()=>{if(rm){s.remove();return;}s.classList.add("out");setTimeout(()=>s.remove(),260);},rm?0:220));}catch(e){}})();
+  // v2.60: na 1ª abertura do dia o ícone (em SVG, igual ao PNG) se monta: as metades do T abrem e encaixam,
+  // os arcos se redesenham e um brilho fecha (~0,95 s; toque pula). Animações desligadas (M0) → abertura parada de antes.
+  let rm=matchMedia("(prefers-reduced-motion: reduce)").matches,anim=false;
+  try{rm=rm||localStorage.getItem("tracker_mov")==="r";const hoje=new Date().toDateString();
+    anim=!rm&&!!s.animate&&localStorage.getItem("tracker_abertura")!==hoje;if(anim)localStorage.setItem("tracker_abertura",hoje);}catch(e){}
+  let saiu=false,an=[];
+  const sair=()=>{if(saiu)return;saiu=true;an.forEach(a=>{try{a.finish();}catch(e){}});if(rm){s.remove();return;}s.classList.add("out");setTimeout(()=>s.remove(),260);};
+  const montar=()=>{const q=c=>s.querySelector(c),E="cubic-bezier(.2,.7,.2,1)",M="cubic-bezier(.34,1.56,.64,1)";
+    [[q(".sae"),-1],[q(".sad"),1]].forEach(([el,x])=>an.push(el.animate([{transform:"translate(0,0)"},{transform:`translate(${x*18}px,6px)`,offset:.37,easing:M},{transform:"translate(0,0)"}],{duration:480,easing:E,fill:"forwards"})));
+    s.querySelectorAll(".sarc path").forEach((p,i)=>an.push(p.animate([{strokeDashoffset:0,opacity:1},{strokeDashoffset:100,opacity:.2,offset:.3},{strokeDashoffset:100,opacity:1,offset:.42},{strokeDashoffset:0,opacity:1}],{duration:560,delay:i*25,easing:E,fill:"forwards"})));
+    an.push(q(".sgl").animate([{opacity:0},{opacity:0,offset:.62},{opacity:.65,offset:.78},{opacity:0}],{duration:700,fill:"forwards"}));
+    an.push(q("svg").animate([{transform:"scale(1)"},{transform:"scale(1)",offset:.75},{transform:"scale(1.04)"}],{duration:950,easing:E,fill:"forwards"}));
+    setTimeout(sair,700);};
+  if(anim)s.addEventListener("pointerdown",sair);
+  addEventListener("load",()=>{if(anim){try{montar();}catch(e){sair();}}else setTimeout(sair,rm?0:220);});}catch(e){}})();
 </script>
 <header><div class="hrow"><h1 id="hdrTitle"><img class="hlogo" src="icons/icon-192.png" alt="" width="26" height="26">Tracker</h1><div class="hr"><div class="sub" id="hdrSub">treino</div><button type="button" class="hdot" id="hdrDot" aria-label="Estado da nuvem"><i></i></button></div></div></header>
 
@@ -759,7 +777,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.54</div>
+  <div class="foot" id="verFooter">Tracker · v2.60</div>
 </section>
 </main>
 
@@ -2118,7 +2136,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.54";
+const APP_VERSION="2.60";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
