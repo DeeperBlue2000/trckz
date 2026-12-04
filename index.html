@@ -514,6 +514,14 @@ a{color:var(--act-soft)}
 /* L14 (v2.53): foco visível no teclado (campos já mostram a borda azul ao focar) */
 :where(button,a,select,summary,[tabindex]):focus-visible{outline:2px solid var(--act);outline-offset:2px}
 .hlp:focus-visible{outline-offset:-14px}
+/* v2.54: cópias automáticas */
+.snaps{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.snaps .sh{font-size:var(--fs-3);font-weight:600;margin-bottom:6px}
+.snap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.snap .t{display:flex;flex-direction:column;min-width:0;font-size:var(--fs-3)}
+.snap .t .muted{font-size:var(--fs-2)}
+.snap .btn{width:auto;flex:none;padding:0 14px}
+.snap .ok{flex:none;font-size:var(--fs-2)}
 .card.slim{padding:6px 16px}
 .startbtn{margin-top:14px}
 .startbar{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));z-index:29;padding:0 10px 8px}
@@ -699,6 +707,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     </div>
     <input type="file" id="fileImport" accept="application/json,.json,.txt,text/csv,.csv" style="display:none">
     <div class="note" id="dataInfo"></div>
+    <div id="snapBox"></div>
     <div class="note" data-ajuda="Importar" data-curto="Importar aceita o backup do Tracker, o do app antigo (v4.1) e o CSV do personal.">Importar aceita o backup do Tracker (substitui os dados deste aparelho) ou o backup JSON do app antigo, <b>Tracker v4.1</b> (acrescenta as sessões antigas; exercícios que saíram das fichas ficam como "arquivados"). Também aceita o <b>CSV do histórico do personal</b> (<span class="num">davir_historico_*.csv</span>): acrescenta os treinos, sem horários nem PSE da sessão; dias que já têm treino aqui ficam de fora.</div>
     <div class="note" id="v41Info"></div>
     <div class="note" id="davInfo"></div>
@@ -750,7 +759,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.53</div>
+  <div class="foot" id="verFooter">Tracker · v2.54</div>
 </section>
 </main>
 
@@ -2109,7 +2118,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.53";
+const APP_VERSION="2.54";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -2193,12 +2202,22 @@ function save(){
   const now=Date.now();if(now-lastSnap>120000){lastSnap=now;pushSnap();}
   syncDirty();
 }
+// Cópias automáticas (3 slots). v2.54: a cópia com mais treinos finalizados fica protegida enquanto o estado atual
+// tiver menos treinos do que ela — assim um "apagar tudo" ou um banco zerado não apaga também a última cópia boa.
+const nFin=d=>((d&&d.sessoes)||[]).filter(s=>s&&s.fim).length;
+function snapInfo(){
+  let meta=[];try{meta=JSON.parse(localStorage.getItem(SNAP_META)||"[]");}catch(e){}
+  return [0,1,2].map(s=>{const m=meta.find(x=>x.slot===s)||{};let raw=null;try{raw=localStorage.getItem(SNAP_KEY+s);}catch(e){}
+    let n=m.n;if(raw&&n==null){try{n=nFin(JSON.parse(raw));}catch(e){n=-1;}}
+    return {slot:s,ts:m.ts||0,n:raw?(n==null?-1:n):-1,raw};});
+}
 function pushSnap(){
   try{
-    const meta=JSON.parse(localStorage.getItem(SNAP_META)||"[]");
-    const idx=(meta.length?(meta[meta.length-1].slot+1):0)%3;
+    const info=snapInfo(),nCur=nFin(db),maxN=Math.max(...info.map(i=>i.n));
+    const prot=nCur<maxN?info.filter(i=>i.n===maxN).sort((a,b)=>b.ts-a.ts)[0].slot:-1;
+    const idx=info.filter(i=>i.slot!==prot).sort((a,b)=>a.ts-b.ts)[0].slot;
     localStorage.setItem(SNAP_KEY+idx,JSON.stringify(db));
-    meta.push({slot:idx,ts:Date.now()});while(meta.length>3)meta.shift();
+    const meta=info.filter(i=>i.raw&&i.slot!==idx).map(i=>({slot:i.slot,ts:i.ts,n:i.n})).concat([{slot:idx,ts:Date.now(),n:nCur}]).sort((a,b)=>a.ts-b.ts);
     localStorage.setItem(SNAP_META,JSON.stringify(meta));
   }catch(e){}
 }
@@ -3829,9 +3848,40 @@ function renderDados(){
   const di=db.settings.importDavir;
   $("#davInfo").innerHTML=di?`Última importação do CSV do personal (${fmtDay(dayKey(di.ts))}): <span class="num">${di.novas}</span> treinos, <span class="num">${di.series}</span> séries${di.repetidas?` · <span class="num">${di.repetidas}</span> já estavam aqui`:""}${di.mesmoDia?` · <span class="num">${di.mesmoDia}</span> em dias que já tinham treino (fora)`:""}${di.dup?` · <span class="num">${di.dup}</span> salvamentos repetidos descartados`:""}${di.rirConflito?` · <span class="num">${di.rirConflito}</span> RIR 0 com PSE ≤ 8 tratados como vazios`:""}${di.repsFora?` · <span class="num">${di.repsFora}</span> reps fora do plausível apagadas`:""}${di.arquivados?` · <span class="num">${di.arquivados}</span> exercícios arquivados`:""}.`:"";
   $("#fichasInfo").textContent="Fichas "+LETRAS.join(", ")+" · vigentes desde "+(FD.vigente_desde?fmtDay(FD.vigente_desde)+"/"+FD.vigente_desde.slice(0,4):"—")+" · âncoras: "+FICHAS.map(f=>f.letra+" "+exName(f.ancora)).join(" · ");
-  renderFracTab();renderPapel();renderCalib();renderSync();
+  renderFracTab();renderPapel();renderCalib();renderSync();renderSnaps();
   $("#verFooter").textContent="Tracker · v"+APP_VERSION;
 }
+// v2.54: cópias automáticas — lista e restauração. Restaurar JUNTA os treinos da cópia aos de agora (por id; os de agora
+// ganham em conflito); com o aparelho sem treinos, as preferências da cópia também voltam. A sessão em andamento de agora fica.
+const SNAP_ANTES="tracker_snap_antes";
+function renderSnaps(){
+  const box=$("#snapBox");if(!box)return;
+  const L=snapInfo().filter(i=>i.raw).sort((a,b)=>b.ts-a.ts),nCur=nFin(db);
+  if(!L.length){box.innerHTML="";return;}
+  const quando=ts=>ts?fmtDay(dayKey(ts))+" às "+DF_HM.format(new Date(ts)):"data desconhecida";
+  box.innerHTML=`<div class="snaps"><div class="sh">Cópias automáticas deste aparelho</div>${L.map(i=>{
+    let d=null;try{d=JSON.parse(i.raw);}catch(e){}
+    const fins=d?(d.sessoes||[]).filter(s=>s&&s.fim).sort((a,b)=>b.inicio-a.inicio):[],ult=fins[0];
+    const novos=d?fins.filter(s=>!db.sessoes.some(x=>x.id===s.id)).length:0;
+    return `<div class="snap"><span class="t"><b>${quando(i.ts)}</b><span class="muted"><span class="num">${fins.length}</span> ${fins.length===1?"treino":"treinos"}${ult?" · último em "+fmtDay(ult.data):""}${d&&d.ativa?" · com sessão em andamento":""}</span></span>${novos?`<button type="button" class="btn btn-ghost btn-sm" data-snap="${i.slot}">Restaurar ${novos}</button>`:`<span class="muted ok">${fins.length?"já está aqui":"sem treinos"}</span>`}</div>`;}).join("")}
+    <div class="note">O app guarda 3 cópias enquanto você usa (a cada 2 min). Restaurar junta os treinos da cópia aos de agora; nada daqui é apagado.${nCur?"":" Com o aparelho sem treinos, as preferências da cópia também voltam."}</div></div>`;
+}
+function restaurarSnap(slot){
+  let raw=null;try{raw=localStorage.getItem(SNAP_KEY+slot);}catch(e){}
+  if(!raw)return toast("Cópia não encontrada");
+  let snap;try{snap=migrate(JSON.parse(raw));}catch(e){return toast("Não foi possível ler essa cópia");}
+  const antes=JSON.stringify(db);try{localStorage.setItem(SNAP_ANTES,antes);}catch(e){}
+  const ids=new Set(db.sessoes.map(s=>s.id)),novas=snap.sessoes.filter(s=>!ids.has(s.id));
+  if(!novas.length)return toast("Os treinos dessa cópia já estão aqui");
+  const vazio=!db.sessoes.some(s=>s.fim);
+  db.sessoes=db.sessoes.concat(novas).sort((a,b)=>a.inicio-b.inicio);
+  for(const [k,v] of Object.entries(snap.arquivados||{}))if(!db.arquivados[k])db.arquivados[k]=v;
+  if(vazio)db.settings=Object.assign({},snap.settings);
+  if(!db.ativa&&snap.ativa)db.ativa=snap.ativa;
+  save();render();
+  toast(novas.length+(novas.length===1?" treino restaurado":" treinos restaurados"),()=>{db=migrate(JSON.parse(antes));save();render();},"Desfazer",10000);
+}
+$("#v-dados").addEventListener("click",e=>{const b=e.target.closest("[data-snap]");if(b)restaurarSnap(+b.dataset.snap);});
 // R1: tabela de séries fracionadas por músculo, calculada das fichas (fracPlan)
 // P2: papel de cada ficha (define o RIR-alvo; padrão = Guia §9.3)
 function renderPapel(){
