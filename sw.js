@@ -61,3 +61,13 @@ self.addEventListener("fetch", e => {
   // ícones do app (logo do cabeçalho e abertura, v2.12): cache primeiro, para aparecerem também sem rede
   else if (url.origin === self.location.origin && /\/icons\/[^/]+\.png$/.test(url.pathname)) e.respondWith(cacheFirst(req));
 });
+
+// AU10 (v2.70): tocar na notificação do descanso traz o app de volta (a janela aberta, senão abre uma)
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  const url = (e.notification.data && e.notification.data.url) || self.registration.scope;
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    const c = cs.find(x => x.url.startsWith(self.registration.scope));
+    return c ? c.focus() : self.clients.openWindow(url);
+  }));
+});

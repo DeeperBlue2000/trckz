@@ -739,6 +739,8 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
       <button class="tgl" id="tglSom">Som</button>
       <button class="tgl" id="tglVib">Vibração</button>
     </div>
+    <button class="tgl" id="tglNotif" style="width:100%;margin-top:8px">Aviso no relógio</button>
+    <div class="note" id="notifNota"></div>
     <div class="vlab">Volume do som</div>
     <div class="seg" id="segVol" role="group" aria-label="Volume do som"><button type="button" data-v="b">Baixo</button><button type="button" data-v="m">Médio</button><button type="button" data-v="a">Alto</button></div>
     <div class="note" data-ajuda="Som e vibração" data-curto="No fim do descanso; a vibração também marca cada série e os recordes.">Som: fim do descanso (tocar no volume toca um exemplo). Vibração: fim do descanso, um toque curto ao marcar cada série e um padrão diferente em PR — dá para confirmar sem olhar a tela. Com a tela bloqueada o celular pode atrasar o aviso; durante a sessão o app tenta manter a tela acesa.</div>
@@ -779,7 +781,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.66</div>
+  <div class="foot" id="verFooter">Tracker · v2.70</div>
 </section>
 </main>
 
@@ -1410,6 +1412,14 @@ function restFrac(rest,now){if(!rest||!rest.end||!rest.total)return 0;return Mat
 // depois do zero o vermelho (estado) é aplicado por quem desenha. Sem passar por violeta/rosa (cores de grupo).
 const REST_ALERTA=.25;
 function restCor(f){return (+f||0)>REST_ALERTA?"#6FA8FF":"#F0B44C";}
+// AU10 (v2.70): avisos por notificação do sistema (espelhada no relógio) — um quando faltam NOTIF_ANTES s, outro no fim.
+// O de "faltam" só sai uma vez por descanso (rest.aviso5), só com o descanso ainda correndo e só se o descanso
+// for maior que o próprio aviso (descanso de 5 s não avisa antes).
+const NOTIF_ANTES=5;
+function restAvisoAntes(rest,now){
+  if(!rest||!rest.end||rest.aviso5||!(rest.total>NOTIF_ANTES))return false;
+  const ms=rest.end-now;return ms>0&&ms<=NOTIF_ANTES*1000;
+}
 // tempo decorrido desde o início do descanso (s); +15 não mexe no início
 function restDecorrido(rest,now){if(!rest||!rest.end)return 0;const ini=rest.ini!=null?rest.ini:rest.end-rest.total*1000;return Math.max(0,(now-ini)/1000);}
 // contorno da cápsula (largura w, altura h, traço s): começa no topo, no meio, e segue no sentido horário
@@ -2138,7 +2148,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.66";
+const APP_VERSION="2.70";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -2195,7 +2205,7 @@ function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=gKeyOf(it.ex);if(
 // settings.faixas: {músculo: "padrao"|"prioritario"|"manutencao"} (V2; ausente = padrão)
 // settings.papelFicha: {letra: papel} (P2; ausente = PAPEL_PADRAO) · settings.deloads: [{inicio, fim}] (P4, "AAAA-MM-DD")
 // settings.calib: {rir:[{id, ts, ex, reps, rir, extra}], tempos:{rapido, inter, lento} em h} (P5)
-function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,volume:"m",vibrar:true,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]}};}
+function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,volume:"m",vibrar:true,notif:false,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]}};}
 function migrate(r){
   if(!r||typeof r!=="object")return fresh();
   r.schemaVersion=1;
@@ -2203,7 +2213,7 @@ function migrate(r){
   if(!r.ativa||!Array.isArray(r.ativa.itens))r.ativa=null;
   if(!r.pre||typeof r.pre!=="object"||!r.pre.dor)r.pre=null;
   if(!r.arquivados||typeof r.arquivados!=="object"||Array.isArray(r.arquivados))r.arquivados={};
-  r.settings=Object.assign({som:true,volume:"m",vibrar:true,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]},r.settings||{});
+  r.settings=Object.assign({som:true,volume:"m",vibrar:true,notif:false,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]},r.settings||{});
   if(!Array.isArray(r.settings.vigencias))r.settings.vigencias=[];
   if(!r.settings.papelFicha||typeof r.settings.papelFicha!=="object")r.settings.papelFicha={};
   if(!Array.isArray(r.settings.deloads))r.settings.deloads=[];
@@ -2754,8 +2764,8 @@ function bigRestSync(big,r){
   $("#bigPrg").setAttribute("stroke-dashoffset",(100-v.f*100).toFixed(2));
   $("#bigTm").textContent=v.tm;$("#bigLb").innerHTML=v.el;
 }
-function restPlus15(){const r=db.ativa&&db.ativa.rest;if(!r)return;const now=Date.now();if(r.end<now){r.total+=Math.ceil((now-r.end)/1000);r.end=now;}r.end+=15000;r.total+=15;r.avisado=false;save();renderRest();}
-function restSkip(){if(!db.ativa)return;db.ativa.rest=null;save();if($("#bigRest"))renderTreino();renderRest();}
+function restPlus15(){const r=db.ativa&&db.ativa.rest;if(!r)return;const now=Date.now();if(r.end<now){r.total+=Math.ceil((now-r.end)/1000);r.end=now;}r.end+=15000;r.total+=15;r.avisado=false;r.aviso5=false;save();renderRest();notifLimpa();}
+function restSkip(){if(!db.ativa)return;db.ativa.rest=null;save();notifLimpa();if($("#bigRest"))renderTreino();renderRest();}
 // E2: mapa do corpo do exercício (papel 1 = cor do grupo; 0,5 = a mesma cor clara), com os nomes escritos ao lado
 const NOMES_M=()=>Object.fromEntries(Object.keys(M).map(m=>[m,M[m].nome]));
 function exMapa(ex){
@@ -3091,7 +3101,7 @@ $("#treinoBox").addEventListener("click",e=>{
   else if(a==="pse"){pseSel=+b.dataset.k;const n=$("#fNota");if(n)db.ativa.nota=n.value;renderTreino();}
   else if(a==="save")saveSession();
   else if(a==="discard"){
-    const prev=db.ativa;db.ativa=null;finishing=false;conferir=false;sessMenu=false;save();wakeOff();render();
+    const prev=db.ativa;db.ativa=null;finishing=false;conferir=false;sessMenu=false;save();wakeOff();notifLimpa();render();
     toast("Sessão descartada",()=>{db.ativa=prev;save();wakeOn();render();});
   }
 });
@@ -3128,7 +3138,7 @@ $("#treinoBox").addEventListener("keydown",e=>{
 function saveSession(){
   const s=db.ativa;const n=$("#fNota");if(n)s.nota=n.value.trim();
   s.fim=finishTime(s,Date.now());s.pse=pseSel;s.rest=null;
-  db.sessoes.push(s);db.ativa=null;finishing=false;pseSel=null;openEx=null;resumoId=s.id;restOpen=false;
+  db.sessoes.push(s);db.ativa=null;notifLimpa();finishing=false;pseSel=null;openEx=null;resumoId=s.id;restOpen=false;
   _medalNovas={sid:s.id,ids:medalhasNovas()};
   save();wakeOff();render();window.scrollTo(0,0);
   if(sessionPRs(s,db.sessoes).length)haptic("pr");
@@ -3149,12 +3159,33 @@ function beep(){
     g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(v.ganho,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);
     o.connect(g).connect(actx.destination);o.start(t+d);o.stop(t+d+.2);});}catch(e){}
 }
-// rest = {end, total (s), i (exercício), j (série que abriu o descanso), ini (quando começou), avisado}
+// U4/S6: exercício concluído → "Próximo: …"; senão, o exercício e a série que vem (também no texto da notificação, AU10)
+function restProxTxt(r){
+  const itR=db.ativa.itens[r.i]||{series:[],plan:{}},comp=itR.series.filter(x=>x.ts).length>=itR.plan.series,nx=comp?nextOpenEx(db.ativa.itens,r.i):null,ns=itR.series.findIndex(x=>!x.ts);
+  return !comp?exName(itR.ex||"")+(ns>=0?" · série "+(ns+1):""):nx!=null?"Próximo: "+exName(db.ativa.itens[nx].ex)+" · "+db.ativa.itens[nx].plan.series+"×"+rangeTxt(db.ativa.itens[nx].plan):"todas as séries feitas";
+}
+// AU10 (v2.70): notificação do sistema pelo service worker — o Android a espelha no relógio (Galaxy Watch).
+// Uma tag só: o aviso do fim substitui o de "faltam 5 s". O de 5 s é silencioso; o do fim vibra (renotify).
+const NOTIF_TAG="tracker-descanso";
+function notifOk(){return !!(db.settings.notif&&"Notification" in window&&Notification.permission==="granted"&&navigator.serviceWorker);}
+function notifRest(fim){
+  if(!notifOk()||!db.ativa||!db.ativa.rest)return;
+  const prox=restProxTxt(db.ativa.rest);
+  navigator.serviceWorker.getRegistration().then(reg=>{if(!reg)return;
+    return reg.showNotification(fim?"Descanso acabou":"Faltam "+NOTIF_ANTES+" s",{body:prox.replace(/^Próximo: /,"próximo: "),tag:NOTIF_TAG,renotify:!!fim,silent:!fim,
+      vibrate:fim?[250,120,250]:undefined,icon:"icons/icon-192.png",badge:"icons/icon-192.png",requireInteraction:false,data:{url:location.href.split("#")[0]}});
+  }).catch(()=>{});
+}
+function notifLimpa(){
+  if(!("Notification" in window)||!navigator.serviceWorker)return;
+  navigator.serviceWorker.getRegistration().then(reg=>reg&&reg.getNotifications({tag:NOTIF_TAG})).then(ns=>{(ns||[]).forEach(n=>n.close());}).catch(()=>{});
+}
+// rest = {end, total (s), i (exercício), j (série que abriu o descanso), ini (quando começou), avisado, aviso5 (AU10)}
 let restOpen=false;
 function startRest(sec,i,manual,j){
   if(!db.ativa||!sec)return;
   const now=Date.now();
-  db.ativa.rest={end:now+sec*1000,total:sec,i,j:j==null?null:j,ini:now,avisado:false};save();renderRest();
+  db.ativa.rest={end:now+sec*1000,total:sec,i,j:j==null?null:j,ini:now,avisado:false,aviso5:false};save();renderRest();notifLimpa();
   if(manual)toast("Descanso de "+sec+" s");
 }
 // L6 (v2.51): fora da aba Treino, o botão Treino do menu mostra o tempo que falta (anel fino + número com a cor de restCor);
@@ -3184,8 +3215,7 @@ function renderRest(){
   bar.classList.toggle("over",over);
   $("#restTm").textContent=over?"+"+fmtClock(rs.over):fmtClock(rs.left);
   // U4/S6: exercício concluído → "Próximo: …"; senão, o exercício e a série que vem
-  const itR=db.ativa.itens[r.i]||{series:[],plan:{}},comp=itR.series.filter(x=>x.ts).length>=itR.plan.series,nx=comp?nextOpenEx(db.ativa.itens,r.i):null,ns=itR.series.findIndex(x=>!x.ts);
-  const oque=!comp?exName(itR.ex||"")+(ns>=0?" · série "+(ns+1):""):nx!=null?"Próximo: "+exName(db.ativa.itens[nx].ex)+" · "+db.ativa.itens[nx].plan.series+"×"+rangeTxt(db.ativa.itens[nx].plan):"todas as séries feitas";
+  const oque=restProxTxt(r);
   $("#restLbl").textContent=(over?"Além do descanso":"Descanso")+(restOpen?"":" · detalhes ▴");
   $("#restNx").textContent=oque;
   const f=restFrac(r,Date.now()),cor=restCor(f),fi=$("#restFill");
@@ -3234,10 +3264,11 @@ function tick(){
   if(r){
     const rs=restState(r,now);
     if(rs.stop){db.ativa.rest=null;save();if($("#bigRest"))renderTreino();renderRest();return;}           // para sozinho em 3× o tempo
+    if(restAvisoAntes(r,now)){r.aviso5=true;save();notifRest(false);}
     if(rs.left<=0&&!r.avisado){
       r.avisado=true;save();
       // só avisa se o descanso acabou agora há pouco (não ao reabrir o app muito depois)
-      if(now-r.end<15000){if(db.settings.vibrar&&navigator.vibrate)navigator.vibrate([250,120,250]);beep();toast("Descanso acabou — próxima série");}
+      if(now-r.end<15000){if(db.settings.vibrar&&navigator.vibrate)navigator.vibrate([250,120,250]);beep();toast("Descanso acabou — próxima série");notifRest(true);}
     }
     renderRest();
   }
@@ -3924,6 +3955,7 @@ function renderDados(){
   $("#tglGamif").classList.toggle("on",db.settings.gamif!==false);$("#tglGamif").textContent=(db.settings.gamif!==false?"✓ ":"")+"Mostrar na tela inicial e no Histórico";
   $$("#segMeta button").forEach(b=>b.classList.toggle("on",+b.dataset.m===(db.settings.metaSemana||3)));$("#segMeta").classList.toggle("dim",db.settings.gamif===false);
   $$("#segVol button").forEach(b=>b.classList.toggle("on",b.dataset.v===(db.settings.volume||"m")));$("#segVol").classList.toggle("dim",!db.settings.som);
+  notifDados();
   $("#tglVib").classList.toggle("on",!!db.settings.vibrar);$("#tglVib").textContent=(db.settings.vibrar?"✓ ":"")+"Vibração";
   const sz=new Blob([localStorage.getItem(KEY)||""]).size;
   $("#dataInfo").textContent=db.sessoes.length+(db.sessoes.length===1?" treino salvo":" treinos salvos")+" · "+fmtN(sz/1024,1)+" KB · snapshots automáticos a cada 2 min de uso";
@@ -4046,6 +4078,23 @@ $("#segVol").onclick=e=>{const b=e.target.closest("[data-v]");if(!b)return;db.se
 $("#segMov").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;try{b.dataset.m==="r"?localStorage.setItem(MOV_KEY,"r"):localStorage.removeItem(MOV_KEY);}catch(x){}applyMov();renderDados();};
 $("#segTexto").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;try{b.dataset.t==="g"?localStorage.setItem(TXT_KEY,"g"):localStorage.removeItem(TXT_KEY);}catch(x){}applyTexto();renderDados();};
 $("#tglSom").onclick=()=>{db.settings.som=!db.settings.som;save();renderDados();if(db.settings.som){audioUnlock();beep();}};
+// AU10: a permissão do sistema só é pedida ao ligar a opção
+function notifDados(){
+  const sup="Notification" in window&&!!navigator.serviceWorker,perm=sup?Notification.permission:"x",on=!!db.settings.notif&&perm==="granted";
+  $("#tglNotif").classList.toggle("on",on);$("#tglNotif").textContent=(on?"✓ ":"")+"Aviso no relógio";
+  $("#notifNota").textContent=!sup?"Este navegador não mostra notificações.":
+    perm==="denied"?"As notificações do app estão bloqueadas no sistema. Para usar, libere em Configurações do Android › Apps › Chrome (ou o Tracker) › Notificações.":
+    "Notificação do sistema quando faltam "+NOTIF_ANTES+" s (sem som) e no fim do descanso (vibra). O Android a repete no Galaxy Watch se o Chrome estiver liberado no app Galaxy Wearable › Notificações. Funciona com a tela ligada, como durante a sessão.";
+}
+$("#tglNotif").onclick=async()=>{
+  if(!("Notification" in window)||!navigator.serviceWorker){toast("Este navegador não mostra notificações");return;}
+  if(db.settings.notif&&Notification.permission==="granted"){db.settings.notif=false;save();renderDados();return;}
+  let p=Notification.permission;
+  if(p==="default"){try{p=await Notification.requestPermission();}catch(e){}}
+  if(p!=="granted"){toast("Notificações não liberadas");db.settings.notif=false;save();renderDados();return;}
+  db.settings.notif=true;save();renderDados();
+  navigator.serviceWorker.getRegistration().then(reg=>reg&&reg.showNotification("Aviso no relógio ligado",{body:"É assim que o fim do descanso vai aparecer.",tag:NOTIF_TAG,icon:"icons/icon-192.png",badge:"icons/icon-192.png"})).catch(()=>{});
+};
 $("#tglVib").onclick=()=>{db.settings.vibrar=!db.settings.vibrar;save();renderDados();if(db.settings.vibrar&&navigator.vibrate)navigator.vibrate(150);};
 function download(name,text,type){
   const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.download=name;
