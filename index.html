@@ -655,6 +655,19 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
 .restbar #restPlus,.restbar #restSkip{background:var(--panel-3)}
 .chip2,.kpi,.exhead .n,.letter{background:var(--panel-3)}
 .dset{border-bottom-color:rgba(46,52,61,.7)}
+/* AU24 e AU25 (v2.80): alvo da dupla progressão e painel de aquecimento */
+.alvo{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:var(--fs-3);background:var(--panel-3);border-radius:var(--r-sm);padding:8px 12px;margin:8px 0}
+.alvo .lnk{min-height:44px;flex:none}
+.aq{background:var(--panel-3);border-radius:var(--r-sm);padding:10px 12px;margin:8px 0;font-size:var(--fs-3)}
+.aq-h{font-weight:600;margin-bottom:8px}
+.aq-b{display:flex;gap:6px;margin-bottom:6px}
+.aq-b button{flex:1;min-height:44px;border-radius:var(--r-sm);border:1px solid var(--line);background:var(--panel-2);color:var(--muted);font:inherit}
+.aq-b button.on{border-color:var(--act);color:var(--act)}
+.aq-r{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;align-items:center;min-height:44px;padding:4px 0;border-top:1px solid var(--line)}
+.aq-r input{width:20px;height:20px;grid-row:span 2}
+.aq-r.w{grid-template-columns:1fr}
+.aq-r .muted{grid-column:2;font-size:var(--fs-2)}
+.aq-r.w .muted{grid-column:1}
 </style>
 <!-- Chart.js 4.4.1 (MIT) embutido — mesma cópia do Control (C:\claude\control\index.html), para abrir sem rede e facilitar a fusão. Só o gráfico por exercício (D6) usa. -->
 <script id="chartjs">
@@ -781,7 +794,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.70</div>
+  <div class="foot" id="verFooter">Tracker · v2.80</div>
 </section>
 </main>
 
@@ -1385,6 +1398,46 @@ function progressSignal(exId,sessoes,classe){
     const a=m(h[2]),b=m(h[1]),c=m(h[0]);
     if(a!=null&&b!=null&&c!=null&&b<a&&c<b)return {tipo:"fadiga",kg,reps:[a,b,c],datas:[h[2].s.data,h[1].s.data,h[0].s.data]};
   }
+  return null;
+}
+
+// ---------- AU24 · aquecimento e anilhas (auditoria do hub, v2.80) ----------
+// Séries de aquecimento por % da carga de trabalho, arredondadas para baixo ao passo do exercício e nunca abaixo
+// da barra; não são registradas (não contam em volume, PR, e1RM nem sequência). Mudou a regra: mude AQUEC e o teste.
+const AQUEC=[[0.4,8],[0.6,5],[0.8,3]];
+const DISCOS=[25,20,15,10,5,2.5,2,1.25,1];   // anilhas por lado, da maior para a menor
+function aquecimento(kg,passo,barra){
+  if(!(kg>0))return [];
+  passo=passo>0?passo:PASSO_KG;const piso=barra>0?barra:0,out=[];
+  AQUEC.forEach(([f,r])=>{let c=Math.floor(kg*f/passo+1e-9)*passo;c=Math.max(c,piso);c=Math.round(c*100)/100;
+    if(c<kg&&c>0&&!out.some(x=>x.kg===c))out.push({kg:c,reps:r,pct:Math.round(f*100)});});
+  return out;
+}
+// anilhas de cada lado para chegar a kg com a barra (guloso; resto = o que não fecha com as anilhas da lista)
+function anilhasLado(kg,barra,discos){
+  if(!(kg>0)||!(barra>0)||kg<barra)return null;
+  let lado=Math.round((kg-barra)/2*1000)/1000;const out=[];
+  for(const d of discos||DISCOS){while(lado>=d-1e-9){out.push(d);lado=Math.round((lado-d)*1000)/1000;}}
+  return {lado:out,resto:lado};
+}
+
+// ---------- AU25 · próximo alvo da dupla progressão (auditoria do hub, v2.80) ----------
+// Olha só a última sessão do exercício. Topo da faixa em todas as séries prescritas, com o RIR-alvo da classe →
+// "carga": +passo e volta ao começo da faixa. Ainda dentro da faixa → "reps": mesma carga, +1 rep na série mais
+// curta. semAjuda (livre, treinando sozinho): para subir a carga exige RIR registrado ≥ 2 em todas as séries
+// ("folga"); sem isso, "folga": repete a carga. Só descreve: a ficha e a sugestão padrão não mudam.
+function proximoAlvo(exId,sessoes,classe,o){
+  o=o||{};const h=exSessions(exId,sessoes);if(!h.length)return null;
+  const e=h[0],p=e.it.plan;if(p.unidade!=="rep"||!Array.isArray(p.reps))return null;
+  const kg=mainKg(e);if(!(kg>0))return null;
+  const passo=o.passo>0?o.passo:PASSO_KG,base=(RIR_ALVO[classe]||[0])[0],rirMin=o.semAjuda?Math.max(2,base):base;
+  const top=e.d.filter(x=>x.kg===kg);if(top.length<p.series)return null;
+  const noTopo=top.every(x=>x.reps!=null&&x.reps>=p.reps[1]);
+  const comFolga=top.every(x=>o.semAjuda?(x.rir!=null&&x.rir>=rirMin):(x.rir==null||x.rir>=rirMin));
+  if(noTopo&&comFolga)return {tipo:"carga",kg:Math.round((kg+passo)*100)/100,reps:p.reps[0],de:kg,data:e.s.data,rirMin};
+  if(noTopo)return {tipo:"folga",kg,reps:p.reps[1],de:kg,data:e.s.data,rirMin};
+  const minR=Math.min(...top.map(x=>x.reps==null?0:x.reps));
+  if(minR>=p.reps[0])return {tipo:"reps",kg,reps:Math.min(p.reps[1],minR+1),de:kg,data:e.s.data,rirMin};
   return null;
 }
 
@@ -2148,7 +2201,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.70";
+const APP_VERSION="2.80";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -2205,7 +2258,7 @@ function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=gKeyOf(it.ex);if(
 // settings.faixas: {músculo: "padrao"|"prioritario"|"manutencao"} (V2; ausente = padrão)
 // settings.papelFicha: {letra: papel} (P2; ausente = PAPEL_PADRAO) · settings.deloads: [{inicio, fim}] (P4, "AAAA-MM-DD")
 // settings.calib: {rir:[{id, ts, ex, reps, rir, extra}], tempos:{rapido, inter, lento} em h} (P5)
-function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,volume:"m",vibrar:true,notif:false,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]}};}
+function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,volume:"m",vibrar:true,notif:false,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},barras:{},semAjuda:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]}};}
 function migrate(r){
   if(!r||typeof r!=="object")return fresh();
   r.schemaVersion=1;
@@ -2213,7 +2266,7 @@ function migrate(r){
   if(!r.ativa||!Array.isArray(r.ativa.itens))r.ativa=null;
   if(!r.pre||typeof r.pre!=="object"||!r.pre.dor)r.pre=null;
   if(!r.arquivados||typeof r.arquivados!=="object"||Array.isArray(r.arquivados))r.arquivados={};
-  r.settings=Object.assign({som:true,volume:"m",vibrar:true,notif:false,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]},r.settings||{});
+  r.settings=Object.assign({som:true,volume:"m",vibrar:true,notif:false,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},barras:{},semAjuda:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]},r.settings||{});
   if(!Array.isArray(r.settings.vigencias))r.settings.vigencias=[];
   if(!r.settings.papelFicha||typeof r.settings.papelFicha!=="object")r.settings.papelFicha={};
   if(!Array.isArray(r.settings.deloads))r.settings.deloads=[];
@@ -2332,6 +2385,7 @@ let _anim=null,_animNow=null,_lastOpen;
 let finishing=false, pseSel=null;
 let conferir=false, sessMenu=false, exMenu=null, exMenuTroca=false, esqOk=null, editSet=null; // S1: editSet = "i/j" da série feita aberta para corrigir // U9: esqOk = id da sessão em que o usuário escolheu continuar // U8: menu do exercício aberto (índice) e a lista de trocas // U6: aviso de séries faltando antes do Finalizar; menu da sessão (Limpar)
 let preOpen=false; // cartão do pré-treino aberto
+let aqEx=null;     // AU24 (v2.80): exercício com o painel de aquecimento e anilhas aberto
 let listOpen=false, recupOpen=false; // U1: lista de exercícios e recuperação recolhidas na tela inicial
 let retroOpen=false;                  // L4: retrospectiva recolhida numa linha na tela inicial
 
@@ -2704,8 +2758,36 @@ function renderSessao(){
 let _lastDoneN=null,_lastDoneS=null;
 
 // U8: fazer depois (vai para o fim da sessão) ou trocar só hoje (mesmo músculo principal; séries e faixa do original)
+// ---------- AU24 e AU25 (auditoria do hub, v2.80) ----------
+// barra por exercício: settings.barras[ex] (kg; 0 = sem barra). Padrão: 20 kg nos exercícios "…_barra", senão sem barra.
+const barraDe=ex=>{const v=(db.settings.barras||{})[ex];return v!=null?v:(/_barra/.test(ex)?20:0);};
+// livre sem ajudante: só sugere subir a carga com 2 reps sobrando registradas. Padrão: ligado nos exercícios com barra.
+const semAjudaDe=ex=>{const v=(db.settings.semAjuda||{})[ex];return v!=null?!!v:barraDe(ex)>0;};
+const alvoDe=it=>proximoAlvo(it.ex,db.sessoes,classOf(it.ex),{passo:passoOf(X[it.ex],"kg","rep"),semAjuda:semAjudaDe(it.ex)});
+const ladoTxt=a=>a?(a.lado.length?a.lado.map(v=>String(v).replace(".",",")).join(" + "):"só a barra")+(a.resto>0?" (falta "+fmtKg(a.resto)+" por lado)":""):"";
+function alvoHtml(it,i){
+  const a=alvoDe(it);if(!a)return "";
+  const txt=a.tipo==="carga"?`Próximo alvo: <b class="num">${fmtKg(a.kg)} kg × ${a.reps}</b> · você fechou a faixa com ${fmtKg(a.de)} kg`
+    :a.tipo==="reps"?`Próximo alvo: <b class="num">${fmtKg(a.kg)} kg × ${a.reps}</b> na série mais curta · mesma carga, uma rep a mais`
+    :`Repita <b class="num">${fmtKg(a.kg)} kg</b>: para subir sozinho no livre, feche a faixa com ${a.rirMin} reps sobrando em todas as séries`;
+  return `<div class="alvo"><span>${txt} <span class="muted">· o Guia sugere, dupla progressão</span></span>${a.tipo==="carga"?`<button type="button" class="lnk" data-act="usaralvo" data-i="${i}">Usar</button>`:""}</div>`;
+}
+function aqHtml(s,it,i,lp){
+  const cur=it.series.find(y=>!y.ts),j=it.series.indexOf(cur),sg=j>=0?suggestSet(it,j,lp):{};
+  const kg=(cur&&cur.kg!=null?cur.kg:null)??sg.kg??(lp&&lp.sets[0]?lp.sets[0].kg:null),b=barraDe(it.ex),ps=passoOf(X[it.ex],"kg","rep");
+  const aq=aquecimento(kg,ps,b),bt=[0,10,15,20].map(v=>`<button type="button" class="${b===v?"on":""}" data-act="barra" data-i="${i}" data-v="${v}" aria-pressed="${b===v}">${v?v+" kg":"sem barra"}</button>`).join("");
+  let t=`<div class="aq"><div class="aq-h">Aquecimento e anilhas <span class="muted">· não entram no registro</span></div>
+    <div class="seg aq-b" role="group" aria-label="Barra">${bt}</div>`;
+  if(!(kg>0))t+=`<div class="muted">Sem carga de trabalho ainda: digite a carga da série ou use o alvo.</div>`;
+  else{
+    t+=aq.map(x=>`<label class="aq-r"><input type="checkbox"><span class="num">${x.pct}% · ${fmtKg(x.kg)} kg × ${x.reps}</span><span class="muted">${b?ladoTxt(anilhasLado(x.kg,b)):""}</span></label>`).join("");
+    t+=`<div class="aq-r w"><span class="num"><b>Trabalho · ${fmtKg(kg)} kg</b></span><span class="muted">${b?"por lado: "+ladoTxt(anilhasLado(kg,b)):""}</span></div>`;
+  }
+  t+=`<label class="aq-r"><input type="checkbox" data-act="semajuda" data-i="${i}" ${semAjudaDe(it.ex)?"checked":""}><span>Livre, sem ajudante</span><span class="muted">só sugere subir com 2 reps sobrando</span></label></div>`;
+  return t;
+}
 function exMenuHtml(s,it,i,done){
-  let h=`<div class="exmenu"><div class="mgrid"><button type="button" class="btn btn-ghost btn-sm" data-act="rest" data-i="${i}">Descanso ${it.plan.descanso} s</button><button type="button" class="btn btn-ghost btn-sm" data-act="chart" data-ex="${esc(it.ex)}">Gráfico</button>`;
+  let h=`<div class="exmenu"><div class="mgrid"><button type="button" class="btn btn-ghost btn-sm" data-act="rest" data-i="${i}">Descanso ${it.plan.descanso} s</button><button type="button" class="btn btn-ghost btn-sm" data-act="chart" data-ex="${esc(it.ex)}">Gráfico</button><button type="button" class="btn btn-ghost btn-sm" data-act="aquec" data-i="${i}" aria-expanded="${aqEx===i}">Aquecimento</button>`;
   h+=i<s.itens.length-1?`<button type="button" class="btn btn-ghost btn-sm" data-act="exdepois" data-i="${i}">Fazer depois</button>`:"";
   h+=done?"":`<button type="button" class="btn btn-ghost btn-sm" data-act="extroca" data-i="${i}" aria-expanded="${exMenuTroca}">Trocar só hoje</button>`;
   h+='</div>';
@@ -2797,6 +2879,8 @@ function exCard(s,it,i){
     const ajuda=exMapa(it.ex)+"<h4>Última vez</h4>"+ult+(pl?`<p>${pl}</p>`:"")+nivelHtml(it.ex,true)+(ra?"<h4>RIR-alvo</h4>"+ra.help:"")+(pg?"<h4>Sinal de progressão</h4>"+pg.help:"")+`<h4>Como registrar</h4><p><b>Campos vazios</b> usam o valor sugerido (em cinza: a série anterior desta sessão ou a da última vez). Concluída assim, a série fica com ≈.</p><p><b>− / +</b> mudam a carga em ${fmtKg(pKg)} kg e ${p.unidade==="s"?"os segundos em "+pR+" s":"as reps em 1"}; segurar repete. Tocar no número abre o teclado.</p>${p.unidade==="rep"?"<p><b>RIR</b> = repetições que ainda sobravam (0 = falha). Ele é perguntado logo depois de concluir a série; a borda tracejada marca o RIR-alvo.</p>":""}<p>Tocar numa <b>série feita</b> abre para corrigir carga, ${p.unidade==="s"?"segundos":"reps e RIR"} ou desmarcar.</p><p><b>⋯</b> (no fim do cartão): descanso manual, gráfico, fazer depois ou trocar só hoje (máquina ocupada).</p>`;
     const chips=[lp?`Última <b class="num">${setTxt(lp.sets[0],p.unidade)}</b>`:"Primeira vez",ra&&ra.txt].filter(Boolean).map(t=>`<span class="chip2">${t}</span>`).join("")+(pg?`<span class="chip2${pg.warn?" warn":""}">${pg.txt}</span>`:"");
     h+=`<div class="exinfo"><div class="chips2">${chips}</div>${hlp(exName(it.ex),ajuda)}</div>`;
+    if(!done&&p.unidade==="rep")h+=alvoHtml(it,i);   // AU25 (v2.80)
+    if(aqEx===i)h+=aqHtml(s,it,i,lp);                // AU24 (v2.80)
     if(ss.queda||ss.falha)h+='<div class="ralvo warn">⚠ ver Sinais de hoje, no topo</div>';
     // S1/S2: feitas = uma linha (toque corrige); a atual = bloco em destaque; futuras = linha clara com a sugestão; RIR só depois do ✓
     let lastJ=-1;it.series.forEach((y,k)=>{if(y.ts&&(lastJ<0||y.ts>=it.series[lastJ].ts))lastJ=k;});
@@ -3078,6 +3162,10 @@ $("#treinoBox").addEventListener("click",e=>{
   else if(a==="esqcontinuar"){esqOk=db.ativa.id;renderTreino();}
   else if(a==="esqsalvar"){pseSel=null;saveSession();}
   else if(a==="exmenu"){exMenu=exMenu===i?null:i;exMenuTroca=false;renderTreino();}
+  else if(a==="aquec"){aqEx=aqEx===i?null:i;exMenu=null;renderTreino();}
+  else if(a==="barra"){const ex=db.ativa.itens[i].ex;db.settings.barras={...(db.settings.barras||{}),[ex]:+b.dataset.v};save();renderTreino();}
+  else if(a==="semajuda"){const ex=db.ativa.itens[i].ex;db.settings.semAjuda={...(db.settings.semAjuda||{}),[ex]:!semAjudaDe(ex)};save();renderTreino();}
+  else if(a==="usaralvo"){const it=db.ativa.itens[i],al=alvoDe(it),cur=it.series.find(y=>!y.ts);if(al&&cur){cur.kg=al.kg;cur.reps=al.reps;save();renderTreino();toast(fmtKg(al.kg)+" kg × "+al.reps+" na série de agora: ajuste as reps ao que fizer");}}
   else if(a==="extroca"){exMenuTroca=!exMenuTroca;renderTreino();}
   else if(a==="exdepois"){
     const s=db.ativa,n=s.itens.length,antes=s.itens.slice(),rAntes=s.rest?s.rest.i:null,nome=exName(s.itens[i].ex);
