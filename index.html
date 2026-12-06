@@ -779,7 +779,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.65</div>
+  <div class="foot" id="verFooter">Tracker · v2.66</div>
 </section>
 </main>
 
@@ -2138,7 +2138,7 @@ function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:nul
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.65";
+const APP_VERSION="2.66";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -4117,7 +4117,8 @@ $("#btnWipe").onclick=()=>{
 // ============================================================
 const SB_URL="https://ggsevlxwqcbybuybeibz.supabase.co";
 const SB_KEY="sb_publishable_ZefrNwErFR8r3fs6u6y8Yw_purpot0R";   // chave publicável (a mesma do Control; o RLS protege os dados)
-const SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+// supabase-js com versão exata e integridade (AU3, auditoria de 06/12/2026): trocar os dois juntos, nos quatro apps (o teste do hub confere)
+const SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js",SB_SRI="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ";
 const SB_SESSION_KEY="tracker_sb_session", CTL_KEY="tracker_ctl", CTL_EVERY=30*60000, SYNC_DEBOUNCE=2000;
 // var (não let): save() pode rodar antes desta linha no boot e só confere se o motor existe
 var _sb=null,_sbUser=null,_sbLib="carregando",syncEng=null,_pushTimer=null,syncSt={err:false,lastOk:0,pending:false,busy:false,user:null};
@@ -4232,7 +4233,7 @@ $("#syncBox").addEventListener("click",async e=>{
 });
 function loadSbLib(){
   if(!/^https?:$/.test(location.protocol)){_sbLib="indisponível";return renderSync();}
-  const sc=document.createElement("script");sc.src=SB_LIB;sc.async=true;
+  const sc=document.createElement("script");sc.src=SB_LIB;sc.integrity=SB_SRI;sc.crossOrigin="anonymous";sc.async=true;
   sc.onload=syncInit;sc.onerror=()=>{_sbLib="indisponível";renderSync();};
   document.head.appendChild(sc);
 }
