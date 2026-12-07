@@ -794,7 +794,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v2.80</div>
+  <div class="foot" id="verFooter">Tracker · v2.90</div>
 </section>
 </main>
 
@@ -2196,12 +2196,81 @@ function semanaTreinos(sessoes,now){
   return (sessoes||[]).filter(s=>s.fim&&s.inicio>=ini&&s.inicio<=now).length;
 }
 function trSonoHoje(ctl,now){const n=ctl&&ctl.noites?ctl.noites[dayKey(now)]:null;return n&&n.sono!=null?n.sono:null;}
+// ======================= F13 · Perfil (v2.90) =======================
+// ---------- T1 · platô por exercício ----------
+// O melhor e1RM (Epley com reps + RIR, as mesmas regras do PR) não sobe há PLATO_SEMANAS semanas, com o exercício
+// feito em média ≥ 1× por semana nesse tempo e a última vez há no máximo PLATO_RECENTE dias (exercício fora da ficha
+// não conta). Empatar com o PR não é subir. Só descreve: não muda carga nem ficha.
+const PLATO_SEMANAS=6,PLATO_RECENTE=14;
+function platoExercicio(exId,sessoes,now,semanas){
+  semanas=semanas||PLATO_SEMANAS;
+  const pts=exSessions(exId,sessoes).filter(e=>e.s.inicio<=now&&e.it.plan.unidade==="rep").map(e=>{
+    let v=null;for(const x of e.d){const k=e1rm(x.kg,x.reps,x.rir);if(k!=null&&(v==null||k>v))v=k;}
+    return {t:e.s.inicio,data:e.s.data,v};}).filter(p=>p.v!=null).reverse();
+  if(pts.length<2)return null;
+  let pr=pts[0];for(const p of pts)if(p.v>pr.v)pr=p;
+  const ini=now-semanas*7*864e5,janela=pts.filter(p=>p.t>=ini),ult=pts[pts.length-1];
+  const plato=pr.t<ini&&janela.length>=semanas&&now-ult.t<=PLATO_RECENTE*864e5;
+  return {plato,pr:{v:pr.v,data:pr.data},semanas:Math.floor((now-pr.t)/(7*864e5)),n:pts.filter(p=>p.t>pr.t).length,
+    ultimas:pts.slice(-6).map(p=>({data:p.data,v:p.v}))};
+}
+
+// ---------- T2 · calibração do RIR e semana leve ----------
+// Convite para o teste de RIR (Dados › Calibração) a cada CALIB_CADA dias sem teste; "agora não" adia até `adiadoAte`.
+const CALIB_CADA=28;
+function calibConvite(testes,now,adiadoAte){
+  const ult=(testes||[]).reduce((m,t)=>t&&t.ts>m?t.ts:m,0)||null;
+  const devido=!(adiadoAte&&now<adiadoAte)&&(!ult||now-ult>=CALIB_CADA*864e5);
+  return {devido,ult,dias:ult?Math.floor((now-ult)/864e5):null};
+}
+// Semana leve: algum gatilho do Guia §9.8 ativo (deloadTriggers), sem deload em curso nem terminado há menos de
+// LEVE_INTERVALO dias, e sem "agora não" valendo. Usa o registro de deload que já existe.
+const LEVE_INTERVALO=7;
+function semanaLeve(triggers,deloads,now,adiadoAte){
+  if(adiadoAte&&now<adiadoAte)return null;
+  if(deloadAtivo(deloads,now))return null;
+  const lim=dayKey(now-LEVE_INTERVALO*864e5);
+  if((deloads||[]).some(d=>d&&d.fim>=lim))return null;
+  const at=(triggers||[]).filter(t=>t&&t.ativo);
+  return at.length?{gatilhos:at.map(t=>({id:t.id,nome:t.nome}))}:null;
+}
+
+// ---------- T3 · treino pós-plantão ----------
+// Marca da sessão: a escolha feita no Histórico (s.posPlantao true/false) vale primeiro; depois o "Pós-plantão" do
+// pré-treino; senão o papel da ficha (o A é o dia depois do plantão no ciclo A→B→C→plantão; mesma regra da taxa do P5).
+function posPlantao(s,papel){
+  if(!s)return false;
+  if(s.posPlantao===true||s.posPlantao===false)return s.posPlantao;
+  if(s.pre&&s.pre.plantao)return true;
+  return (papel?papel(s.ficha):PAPEL_PADRAO[s.ficha])==="posplantao";
+}
+// Pós-plantão × outros dias nos últimos `dias`: sessões, PSE e duração médias e, por exercício feito ≥ 2× em cada
+// condição, a média do melhor e1RM das sessões (dif em %). É associação, não causa (a ficha e o dia mudam junto).
+const PLANTAO_DIAS=84,PLANTAO_MIN_EX=2;
+function plantaoCompara(sessoes,now,papel,dias){
+  dias=dias||PLANTAO_DIAS;
+  const fins=(sessoes||[]).filter(s=>s&&s.fim&&s.inicio<=now&&s.inicio>now-dias*864e5),g={pos:[],out:[]},ex={};
+  const med=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null,r1=v=>v==null?null:Math.round(v*10)/10;
+  for(const s of fins){
+    const k=posPlantao(s,papel)?"pos":"out";g[k].push(s);
+    for(const it of s.itens||[]){
+      if(it.plan.unidade!=="rep")continue;
+      let v=null;for(const x of it.series)if(x.ts){const e=e1rm(x.kg,x.reps,x.rir);if(e!=null&&(v==null||e>v))v=e;}
+      if(v!=null)(ex[it.ex]=ex[it.ex]||{pos:[],out:[]})[k].push(v);
+    }
+  }
+  const lado=v=>({n:v.length,pse:r1(med(v.filter(s=>s.pse!=null).map(s=>s.pse))),min:v.length?Math.round(med(v.map(s=>(s.fim-s.inicio)/6e4))):null});
+  const lista=Object.keys(ex).filter(id=>ex[id].pos.length>=PLANTAO_MIN_EX&&ex[id].out.length>=PLANTAO_MIN_EX).map(id=>{
+    const a=med(ex[id].pos),b=med(ex[id].out);
+    return {ex:id,pos:r1(a),out:r1(b),dif:Math.round((a/b-1)*1000)/10,n:[ex[id].pos.length,ex[id].out.length]};}).sort((a,b)=>a.dif-b.dif);
+  return {pos:lado(g.pos),out:lado(g.out),ex:lista,dif:lista.length?r1(med(lista.map(l=>l.dif))):null};
+}
 </script>
 
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="2.80";
+const APP_VERSION="2.90";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -2258,7 +2327,7 @@ function groupsOf(f){const out=[];f.itens.forEach(it=>{const g=gKeyOf(it.ex);if(
 // settings.faixas: {músculo: "padrao"|"prioritario"|"manutencao"} (V2; ausente = padrão)
 // settings.papelFicha: {letra: papel} (P2; ausente = PAPEL_PADRAO) · settings.deloads: [{inicio, fim}] (P4, "AAAA-MM-DD")
 // settings.calib: {rir:[{id, ts, ex, reps, rir, extra}], tempos:{rapido, inter, lento} em h} (P5)
-function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,volume:"m",vibrar:true,notif:false,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},barras:{},semAjuda:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]}};}
+function fresh(){return {schemaVersion:1,sessoes:[],ativa:null,pre:null,arquivados:{},settings:{som:true,volume:"m",vibrar:true,notif:false,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,calibAdiado:null,leveAdiado:null,faixas:{},barras:{},semAjuda:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]}};}
 function migrate(r){
   if(!r||typeof r!=="object")return fresh();
   r.schemaVersion=1;
@@ -2266,7 +2335,7 @@ function migrate(r){
   if(!r.ativa||!Array.isArray(r.ativa.itens))r.ativa=null;
   if(!r.pre||typeof r.pre!=="object"||!r.pre.dor)r.pre=null;
   if(!r.arquivados||typeof r.arquivados!=="object"||Array.isArray(r.arquivados))r.arquivados={};
-  r.settings=Object.assign({som:true,volume:"m",vibrar:true,notif:false,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,faixas:{},barras:{},semAjuda:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]},r.settings||{});
+  r.settings=Object.assign({som:true,volume:"m",vibrar:true,notif:false,gamif:true,metaSemana:3,medalhasVistas:null,retroVisto:null,ultimoBackup:null,importV41:null,importDavir:null,calibAdiado:null,leveAdiado:null,faixas:{},barras:{},semAjuda:{},papelFicha:{},deloads:[],calib:{rir:[],tempos:{}},vigencias:[]},r.settings||{});
   if(!Array.isArray(r.settings.vigencias))r.settings.vigencias=[];
   if(!r.settings.papelFicha||typeof r.settings.papelFicha!=="object")r.settings.papelFicha={};
   if(!Array.isArray(r.settings.deloads))r.settings.deloads=[];
@@ -2487,6 +2556,50 @@ function dadosAjuda(){
 function openHelp(id){const r=helpReg[id]||DHELP[id];if(!r)return;$("#hpTitle").textContent=r.t;$("#hpBody").innerHTML=r.h;sheetOpen("#helpSheet");}
 function closeHelp(){sheetClose("#helpSheet");}
 // U10: RIR-alvo numa linha curta; o porquê (papel da ficha, Guia) fica no "?"; séries abaixo do alvo vão para Sinais de hoje
+// ---------- F13 (v2.90) · platô, calibração do RIR, semana leve e pós-plantão ----------
+const platoDe=ex=>platoExercicio(ex,db.sessoes,Date.now());
+function platoHtml(p){
+  return `<p>O melhor e1RM (<b class="num">${fmtKg(p.pr.v)}</b> kg, em ${fmtDay(p.pr.data)}) não sobe há <b class="num">${p.semanas}</b> semanas, em <span class="num">${p.n}</span> ${p.n===1?"sessão":"sessões"} depois dele.</p>
+    <p>Últimas: <span class="num">${p.ultimas.map(u=>fmtKg(u.v)).join(" · ")}</span> kg de e1RM. O gráfico do exercício mostra carga, reps e RIR de cada sessão.</p>
+    <p class="muted">É um sinal para olhar, não uma ordem: sono, déficit calórico, RIR bem calibrado e a variação do exercício costumam entrar na análise. A ficha e a carga não mudam sozinhas.</p>`;
+}
+function rirViesHtml(){
+  const r=rirCalib(db.settings.calib.rir).ate12,fx=v=>fmtN(Math.abs(v),Number.isInteger(v)?0:1);
+  if(!r.n)return '<p class="muted">Seu RIR ainda não foi conferido com um teste até a falha (Dados › Calibração).</p>';
+  return `<p>Sua calibração (<span class="num">${r.n}</span> ${r.n===1?"teste":"testes"}, séries até 12 reps): ${r.erro===0?"sem viés — o RIR declarado bateu com o real":r.erro>0?`saíram em média <b class="num">${fx(r.erro)}</b> reps a mais que o RIR declarado (você <b>subestima</b> o que ainda tem)`:`saíram em média <b class="num">${fx(r.erro)}</b> reps a menos que o RIR declarado (você <b>superestima</b> o que ainda tem)`}.${r.falta?` Faltam <span class="num">${r.falta}</span> para a média valer (Guia §12).`:""}</p>`;
+}
+function calibConviteCard(now){
+  if(db.sessoes.filter(s=>s.fim).length<4)return "";   // só depois de alguns treinos registrados
+  const c=calibConvite(db.settings.calib.rir,now,db.settings.calibAdiado);if(!c.devido)return "";
+  return `<div class="card"><h2><span>Conferir o RIR</span><span>a cada 4 semanas</span></h2>
+    <div style="font-size:var(--fs-3)">${c.ult?`O último teste de RIR foi há <b class="num">${c.dias}</b> dias.`:"Seu RIR nunca foi conferido com a falha real."} Num exercício de máquina, declare o RIR ao fim de uma série e continue até a falha: a diferença mostra o seu viés e deixa as sugestões de carga mais certas.</div>
+    <div class="row2" style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" data-act="calibir">Como registrar</button><button type="button" class="btn btn-ghost btn-sm" data-act="calibnao">Agora não</button></div></div>`;
+}
+function semanaLeveCard(now){
+  const tr=deloadTriggers(db.sessoes,FICHAS,now,ctl&&ctl.tem?ctl.noites:null),l=semanaLeve(tr,db.settings.deloads,now,db.settings.leveAdiado);if(!l)return "";
+  return `<div class="card backup"><h2><span>Semana leve</span><span>Guia §9.8</span></h2>
+    <div style="font-size:var(--fs-3)">${l.gatilhos.length===1?"Um sinal de fadiga acumulada está ativo":"<span class=\"num\">"+l.gatilhos.length+"</span> sinais de fadiga acumulada estão ativos"}: ${l.gatilhos.map(g=>esc(g.nome)).join("; ")}. O Guia sugere um ciclo leve (4 dias): metade das séries, mesmas cargas, RIR 3–4. A decisão é sua.</div>
+    <div class="row2" style="margin-top:12px"><button type="button" class="btn btn-ghost btn-sm" data-act="leveok">Registrar semana leve</button><button type="button" class="btn btn-ghost btn-sm" data-act="levenao">Agora não</button></div></div>`;
+}
+function platoCard(){
+  const ids=[...new Set(db.sessoes.filter(s=>s.fim).flatMap(s=>s.itens.map(it=>it.ex)))].filter(id=>X[id]);
+  const ps=ids.map(id=>({id,p:platoDe(id)})).filter(o=>o.p&&o.p.plato).sort((a,b)=>b.p.semanas-a.p.semanas);
+  if(!ps.length)return "";
+  return `<div class="card"><h2><span>Platô</span><span>e1RM parado há ${PLATO_SEMANAS}+ semanas</span></h2>${ps.map(o=>`<button type="button" class="gx" data-act="chart" data-ex="${esc(o.id)}"><span><i class="dot" style="background:${grOf(o.id).cor};margin-right:6px"></i>${esc(exName(o.id))}</span><span class="warn" style="font-size:var(--fs-2);white-space:nowrap"><span class="num">${fmtKg(o.p.pr.v)}</span> kg · <span class="num">${o.p.semanas}</span> sem ›</span></button>`).join("")}
+    <div class="note">Feito ao menos 1× por semana e sem passar do melhor e1RM. Toque para ver o gráfico.</div></div>`;
+}
+function plantaoCard(now){
+  const c=plantaoCompara(db.sessoes,now,papelOf);if(!c.pos.n||!c.out.n)return "";
+  const fx=v=>v==null?"—":fmtN(v,Number.isInteger(v)?0:1),sg=v=>(v>0?"+":v<0?"−":"")+fx(Math.abs(v));
+  let h=`<div class="card"><h2><span>Pós-plantão × outros dias</span><span>últimas 12 semanas</span></h2>
+    <table class="ftab"><thead><tr><th></th><th>Pós-plantão</th><th>Outros</th></tr></thead><tbody>
+    <tr><td>Treinos</td><td class="num">${c.pos.n}</td><td class="num">${c.out.n}</td></tr>
+    <tr><td>PSE média</td><td class="num">${fx(c.pos.pse)}</td><td class="num">${fx(c.out.pse)}</td></tr>
+    <tr><td>Duração (min)</td><td class="num">${fx(c.pos.min)}</td><td class="num">${fx(c.out.min)}</td></tr></tbody></table>`;
+  if(c.ex.length)h+=`<div style="margin-top:12px;font-size:var(--fs-3)">e1RM médio nos exercícios feitos nas duas condições: <b class="num">${sg(c.dif)}%</b> no pós-plantão</div><div class="clist">${c.ex.map(o=>`<div class="lx"><span>${esc(exName(o.ex))}</span><span class="v"><span class="num">${sg(o.dif)}%</span><br><span class="num">${fmtKg(o.pos)}</span> × <span class="num">${fmtKg(o.out)}</span> kg</span></div>`).join("")}</div>`;
+  else h+='<div class="note">Nenhum exercício foi feito ao menos 2× em cada condição: só dá para comparar PSE e duração.</div>';
+  return h+`<div class="note">Associação, não causa: o pós-plantão costuma ser a ficha A, então ficha, dia e sono mudam juntos. A marca vem do "Pós-plantão" do pré-treino ou do papel da ficha; corrija no treino, abaixo.</div></div>`;
+}
 function rirAlvoCurto(s,it){
   const cls=classOf(it.ex);if(!cls||it.plan.unidade!=="rep")return null;
   const pp=papelOf(s.ficha),r3=!!(s.ajuste&&s.ajuste.rir3),a=rirAlvo(cls,pp,false,r3),u=rirAlvo(cls,pp,true,r3);
@@ -2663,7 +2776,7 @@ function renderTreino(){
     ${hfoot(gamifOn()?"":`Esta semana: <b class="num">${semN}</b> ${semN===1?"treino":"treinos"}`,sono!=null?`sono hoje <b class="num">${fmtN(sono,Number.isInteger(sono)?0:1)}</b> h`:"",dur.base==="estimativa"?"duração estimada pela ficha":"")}</div>`;
   if(dlA)h+=`<div class="card backup"><div style="font-size:var(--fs-3)"><b>Deload em curso</b> até ${fmtDay(dlA.fim)}. O Guia (§9.8) sugere metade das séries, mesmas cargas, RIR 3–4.</div></div>`;
   const bk=backupCard(),nv=nuvemEmDia();   // U11: com a nuvem em dia, o lembrete vai para o fim da tela
-  h+=retroLine(now)+(nv?"":bk)+(preOpen?preCard():preLine())+semanaCard(now)+recupStrip(f);
+  h+=retroLine(now)+(nv?"":bk)+(preOpen?preCard():preLine())+semanaLeveCard(now)+semanaCard(now)+calibConviteCard(now)+recupStrip(f);
   if(!listOpen){
     h+=`<div class="card slim"><button type="button" class="rowbtn" data-act="listopen" aria-expanded="false"><span class="t"><b>Exercícios</b>Ver os <span class="num">${f.itens.length}</span> exercícios e a última vez de cada</span><span class="go">ver ›</span></button></div>`;
     if(nv)h+=bk;
@@ -2874,10 +2987,10 @@ function exCard(s,it,i){
     h+=`<div class="exbody${_animNow&&_animNow.entra===i?" entra":""}">`;
     const pKg=passoOf(X[it.ex],"kg",p.unidade),pR=passoOf(X[it.ex],"reps",p.unidade),cur=it.series.findIndex(y=>!y.ts);
     // S3: um ⓘ só por exercício (RIR-alvo, sinal de progressão e como registrar)
-    const ra=rirAlvoCurto(s,it),pg=progressCurto(progressSignal(it.ex,db.sessoes,cls));
+    const ra=rirAlvoCurto(s,it),pg=progressCurto(progressSignal(it.ex,db.sessoes,cls)),pt=platoDe(it.ex),pl8=pt&&pt.plato?pt:null;
     const ult=lp?`<p>${fmtDay(lp.data)}, Treino ${esc(lp.ficha)}: <span class="num">${lp.sets.map(x=>setTxt(x,p.unidade)+(x.rir!=null?" R"+x.rir:"")).join(" · ")}</span></p>`:"<p>Primeira vez registrada deste exercício.</p>";
-    const ajuda=exMapa(it.ex)+"<h4>Última vez</h4>"+ult+(pl?`<p>${pl}</p>`:"")+nivelHtml(it.ex,true)+(ra?"<h4>RIR-alvo</h4>"+ra.help:"")+(pg?"<h4>Sinal de progressão</h4>"+pg.help:"")+`<h4>Como registrar</h4><p><b>Campos vazios</b> usam o valor sugerido (em cinza: a série anterior desta sessão ou a da última vez). Concluída assim, a série fica com ≈.</p><p><b>− / +</b> mudam a carga em ${fmtKg(pKg)} kg e ${p.unidade==="s"?"os segundos em "+pR+" s":"as reps em 1"}; segurar repete. Tocar no número abre o teclado.</p>${p.unidade==="rep"?"<p><b>RIR</b> = repetições que ainda sobravam (0 = falha). Ele é perguntado logo depois de concluir a série; a borda tracejada marca o RIR-alvo.</p>":""}<p>Tocar numa <b>série feita</b> abre para corrigir carga, ${p.unidade==="s"?"segundos":"reps e RIR"} ou desmarcar.</p><p><b>⋯</b> (no fim do cartão): descanso manual, gráfico, fazer depois ou trocar só hoje (máquina ocupada).</p>`;
-    const chips=[lp?`Última <b class="num">${setTxt(lp.sets[0],p.unidade)}</b>`:"Primeira vez",ra&&ra.txt].filter(Boolean).map(t=>`<span class="chip2">${t}</span>`).join("")+(pg?`<span class="chip2${pg.warn?" warn":""}">${pg.txt}</span>`:"");
+    const ajuda=exMapa(it.ex)+"<h4>Última vez</h4>"+ult+(pl?`<p>${pl}</p>`:"")+nivelHtml(it.ex,true)+(ra?"<h4>RIR-alvo</h4>"+ra.help:"")+(pg?"<h4>Sinal de progressão</h4>"+pg.help:"")+(pl8?"<h4>Platô</h4>"+platoHtml(pl8):"")+(ra?"<h4>Seu RIR</h4>"+rirViesHtml():"")+`<h4>Como registrar</h4><p><b>Campos vazios</b> usam o valor sugerido (em cinza: a série anterior desta sessão ou a da última vez). Concluída assim, a série fica com ≈.</p><p><b>− / +</b> mudam a carga em ${fmtKg(pKg)} kg e ${p.unidade==="s"?"os segundos em "+pR+" s":"as reps em 1"}; segurar repete. Tocar no número abre o teclado.</p>${p.unidade==="rep"?"<p><b>RIR</b> = repetições que ainda sobravam (0 = falha). Ele é perguntado logo depois de concluir a série; a borda tracejada marca o RIR-alvo.</p>":""}<p>Tocar numa <b>série feita</b> abre para corrigir carga, ${p.unidade==="s"?"segundos":"reps e RIR"} ou desmarcar.</p><p><b>⋯</b> (no fim do cartão): descanso manual, gráfico, fazer depois ou trocar só hoje (máquina ocupada).</p>`;
+    const chips=[lp?`Última <b class="num">${setTxt(lp.sets[0],p.unidade)}</b>`:"Primeira vez",ra&&ra.txt].filter(Boolean).map(t=>`<span class="chip2">${t}</span>`).join("")+(pg?`<span class="chip2${pg.warn?" warn":""}">${pg.txt}</span>`:"")+(pl8?`<span class="chip2 warn">Platô · <b class="num">${pl8.semanas}</b> sem</span>`:"");
     h+=`<div class="exinfo"><div class="chips2">${chips}</div>${hlp(exName(it.ex),ajuda)}</div>`;
     if(!done&&p.unidade==="rep")h+=alvoHtml(it,i);   // AU25 (v2.80)
     if(aqEx===i)h+=aqHtml(s,it,i,lp);                // AU24 (v2.80)
@@ -3118,6 +3231,11 @@ $("#treinoBox").addEventListener("click",e=>{
   else if(a==="recopen"){recupOpen=!recupOpen;renderTreino();}
   else if(a==="retroopen"){retroOpen=true;renderTreino();}
   else if(a==="vervolume"){histTab="volume";goView("hist");}
+  else if(a==="calibir"){goView("dados");const c=$("#calibBox");if(c){c.scrollIntoView({block:"start"});const r=$("#calReps");if(r)r.focus({preventScroll:true});}}
+  else if(a==="calibnao"){db.settings.calibAdiado=Date.now()+CALIB_CADA*864e5;save();renderTreino();toast("O convite volta em 4 semanas");}
+  else if(a==="leveok"){const prev=JSON.parse(JSON.stringify(db.settings.deloads)),now=Date.now();db.settings.deloads.push({inicio:dayKey(now),fim:dayKey(now+3*864e5)});save();render();
+    toast("Semana leve registrada até "+fmtDay(dayKey(now+3*864e5)),()=>{db.settings.deloads=prev;save();render();});}
+  else if(a==="levenao"){db.settings.leveAdiado=Date.now()+LEVE_INTERVALO*864e5;save();renderTreino();toast("O aviso volta em uma semana se o sinal continuar");}
   else if(a==="start")startSession(b.dataset.l);
   else if(a==="rir")setRir(i,j,+b.dataset.k);
   else if(a==="restplus")restPlus15();
@@ -3398,6 +3516,7 @@ function openChart(exId){
   if(pts.length){
     const p=pts[hst.pr];
     h+=`<div class="note" style="margin-top:4px">${hst.temE1rm?`PR: e1RM <b class="num">${fmtKg(p.e1rm)}</b> kg em ${fmtDay(p.data)}`:`Melhor série: <b class="num">${setTxt(p.best,p.unidade)}</b> em ${fmtDay(p.data)}`}. e1RM = Epley com reps + RIR, só em séries de até 12 reps até a falha e RIR ≤ 3 (revisão 12/2026 §6.12).</div>`;
+    {const pt=platoDe(exId);if(pt&&pt.plato)h+='<div class="note warn"><b>Platô.</b> '+platoHtml(pt).replace(/<\/?p[^>]*>/g," ")+'</div>';}
     h+=nivelHtml(exId,false);
     h+='<table class="ftab" style="margin-top:10px"><thead><tr><th>Dia</th><th>Melhor série</th><th>e1RM</th></tr></thead><tbody>';
     pts.slice().reverse().slice(0,12).forEach(q=>{const k=pts.indexOf(q);
@@ -3718,13 +3837,13 @@ function renderHist(){
     <div class="kpi"><b class="num">${w28.length}</b><span>treinos · 28&nbsp;d</span></div>
     <div class="kpi"><b class="num">${pses.length?fmtN(pses.reduce((a,b)=>a+b,0)/pses.length,1):"—"}</b><span>PSE média · 28&nbsp;d</span></div></div></div>`;
   const pend=psePendente(db.sessoes,now);
-  h=histTabs()+h+seqCard(now)+medalhasCard(now)+retroCard(now,false)+qualCard(now)+calCard(now)+cargaCard(now)+deloadCard(now);
+  h=histTabs()+h+seqCard(now)+medalhasCard(now)+retroCard(now,false)+platoCard()+qualCard(now)+calCard(now)+cargaCard(now)+deloadCard(now)+plantaoCard(now);
   h+=novo?novoCard():`<button type="button" class="btn btn-ghost btn-sm" data-act="novo" style="margin-bottom:12px">+ Registrar treino esquecido</button>`;
   if(!list.length){box.innerHTML=h+'<div class="card"><div class="empty">Nenhum treino salvo ainda.</div></div>';return;}
   list.forEach(s=>{
     const st=sessionStats(s,now),open=histOpen===s.id;
     h+=`<button type="button" class="hs" data-act="open" data-id="${esc(s.id)}" aria-expanded="${open}"><span class="letter">${esc(s.ficha)}</span><span>
-      <span class="t" style="display:block">${fmtWDay(s.data)} · ${esc(s.nome)}${s.personal?'<span class="badge">personal</span>':""}${s.teste&&s.teste.nivel?`<span class="badge t-${s.teste.nivel}">teste ${s.teste.nivel}</span>`:""}</span>
+      <span class="t" style="display:block">${fmtWDay(s.data)} · ${esc(s.nome)}${s.personal?'<span class="badge">personal</span>':""}${s.fim&&posPlantao(s,papelOf)?'<span class="badge">pós-plantão</span>':""}${s.teste&&s.teste.nivel?`<span class="badge t-${s.teste.nivel}">teste ${s.teste.nivel}</span>`:""}</span>
       <span class="m" style="display:block"><span class="num">${st.min}</span> min · <span class="num">${st.done}/${st.plan}</span> séries${s.pse!=null?` · PSE <span class="num">${s.pse}</span> · <span class="num">${fmtN(st.cargaInterna)}</span> UA`:pend&&pend.id===s.id?' · <span class="warn">PSE pendente</span>':" · sem PSE"}</span>${histExtra(s)}</span></button>`;
     if(open){
       const au=autoStats(s),ps=preSummary(s.pre);
@@ -3737,6 +3856,7 @@ function renderHist(){
       if(s.nota)h+=`<div class="note">“${esc(s.nota)}”</div>`;
       h+=`<div class="muted" style="font-size:var(--fs-2);margin:12px 0 6px">PSE da sessão${s.pse!=null?": "+esc(PSE_LBL[s.pse]):""}</div>
         <div class="pse">${PSE_LBL.map((_,k)=>`<button type="button" data-act="hpse" data-id="${esc(s.id)}" data-k="${k}" class="${s.pse===k?"on":""}">${k}</button>`).join("")}</div>
+        <button type="button" class="tgl ${posPlantao(s,papelOf)?"on":""}" data-act="hplant" data-id="${esc(s.id)}" style="width:100%;margin-top:10px">${posPlantao(s,papelOf)?"✓ ":""}Pós-plantão${s.posPlantao==null?' <span class="muted">· automático</span>':""}</button>
         <div class="row3" style="margin-top:10px"><button type="button" class="tgl ${s.personal?"on":""}" data-act="hpers" data-id="${esc(s.id)}">${s.personal?"✓ ":""}Personal</button>
         <button type="button" class="tgl" data-act="hedit" data-id="${esc(s.id)}" style="color:var(--act-soft)">Editar</button>
         <button type="button" class="tgl" data-act="hdel" data-id="${esc(s.id)}" style="color:var(--red)">Excluir</button></div></div>`;
@@ -3947,6 +4067,7 @@ $("#histBox").addEventListener("click",e=>{
   const a=b.dataset.act,i=+b.dataset.i,j=+b.dataset.j;
   if(a==="chart")return openChart(b.dataset.ex);
   if(a==="retroimg")return retroImg();
+  if(a==="hplant"){const s=db.sessoes.find(x=>x.id===b.dataset.id);if(!s)return;s.posPlantao=!posPlantao(s,papelOf);save();return renderHist();}
   if(a==="htab"){
     const ord=["resumo","volume","recup","graf","exp"],d=ord.indexOf(b.dataset.t)-ord.indexOf(histTab);histTab=b.dataset.t;window.scrollTo(0,0);renderHist();
     if(d){$$("#histBox > :not(.htabs)").forEach(el=>anima(el,[{opacity:0,transform:`translateX(${d>0?28:-28}px)`},{opacity:1,transform:"none"}],{duration:280}));animTela($("#histBox"));}
