@@ -593,6 +593,8 @@ body.noscroll{overflow:hidden}
 .badge.t-verde{border-color:var(--green);color:var(--green)}.badge.t-amarelo{border-color:var(--amber);color:var(--amber)}.badge.t-vermelho{border-color:var(--red);color:var(--red)}
 .card.teste .num{white-space:nowrap}
 .ralvo{font-size:var(--fs-2);margin:-4px 0 10px;padding:0 2px}
+.antr{display:flex;flex-wrap:wrap;gap:0 6px;font-size:var(--fs-2);color:var(--muted);margin:-2px 2px 10px;padding-left:8px;border-left:2px solid var(--line)}   /* CX-05 (v3.10): referência da série equivalente da última vez */
+.antr .num{color:var(--txt)}
 .warn{color:var(--amber)}
 .wbars{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;align-items:end;height:110px;margin-bottom:4px}
 .wb{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0}
@@ -801,7 +803,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v3.01</div>
+  <div class="foot" id="verFooter">Tracker · v3.10</div>
 </section>
 </main>
 
@@ -1014,6 +1016,12 @@ function suggestSet(item,j,last){
   for(let k=j-1;k>=0;k--){const x=item.series[k];if(x&&x.ts)return {kg:x.kg,reps:x.reps,from:"sessao"};}
   if(last&&last.sets&&last.sets.length){const x=last.sets[Math.min(j,last.sets.length-1)];return {kg:x.kg,reps:x.reps,from:"ultima"};}
   return {kg:null,reps:null,from:null};
+}
+// CX-05 (v3.10): a série de mesmo número da última vez (j começa em 0), para referência ao lado da série aberta.
+// Diferente do suggestSet, não cai para outra série: se a última vez teve menos séries, devolve null (a tela omite).
+function serieAnterior(last,j){
+  const x=last&&last.sets&&last.sets[j];if(!x)return null;
+  return {n:j+1,kg:x.kg,reps:x.reps,rir:x.rir,data:last.data};
 }
 
 // Resumo da sessão. Volume (kg × reps) só de exercícios em repetições com carga informada.
@@ -2382,7 +2390,7 @@ function plantaoCompara(sessoes,now,papel,dias){
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="3.01";
+const APP_VERSION="3.10";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -3192,6 +3200,7 @@ function exCard(s,it,i){
         const noKg=p.unidade==="s"&&sg.kg==null&&x.kg==null;
         const stp=(f,lbl,ps,val,ph,nm,mode,sug)=>`<div class="ctl"><button type="button" class="stp" data-act="step" data-f="${f}" data-d="-1" data-i="${i}" data-j="${j}" aria-label="Diminuir ${nm} em ${fmtKg(ps)}">−</button><label class="val"><input type="text" inputmode="${mode}" autocomplete="off"${sug?" class=\"sug\"":""} data-f="${f}" data-i="${i}" data-j="${j}" value="${val}" placeholder="${ph}" aria-label="${lbl} da série ${j+1}${sug?", sugerido "+ph:""}"><span class="u">${sug?"<span class=\"sg\">sugerido · </span>":""}${lbl} <span class="num">±${fmtKg(ps)}</span></span></label><button type="button" class="stp" data-act="step" data-f="${f}" data-d="1" data-i="${i}" data-j="${j}" aria-label="Aumentar ${nm} em ${fmtKg(ps)}">+</button></div>`;
         h+=`<div class="act">${restBig(s,i)?bigRestHtml(s.rest):""}<div class="t"><span>Série <b class="num">${j+1}</b> de <span class="num">${it.series.length}</span>${j===it.series.length-1?" · última":""} · descanso <span class="num">${p.descanso}</span> s</span></div>
+          ${(sa=>sa?`<div class="antr" aria-label="Última vez, ${fmtDay(sa.data)}, série ${sa.n}: ${esc(setTxt(sa,p.unidade))}${sa.rir!=null?", RIR "+rirTx(sa.rir):""}"><span>Anterior · série ${sa.n}</span><span class="num">${esc(setTxt(sa,p.unidade))}${p.unidade==="rep"&&sa.rir!=null?" · RIR "+rirTx(sa.rir):""}</span><span>${fmtDay(sa.data)}</span></div>`:"")(serieAnterior(lp,j))}
           <div class="steppers">${noKg?"":stp("kg","kg",pKg,x.kg!=null?fmtKg(x.kg):"",sg.kg!=null?fmtKg(sg.kg):"—","a carga","decimal",sg.kg!=null)}${stp("reps",p.unidade==="s"?"seg":"reps",pR,x.reps!=null?x.reps:"",sg.reps!=null?fmtN(sg.reps):rangeTxt(p),p.unidade==="s"?"os segundos":"as reps","numeric",sg.reps!=null)}</div>
           <button type="button" class="btn go" data-act="set" data-i="${i}" data-j="${j}">✓ Concluir série ${j+1}</button></div>`;
       }else{
