@@ -830,7 +830,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v3.30</div>
+  <div class="foot" id="verFooter">Tracker · v3.31</div>
 </section>
 </main>
 
@@ -2491,7 +2491,7 @@ function plantaoCompara(sessoes,now,papel,dias){
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="3.30";
+const APP_VERSION="3.31";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -3036,19 +3036,19 @@ function renderTreino(){
   const sug=nextFichaLetter(LETRAS,db.sessoes),l=(pick&&fichaBy(pick))?pick:sug,f=fichaBy(l);
   const lastDone=[...db.sessoes].filter(s=>s.fim).sort((a,b)=>b.inicio-a.inicio)[0];
   const lastSame=[...db.sessoes].filter(s=>s.fim&&s.ficha===l).sort((a,b)=>b.inicio-a.inicio)[0];
-  const why=l!==sug?"escolhida por você · a sugerida é a "+sug
-    :lastDone?"sugerida · depois do Treino "+esc(lastDone.ficha)+" de "+fmtDay(lastDone.data):"sugerida · primeira da rotação";
+  const why=l!==sug?"escolhida por você · a próxima da rotação é a "+sug
+    :lastDone?"próxima da rotação · depois do Treino "+esc(lastDone.ficha)+" de "+fmtDay(lastDone.data):"primeira da rotação";
   const sets=f.itens.reduce((a,it)=>a+it.series,0),gs=groupsOf(f);
   const dlA=deloadAtivo(db.settings.deloads,Date.now());
   // E3: cartão em destaque — letra grande, sugerido/escolhido, último treino, duração esperada, grupos e Começar
   const now=Date.now(),dur=duracaoEsperada(f,db.sessoes),semN=semanaTreinos(db.sessoes,now),sono=trSonoHoje(ctl,now);
   const ultTx=lastDone?`último treino ${haDiasTxt(diasDesde(lastDone.data,now))} (${esc(lastDone.ficha)})`:"primeiro treino";
   const outras=LETRAS.filter(x=>x!==l);
-  let h=pseCard()+resumoCard()+aeroHojeCard()+`<div class="card hero"><div class="hhead"><div class="letter" role="img" aria-label="Ficha ${esc(f.letra)}${l===sug?", a sugerida":""}">${esc(f.letra)}</div><div style="min-width:0;flex:1">
-      <div class="hk">${l!==sug?"Escolhido por você":"Sugerido para hoje"}</div><h3>${esc(f.nome)}</h3>
+  let h=pseCard()+resumoCard()+aeroHojeCard()+`<div class="card hero"><div class="hhead"><div class="letter" role="img" aria-label="Ficha ${esc(f.letra)}${l===sug?", a próxima da rotação":""}">${esc(f.letra)}</div><div style="min-width:0;flex:1">
+      <div class="hk" title="Pela ordem das sessões registradas aqui. Se hoje é plantão ou descanso, quem diz é o ciclo do Control.">${l!==sug?"Escolhido por você":"Próxima ficha da rotação"}</div><h3>${esc(f.nome)}</h3>
       <div class="s">${ultTx} · <span class="num">~${dur.min}</span> min</div></div>
-      <div class="hpick" role="group" aria-label="Trocar de ficha">${outras.map(x=>`<button type="button" data-act="pick" data-l="${esc(x)}" aria-label="Trocar para o Treino ${esc(x)}${x===sug?" (a sugerida)":""}" class="${x===sug?"sug":""}">${esc(x)}</button>`).join("")}</div></div>
-    <div class="hl"><b class="num">${f.itens.length}</b> exercícios · <b class="num">${sets}</b> séries · ${lastSame?`este treino em <b class="num">${fmtDay(lastSame.data)}</b>`:"este treino ainda não foi feito"}${l!==sug?` · a sugerida é a <b>${esc(sug)}</b>`:""}</div>
+      <div class="hpick" role="group" aria-label="Trocar de ficha">${outras.map(x=>`<button type="button" data-act="pick" data-l="${esc(x)}" aria-label="Trocar para o Treino ${esc(x)}${x===sug?" (a próxima da rotação)":""}" class="${x===sug?"sug":""}">${esc(x)}</button>`).join("")}</div></div>
+    <div class="hl"><b class="num">${f.itens.length}</b> exercícios · <b class="num">${sets}</b> séries · ${lastSame?`este treino em <b class="num">${fmtDay(lastSame.data)}</b>`:"este treino ainda não foi feito"}${l!==sug?` · a próxima da rotação é a <b>${esc(sug)}</b>`:""}</div>
     <div class="chips">${gs.map(g=>`<span class="chip"><i class="dot" style="background:${G[g].cor}"></i>${esc(G[g].nome)}</span>`).join("")}</div>
     <button type="button" class="btn startbtn" id="startBtn" data-act="start" data-l="${esc(l)}">Começar ${esc(f.nome)}</button>
     ${hfoot(gamifOn()?"":`Esta semana: <b class="num">${semN}</b> ${semN===1?"treino":"treinos"}`,sono!=null?`sono hoje <b class="num">${fmtN(sono,Number.isInteger(sono)?0:1)}</b> h`:"",dur.base==="estimativa"?"duração estimada pela ficha":"")}</div>`;
