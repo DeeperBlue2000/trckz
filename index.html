@@ -96,7 +96,7 @@ body.txtg .rirs{gap:4px}
 .ex{scroll-margin-top:64px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--g);border-radius:var(--r-sm);margin-bottom:8px;overflow:hidden}
 .exhead{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;width:100%;min-height:64px;padding:11px 12px 11px 10px;background:transparent;border:0;text-align:left}
 .exhead .n{width:28px;height:28px;border-radius:var(--r-sm);display:grid;place-items:center;background:var(--panel-2);border:1px solid var(--line);font-size:var(--fs-3);font-weight:600}
-.ex.complete .exhead .n{background:rgba(63,194,138,.16);border-color:var(--green);color:var(--green)}
+.ex.complete .exhead .n{background:var(--green);border-color:var(--green);color:#0a2018}
 .exhead .nm{font-size:var(--fs-4);font-weight:600;line-height:1.25}
 .exhead .gr{display:flex;align-items:center;gap:6px;font-size:var(--fs-2);color:var(--muted);margin-top:3px}
 .exhead .pr{text-align:right;white-space:nowrap}
@@ -830,7 +830,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v3.31</div>
+  <div class="foot" id="verFooter">Tracker · v3.40</div>
 </section>
 </main>
 
@@ -1853,6 +1853,14 @@ function nextOpenEx(itens,i){
   for(let k=0;k<=i&&k<itens.length;k++)if(inc(k))return k;
   return null;
 }
+// v3.40: ordem de EXIBIÇÃO da sessão (os índices de s.itens não mudam): concluídos no topo, na ordem em que terminaram
+// (hora da última série), e os que faltam embaixo, na ordem da ficha. Feito na ordem da ficha → nada muda.
+function ordemExibicao(itens){
+  const fim=it=>it.series.filter(x=>x.ts).length>=it.plan.series&&it.series.length?Math.max(...it.series.map(x=>x.ts||0)):null;
+  const idx=itens.map((it,i)=>({i,f:fim(it)}));
+  const feitos=idx.filter(o=>o.f!=null).sort((a,b)=>a.f-b.f||a.i-b.i),resto=idx.filter(o=>o.f==null);
+  return feitos.concat(resto).map(o=>o.i);
+}
 function firstSet(s,exId){const it=(s.itens||[]).find(i=>i.ex===exId);if(!it)return null;const x=it.series.find(y=>y.ts);return x||null;}
 
 // ---------- P1 · teste de prontidão do âncora (Guia §9.4, grau B/D) ----------
@@ -2491,7 +2499,7 @@ function plantaoCompara(sessoes,now,papel,dias){
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="3.31";
+const APP_VERSION="3.40";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -3127,7 +3135,7 @@ function renderSessao(){
   h+='</div>';
   if(preOpen)h+=preCard();
   h+=sinaisCard(s);
-  s.itens.forEach((it,i)=>{h+=exCard(s,it,i);});
+  ordemExibicao(s.itens).forEach(i=>{h+=exCard(s,s.itens[i],i);});   // v3.40: concluídos no topo
   // S6: sem exercício aberto (todas as séries feitas), a pergunta do RIR da última série fica antes do Finalizar
   const ul=openEx==null?ultimaSerie(s):null;
   if(ul&&ul.x.rir==null&&s.itens[ul.i].plan.unidade==="rep"){
@@ -3255,6 +3263,8 @@ function restBig(s,i){
 // pular à direita; no centro o que falta e o decorrido; depois do zero, o número grande vira o decorrido.
 // O contorno é desenhado com a largura real em renderRest (bigRestSync).
 const CAP_H=92,CAP_S=3.5;
+// v3.40: marca de exercício concluído — traço desenhado (no lugar do caractere ✓), sobre o quadrado verde cheio
+const CHECK_SVG='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const SKIP_SVG='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 6v12l8.5-6zM12.5 6v12l8.5-6z"/></svg>';
 function bigRestVals(r){
   const now=Date.now(),rs=restState(r,now),over=rs.left<=0,f=over?0:restFrac(r,now),dec=restDecorrido(r,now);
@@ -3298,7 +3308,7 @@ function exCard(s,it,i){
   const cl=(X[it.ex]?" · classe "+X[it.ex].classe:"")+(it.troca?" · troca de hoje":""),anc=isAnchor(fichaBy(s.ficha),it.ex)?" · âncora":"";
   let h=`<div class="ex${complete?" complete":""}" style="--g:${g.cor}">
     <button type="button" class="exhead" data-act="toggle" data-i="${i}" aria-expanded="${open}">
-      <span class="n num">${complete?"✓":i+1}</span>
+      <span class="n num"${complete?' aria-label="Concluído"':""}>${complete?CHECK_SVG:i+1}</span>
       <span><span class="nm" style="display:block">${esc(exName(it.ex))}</span><span class="gr"><i class="dot" style="background:${g.cor}"></i>${esc(g.nome)}${cl}${anc}</span></span>
       <span class="pr">${prescHtml(p)}<span class="pips" role="img" aria-label="${done} de ${it.series.length} ${it.series.length===1?"série":"séries"} feitas">${it.series.map((x,j)=>`<i${x.ts?(_animNow&&_animNow.i===i&&_animNow.j===j?' class="on novo"':' class="on"'):""}></i>`).join("")}</span></span>
     </button>`;
@@ -3441,6 +3451,7 @@ function markSet(i,j){
   if(isDropSet(s.rest,i,x.ts))s.rest.j=j;
   else if(st.done<st.plan||!doneEx)startRest(it.plan.descanso,i,false,j);
   if(doneEx)openEx=nextOpenEx(s.itens,i);
+  const posAntes=ordemExibicao(s.itens.map((y,k)=>k===i&&doneEx?{...y,series:[]}:y)).indexOf(i),subiu=doneEx&&ordemExibicao(s.itens).indexOf(i)!==posAntes;   // v3.40
   const anc=transAntes(doneEx?openEx:null,doneEx);   // S1/E1 (v2.64): posição na tela antes de refazer o HTML
   _e1=!!(anc&&anc.tipo==="e");
   save();renderTreino();_e1=false;if(restOpen)renderRestPanel();renderRest();
@@ -3460,6 +3471,8 @@ function markSet(i,j){
   else if(prM)toast(prM,null,null,3500);
   if(anc)transDepois(anc);
   else if(doneEx&&openEx!=null)focusAtual(false);
+  // v3.40: feito fora da ordem da ficha, o cartão sobe para o grupo dos concluídos — entra ali sem saltar
+  if(subiu){const t=$(`#treinoBox [data-act="toggle"][data-i="${i}"]`),c=t&&t.closest(".ex");if(c)anima(c,[{opacity:0,transform:"translateY(-12px)"},{opacity:1,transform:"none"}],{duration:TRANS_EX,easing:"ease-out"});}
   else if(!doneEx)keepCurVisible();
 }
 const _prSets=new Set();
@@ -3641,7 +3654,7 @@ $("#treinoBox").addEventListener("click",e=>{
     const s=db.ativa,n=s.itens.length,antes=s.itens.slice(),rAntes=s.rest?s.rest.i:null,nome=exName(s.itens[i].ex);
     s.itens.push(s.itens.splice(i,1)[0]);if(s.rest)s.rest.i=idxAfterMove(s.rest.i,i,n);
     exMenu=null;openEx=nextOpenEx(s.itens,i-1);save();renderTreino();renderRest();
-    {const cs=$$("#treinoBox .ex"),ult=cs[cs.length-1];anima(ult,[{opacity:0,transform:"translateY(24px)"},{opacity:1,transform:"none"}],{duration:250});}   // M9
+    {const t=$(`#treinoBox [data-act="toggle"][data-i="${n-1}"]`),ult=t&&t.closest(".ex");if(ult)anima(ult,[{opacity:0,transform:"translateY(24px)"},{opacity:1,transform:"none"}],{duration:250});}   // M9
     const el=openEx!=null&&$(`#treinoBox [data-act="toggle"][data-i="${openEx}"]`);if(el)el.closest(".ex").scrollIntoView({behavior:"smooth",block:"start"});
     toast(nome+" foi para o fim da sessão",()=>{s.itens=antes;if(s.rest&&rAntes!=null)s.rest.i=rAntes;openEx=i;save();renderTreino();renderRest();});
   }
