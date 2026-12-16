@@ -317,6 +317,8 @@ canvas.chrev{animation:chrev .6s var(--ease)}
 .hero .seg button{min-height:44px}
 .hero .hl{font-size:var(--fs-3);color:var(--muted)}
 .hero .hl b{color:var(--txt);font-weight:600}
+.hero .hciclo{margin:0 0 8px}
+.hero .hciclo b{color:var(--txt);font-weight:600}
 .hero .chips{margin:10px 0 0}
 .hero .chip{background:rgba(255,255,255,.07);border-color:transparent}
 .hero .hfoot{font-size:var(--fs-2);color:var(--muted);margin-top:10px;text-align:center}
@@ -845,7 +847,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v3.64</div>
+  <div class="foot" id="verFooter">Tracker · v3.71</div>
 </section>
 </main>
 
@@ -2431,6 +2433,22 @@ function trCtlExtract(daily,bio,now,dias){
     if(kg&&dt&&(!peso||dt>peso.data))peso={data:dt,kg};}
   return {noites,peso};
 }
+// EV7.3 (CX-23, Q17, v3.70): o ciclo do Control (training.pattern e anchor, só leitura; nunca o log de treino) diz o que
+// hoje é lá: plantão, descanso, regenerativo ou treino. Mesma conta do rawPlan do Control (e do dtDiaTipo do Dieta).
+// A ficha sugerida continua sendo a da rotação daqui (nextFichaLetter): treino perdido não avança a ficha nos dois apps.
+const TR_CICLO_PADRAO=["A","B","C","plantão"];   // o TRAIN_PATTERN_DEF do Control
+// data que existe no calendário (CX-150: "2026-13-01" e "2026-02-30" têm o formato, mas não existem)
+const trDataOk=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(String(s||"")))return false;const d=new Date(s+"T12:00:00Z");return !isNaN(d)&&d.toISOString().slice(0,10)===s;};
+function trCtlCiclo(pattern,anchor){
+  if(!trDataOk(anchor))return null;
+  return {pattern:Array.isArray(pattern)&&pattern.length?pattern.map(x=>String(x==null?"":x)):TR_CICLO_PADRAO.slice(),anchor};
+}
+function trDiaCiclo(ciclo,dia){
+  if(!ciclo||!Array.isArray(ciclo.pattern)||!ciclo.pattern.length||!trDataOk(dia)||!trDataOk(ciclo.anchor))return null;
+  const p=ciclo.pattern,n=p.length,d=Math.round((Date.parse(dia+"T12:00:00Z")-Date.parse(ciclo.anchor+"T12:00:00Z"))/864e5);
+  const s=String(p[((d%n)+n)%n]||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+  return s.slice(0,5)==="plant"?"plantao":s.slice(0,4)==="desc"?"descanso":s.slice(0,4)==="rege"?"regenerativo":"treino";
+}
 // Guia §9.8: FC de repouso ≥ 5 bpm acima da média de 7 dias por ≥ 3 dias. FC de repouso = FC mínima no sono (relógio).
 // Janela = hoje e os 2 dias anteriores; média = os 7 dias antes da janela (pelo menos 5 com registro).
 function trFcTrigger(noites,now){
@@ -2667,7 +2685,7 @@ function plantaoCompara(sessoes,now,papel,dias){
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="3.64";
+const APP_VERSION="3.71";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -3202,6 +3220,19 @@ function recupStrip(f){
   }
   return `<div class="card"><h2><span>Recuperação estimada</span><span>agora</span></h2><div class="chips">${rs.map(chip).join("")}</div><div class="note">Estimativa descritiva (dívida de recuperação, Histórico › Recuperação). Não é comando: a decisão é sua.</div><button type="button" class="btn btn-ghost btn-sm" data-act="recopen" aria-expanded="true" style="margin-top:10px">Recolher</button></div>`;
 }
+// EV7.3 (CX-23): o que hoje é no ciclo do Control, ao lado da próxima ficha da rotação; sem o ciclo, diz por quê
+function cicloHoje(now){
+  if(!ctl||!("ciclo" in ctl))return {tipo:null,motivo:_sbUser?"ainda não lida":"entre com o e-mail do Control"};
+  if(!ctl.ciclo)return {tipo:null,motivo:"o Control não tem ciclo de treino"};
+  const tipo=trDiaCiclo(ctl.ciclo,dayKey(now));   // ciclo em cache com âncora inválida também fica indisponível (CX-150)
+  return tipo?{tipo}:{tipo:null,motivo:"ciclo do Control inválido"};
+}
+function cicloLinha(sug,now){
+  const c=cicloHoje(now),nome={plantao:"plantão",descanso:"descanso",regenerativo:"regenerativo (leve)"}[c.tipo];
+  if(!c.tipo)return `<div class="note hciclo">Escala do Control indisponível (${esc(c.motivo)})</div>`;
+  if(c.tipo==="treino")return `<div class="note hciclo">Hoje é dia de treino no ciclo do Control</div>`;
+  return `<div class="note hciclo">Hoje é <b>${nome}</b> no ciclo do Control · próxima ficha da rotação: <b>${esc(sug)}</b></div>`;
+}
 // U1: pré-treino recolhido numa linha (abre o cartão completo ao tocar)
 function preLine(){
   const p=preTarget(false),filled=preSignals(p).filled;
@@ -3223,10 +3254,10 @@ function renderTreino(){
   const ultTx=lastDone?`último treino ${haDiasTxt(diasDesde(lastDone.data,now))} (${esc(lastDone.ficha)})`:"primeiro treino";
   const outras=LETRAS.filter(x=>x!==l);
   let h=pseCard()+resumoCard()+aeroHojeCard()+`<div class="card hero"><div class="hhead"><div class="letter" role="img" aria-label="Ficha ${esc(f.letra)}${l===sug?", a próxima da rotação":""}">${esc(f.letra)}</div><div style="min-width:0;flex:1">
-      <div class="hk" title="Pela ordem das sessões registradas aqui. Se hoje é plantão ou descanso, quem diz é o ciclo do Control.">${l!==sug?"Escolhido por você":"Próxima ficha da rotação"}</div><h3>${esc(f.nome)}</h3>
+      <div class="hk" title="Pela ordem das sessões registradas aqui: um treino perdido não pula a ficha. Se hoje é plantão ou descanso, quem diz é o ciclo do Control (linha abaixo).">${l!==sug?"Escolhido por você":"Próxima ficha da rotação"}</div><h3>${esc(f.nome)}</h3>
       <div class="s">${ultTx} · <span class="num">~${dur.min}</span> min</div></div>
       <div class="hpick" role="group" aria-label="Trocar de ficha">${outras.map(x=>`<button type="button" data-act="pick" data-l="${esc(x)}" aria-label="Trocar para o Treino ${esc(x)}${x===sug?" (a próxima da rotação)":""}" class="${x===sug?"sug":""}">${esc(x)}</button>`).join("")}</div></div>
-    <div class="hl"><b class="num">${f.itens.length}</b> exercícios · <b class="num">${sets}</b> séries · ${lastSame?`este treino em <b class="num">${fmtDay(lastSame.data)}</b>`:"este treino ainda não foi feito"}${l!==sug?` · a próxima da rotação é a <b>${esc(sug)}</b>`:""}</div>
+    ${cicloLinha(sug,now)}<div class="hl"><b class="num">${f.itens.length}</b> exercícios · <b class="num">${sets}</b> séries · ${lastSame?`este treino em <b class="num">${fmtDay(lastSame.data)}</b>`:"este treino ainda não foi feito"}${l!==sug?` · a próxima da rotação é a <b>${esc(sug)}</b>`:""}</div>
     <div class="chips">${gs.map(g=>`<span class="chip"><i class="dot" style="background:${G[g].cor}"></i>${esc(G[g].nome)}</span>`).join("")}</div>
     <button type="button" class="btn startbtn" id="startBtn" data-act="start" data-l="${esc(l)}">Começar ${esc(f.nome)}</button>
     ${hfoot(gamifOn()?"":`Esta semana: <b class="num">${semN}</b> ${semN===1?"treino":"treinos"}`,sono!=null?`sono hoje <b class="num">${fmtN(sono,Number.isInteger(sono)?0:1)}</b> h`:"",dur.base==="estimativa"?"duração estimada pela ficha":"")}</div>`;
@@ -5065,11 +5096,11 @@ window.addEventListener("online",()=>{if(syncEng&&_sbUser)syncNow();});
 // ---- C3: sono, FC no sono, VFC e peso do Control (somente leitura) ----
 async function ctlFetch(force){
   const c=sbClient();if(!c||!_sbUser)return;
-  if(!force&&ctl&&Date.now()-(ctl.ts||0)<CTL_EVERY)return fillPreSono();
+  if(!force&&ctl&&("ciclo" in ctl)&&Date.now()-(ctl.ts||0)<CTL_EVERY)return fillPreSono();
   try{
-    const {data,error}=await c.from("control_data").select("daily:data->daily,bio:data->biometrics").eq("user_id",_sbUser.id).maybeSingle();
+    const {data,error}=await c.from("control_data").select("daily:data->daily,bio:data->biometrics,pat:data->training->pattern,anc:data->training->anchor").eq("user_id",_sbUser.id).maybeSingle();
     if(error)return;
-    ctl=Object.assign(trCtlExtract(data?data.daily:null,data?data.bio:null,Date.now(),45),{ts:Date.now(),tem:!!data});
+    ctl=Object.assign(trCtlExtract(data?data.daily:null,data?data.bio:null,Date.now(),45),{ciclo:data?trCtlCiclo(data.pat,data.anc):null,ts:Date.now(),tem:!!data});
     try{localStorage.setItem(CTL_KEY,JSON.stringify(ctl));}catch(e){}
     fillPreSono();render();
   }catch(e){}
