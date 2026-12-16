@@ -845,7 +845,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v3.51</div>
+  <div class="foot" id="verFooter">Tracker · v3.52</div>
 </section>
 </main>
 
@@ -1013,6 +1013,24 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
 // ---------------- datas ----------------
 const hubDia=ms=>{const d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
 const hubDiaMais=(dia,n)=>{const [y,m,d]=dia.split("-").map(Number);return hubDia(new Date(y,m-1,d+n,12).getTime());};
+
+const hubDiaValido=d=>typeof d==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&hubDiaMais(d,0)===d;
+
+// ---------------- atalhos entre os apps (EV3.4, CX-34) ----------------
+// Endereço "#chave=valor&chave=valor" (valores com encodeURIComponent), lido por cada app ao abrir: Dieta #dia=&R=,
+// Tracker #sessao=, Painel #estoque=, Control #v=&dia= (a volta para a tela e a data de onde saiu). Mesma origem: os
+// caminhos são relativos. O retorno do link de acesso do Supabase (access_token…) nunca é tratado como atalho.
+const HUB_APPS={control:"../op/",tracker:"../trckz/",dieta:"../dt/",painel:"../pnl/"};
+function hubAtalhoLe(hash){
+  const h=String(hash||"").replace(/^#/,"");if(!h.includes("=")||/(^|&)(access_token|refresh_token|error|error_code|type)=/.test(h))return null;
+  const o={};for(const p of h.split("&")){const i=p.indexOf("=");if(i<1)continue;try{o[decodeURIComponent(p.slice(0,i))]=decodeURIComponent(p.slice(i+1));}catch(e){}}
+  return Object.keys(o).length?o:null;
+}
+function hubAtalho(app,params){
+  const base=HUB_APPS[app];if(!base)return null;
+  const q=Object.keys(params||{}).filter(k=>params[k]!=null&&params[k]!=="").map(k=>encodeURIComponent(k)+"="+encodeURIComponent(params[k])).join("&");
+  return base+(q?"#"+q:"");
+}
 
 // ---------------- medidor de uso (EV1.2, Q3 e Q58) ----------------
 // Mede o tempo em primeiro plano com toque no último minuto, por dia e por contexto (tela). Fica só no aparelho
@@ -2643,7 +2661,7 @@ function plantaoCompara(sessoes,now,papel,dias){
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="3.51";
+const APP_VERSION="3.52";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -4967,10 +4985,29 @@ function syncInit(){
     if(u&&mudou){syncNow();ctlFetch(true);}
   });
 }
+// EV3.4 (v3.52, CX-34): atalho de outro app (hubAtalho): #sessao=<id> abre o Histórico com a sessão aberta. Se ela ainda
+// não chegou a este aparelho, espera a próxima sincronização (ou ATALHO_ESPERA sem login/sem rede) e então avisa.
+let _atalhoSess=null,_atalhoT=null;const ATALHO_ESPERA=6000;
+function atalhoSessao(final){
+  const id=_atalhoSess;if(!id)return;
+  if(ed){_atalhoSess=null;clearTimeout(_atalhoT);return toast("Feche o editor para abrir o treino do atalho");}
+  const s=db.sessoes.find(x=>x.id===id);
+  if(s){_atalhoSess=null;clearTimeout(_atalhoT);histTab="resumo";histOpen=id;goView("hist");
+    const b=[...$$('#histBox [data-act="open"]')].find(x=>x.dataset.id===id);if(b){b.scrollIntoView({block:"start"});const hd=document.querySelector("header");window.scrollBy(0,-((hd&&hd.offsetHeight)||0)-8);}return;}   // abaixo do cabeçalho fixo
+  if(final){_atalhoSess=null;clearTimeout(_atalhoT);toast(navigator.onLine?"Treino do atalho não encontrado neste aparelho (pode ter sido excluído)":"Sem rede: o treino do atalho ainda não chegou a este aparelho");}
+}
+function atalhoLe(){
+  const p=hubAtalhoLe(location.hash);if(!p||!p.sessao)return false;
+  history.replaceState(null,"",location.pathname+location.search);_atalhoSess=String(p.sessao);
+  atalhoSessao(false);if(_atalhoSess){clearTimeout(_atalhoT);_atalhoT=setTimeout(()=>atalhoSessao(true),ATALHO_ESPERA);}
+  return true;
+}
+window.addEventListener("hashchange",atalhoLe);
 async function syncNow(manual){
   clearTimeout(_pushTimer);_pushTimer=null;
   if(!syncEng)return;
   const r=await syncEng.sync();
+  if(_atalhoSess)atalhoSessao(true);   // EV3.4: depois da sincronização, abre ou avisa
   if(manual)toast(r==="erro"?"Sem conexão — os dados ficam neste aparelho":r==="sem login"?"Entre com o link de acesso primeiro":"Sincronizado ✓");
 }
 // save() chama: marca pendência e envia ~2 s depois do último toque (só com login)
@@ -5060,6 +5097,7 @@ function loadSbLib(){
 // ============================================================
 fillPreSono();
 render();
+atalhoLe();   // EV3.4: aberto por um atalho de outro app
 loadSbLib();
 if(db.ativa)wakeOn();
 // U9: atalhos do ícone (manifest shortcuts) — ?atalho=comecar | sessao; a URL é limpa para recarregar não repetir
