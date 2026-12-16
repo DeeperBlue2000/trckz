@@ -845,7 +845,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v3.52</div>
+  <div class="foot" id="verFooter">Tracker · v3.64</div>
 </section>
 </main>
 
@@ -1229,6 +1229,12 @@ function esquecida(s,now){
   const ts=(s.itens||[]).flatMap(it=>it.series.filter(x=>x.ts).map(x=>x.ts)),ultima=ts.length?Math.max(...ts):s.inicio;
   if(now-ultima<=ESQUECIDA_H*3600e3)return null;
   return {ultima,feitas:ts.length,fim:finishTime(s,now)};
+}
+// EV7.2 (CX-33): atalho "Detalhar no Tracker" do Control (#novo=<dia>&ficha=<letra>) — o treino já salvo nesse dia
+// (da ficha pedida; sem ficha, qualquer um), para abrir em vez de criar outro. O último iniciado, ou null.
+function sessaoDoDia(sessoes,dia,ficha){
+  const ss=(Array.isArray(sessoes)?sessoes:[]).filter(s=>s&&s.fim&&s.data===dia&&(!ficha||String(s.ficha)===String(ficha)));
+  return ss.length?ss.reduce((a,b)=>(+b.inicio||0)>=(+a.inicio||0)?b:a):null;
 }
 // U8: máquina ocupada — só na sessão em andamento; a ficha não muda
 // índice de cada item depois de mandar o i para o fim (para remapear descanso e cartão aberto)
@@ -2661,7 +2667,7 @@ function plantaoCompara(sessoes,now,papel,dias){
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="3.52";
+const APP_VERSION="3.64";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -4954,7 +4960,7 @@ const SB_KEY="sb_publishable_ZefrNwErFR8r3fs6u6y8Yw_purpot0R";   // chave public
 const SB_LIB="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js",SB_SRI="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ";
 const SB_SESSION_KEY="tracker_sb_session", CTL_KEY="tracker_ctl", CTL_EVERY=30*60000, SYNC_DEBOUNCE=2000;
 // var (não let): save() pode rodar antes desta linha no boot e só confere se o motor existe
-var _sb=null,_sbUser=null,_sbLib="carregando",syncEng=null,_pushTimer=null,syncSt={err:false,lastOk:0,pending:false,busy:false,user:null};
+var _sb=null,_sbUser=null,_sbAuthOk=false,_sbLib="carregando",syncEng=null,_pushTimer=null,syncSt={err:false,lastOk:0,pending:false,busy:false,user:null};
 let ctl=(()=>{try{return JSON.parse(localStorage.getItem(CTL_KEY)||"null");}catch(e){return null;}})();
 function sbClient(){
   if(!_sb&&window.supabase)_sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,storageKey:SB_SESSION_KEY,detectSessionInUrl:true}});
@@ -4971,7 +4977,7 @@ function trAdoptDoc(doc,motivo){
   toast(motivo==="mesclado"?"Treinos de outro aparelho mesclados com os deste ✓":vazio?"Treinos baixados da nuvem ✓":"Atualizado com dados de outro aparelho");
 }
 function syncInit(){
-  const c=sbClient();if(!c){_sbLib="indisponível";return renderSync();}
+  const c=sbClient();if(!c){_sbLib="indisponível";if(_atalhoNovo)atalhoNovoAbre(true);return renderSync();}
   _sbLib="ok";
   syncEng=trSync({client:c,table:"tracker_data",prefix:"tracker_sb_",device:navigator.userAgent.slice(0,80),
     storage:{get:k=>localStorage.getItem(k),set:(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}},del:k=>localStorage.removeItem(k)},
@@ -4979,10 +4985,12 @@ function syncInit(){
     onState:s=>{syncSt=s;renderSync();}});
   syncSt=syncEng.state();
   c.auth.onAuthStateChange((ev,session)=>{
+    _sbAuthOk=true;   // CX-148: o login respondeu (com ou sem usuário)
     const u=session?session.user:null,mudou=(u&&u.id)!==(_sbUser&&_sbUser.id);_sbUser=u;
     if(location.hash.includes("access_token"))history.replaceState(null,"",location.pathname);
     renderSync();
     if(u&&mudou){syncNow();ctlFetch(true);}
+    else if(!u&&_atalhoNovo)atalhoNovoAbre(true);   // CX-148: sem login, não há o que esperar
   });
 }
 // EV3.4 (v3.52, CX-34): atalho de outro app (hubAtalho): #sessao=<id> abre o Histórico com a sessão aberta. Se ela ainda
@@ -4996,10 +5004,42 @@ function atalhoSessao(final){
     const b=[...$$('#histBox [data-act="open"]')].find(x=>x.dataset.id===id);if(b){b.scrollIntoView({block:"start"});const hd=document.querySelector("header");window.scrollBy(0,-((hd&&hd.offsetHeight)||0)-8);}return;}   // abaixo do cabeçalho fixo
   if(final){_atalhoSess=null;clearTimeout(_atalhoT);toast(navigator.onLine?"Treino do atalho não encontrado neste aparelho (pode ter sido excluído)":"Sem rede: o treino do atalho ainda não chegou a este aparelho");}
 }
+// EV7.2 (v3.60, CX-33): #novo=<dia>&ficha=<letra> ("Detalhar no Tracker", treino anotado no Control sem sessão aqui).
+// Com o treino desse dia e ficha já salvo, abre o dele; senão, depois da sincronização (ou na hora sem login ou sem
+// rede), abre "Treino esquecido" já com a ficha e o dia. Nada é criado sem "Continuar" e "Salvar".
+// CX-148 (v3.61): no boot o atalho é lido antes da biblioteca do Supabase; com um login guardado e rede, espera o login
+// e a sincronização (o fim de cada caminho chama atalhoNovoAbre(true): syncNow, login ausente, biblioteca indisponível).
+let _atalhoNovo=null,_atalhoNT=null;const ATALHO_ESPERA_NOVO=20000;
+// v3.63/v3.64 (CX-148, rodadas 3 e 4): o prazo só decide quando não há mais o que esperar; enquanto houver motivo
+// (atalhoEsperaSync: login guardado com a biblioteca carregando ou o login sem resposta, ou usuário com a leitura a
+// caminho) ou uma leitura em curso, recomeça, e quem decide é o fim delas (onload/onerror, login, syncNow). Sem rede, decide.
+function atalhoNovoPrazo(){
+  if(!_atalhoNovo)return;
+  if(atalhoEsperaSync()||(syncEng&&syncEng.state().busy)){clearTimeout(_atalhoNT);_atalhoNT=setTimeout(atalhoNovoPrazo,ATALHO_ESPERA_NOVO);return;}
+  atalhoNovoAbre(true);
+}
+// v3.62: com o motor pronto e o login ainda sem resposta, um login guardado também faz esperar
+function atalhoEsperaSync(){const guardado=!!localStorage.getItem(SB_SESSION_KEY);
+  return navigator.onLine&&(syncEng?(_sbAuthOk?!!_sbUser:guardado):_sbLib==="carregando"&&guardado);}
+function atalhoNovoAbre(final){
+  const a=_atalhoNovo;if(!a)return;
+  const fim=()=>{_atalhoNovo=null;clearTimeout(_atalhoNT);};
+  if(ed){fim();return toast("Feche o editor para abrir o treino do atalho");}
+  if(!hubDiaValido(a.dia)||a.dia>dayKey(Date.now())){fim();return toast("Data do atalho inválida");}
+  const s=sessaoDoDia(db.sessoes,a.dia,a.l);
+  if(s){fim();_atalhoSess=s.id;atalhoSessao(true);return toast("O treino "+s.ficha+" de "+fmtDay(s.data)+" já está aqui");}
+  if(!final&&atalhoEsperaSync())return;   // espera o login e a sincronização trazerem o que falta
+  fim();novo={l:LETRAS.includes(a.l)?a.l:nextFichaLetter(LETRAS,db.sessoes),data:a.dia};
+  histTab="resumo";histOpen=null;goView("hist");
+  const c=$("#nData");if(c){c.closest(".card").scrollIntoView({block:"start"});const hd=document.querySelector("header");window.scrollBy(0,-((hd&&hd.offsetHeight)||0)-8);}
+}
 function atalhoLe(){
-  const p=hubAtalhoLe(location.hash);if(!p||!p.sessao)return false;
-  history.replaceState(null,"",location.pathname+location.search);_atalhoSess=String(p.sessao);
-  atalhoSessao(false);if(_atalhoSess){clearTimeout(_atalhoT);_atalhoT=setTimeout(()=>atalhoSessao(true),ATALHO_ESPERA);}
+  const p=hubAtalhoLe(location.hash);if(!p||(!p.sessao&&!p.novo))return false;
+  history.replaceState(null,"",location.pathname+location.search);
+  if(p.sessao){_atalhoSess=String(p.sessao);
+    atalhoSessao(false);if(_atalhoSess){clearTimeout(_atalhoT);_atalhoT=setTimeout(()=>atalhoSessao(true),ATALHO_ESPERA);}}
+  else{_atalhoNovo={dia:String(p.novo),l:String(p.ficha||"")};
+    atalhoNovoAbre(false);if(_atalhoNovo){clearTimeout(_atalhoNT);_atalhoNT=setTimeout(atalhoNovoPrazo,ATALHO_ESPERA_NOVO);if(syncEng&&_sbUser)syncNow();}}
   return true;
 }
 window.addEventListener("hashchange",atalhoLe);
@@ -5008,6 +5048,7 @@ async function syncNow(manual){
   if(!syncEng)return;
   const r=await syncEng.sync();
   if(_atalhoSess)atalhoSessao(true);   // EV3.4: depois da sincronização, abre ou avisa
+  if(_atalhoNovo&&r!=="ocupado")atalhoNovoAbre(true);   // EV7.2; CX-148: com outra sincronização em curso, quem decide é o fim dela
   if(manual)toast(r==="erro"?"Sem conexão — os dados ficam neste aparelho":r==="sem login"?"Entre com o link de acesso primeiro":"Sincronizado ✓");
 }
 // save() chama: marca pendência e envia ~2 s depois do último toque (só com login)
@@ -5086,9 +5127,9 @@ $("#syncBox").addEventListener("click",async e=>{
   }
 });
 function loadSbLib(){
-  if(!/^https?:$/.test(location.protocol)){_sbLib="indisponível";return renderSync();}
+  if(!/^https?:$/.test(location.protocol)){_sbLib="indisponível";if(_atalhoNovo)atalhoNovoAbre(true);return renderSync();}
   const sc=document.createElement("script");sc.src=SB_LIB;sc.integrity=SB_SRI;sc.crossOrigin="anonymous";sc.async=true;
-  sc.onload=syncInit;sc.onerror=()=>{_sbLib="indisponível";renderSync();};
+  sc.onload=syncInit;sc.onerror=()=>{_sbLib="indisponível";renderSync();if(_atalhoNovo)atalhoNovoAbre(true);};
   document.head.appendChild(sc);
 }
 
