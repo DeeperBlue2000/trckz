@@ -847,7 +847,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v3.71</div>
+  <div class="foot" id="verFooter">Tracker · v3.73</div>
 </section>
 </main>
 
@@ -2428,9 +2428,12 @@ function trCtlExtract(daily,bio,now,dias){
     const n={sono:num(d.sleepH),q:num(d.sleepQ),fc:num(d.sleepHr),fcMin:num(d.sleepHrMin),vfc:num(d.sleepHrv)};
     if(Object.values(n).some(v=>v!=null))noites[k]=n;
   }
-  let peso=null;
-  for(const b of Array.isArray(bio)?bio:[]){const kg=num(b&&b.weight),dt=b&&typeof b.date==="string"?b.date.slice(0,10):null;
-    if(kg&&dt&&(!peso||dt>peso.data))peso={data:dt,kg};}
+  // CX-203 (v3.72, decisão do Marcel): o peso é a média das pesagens do último dia, não a primeira encontrada
+  const by={};
+  for(const b of Array.isArray(bio)?bio:[]){const kg=num(b&&b.weight),dt=b&&typeof b.date==="string"&&/^\d{4}-\d{2}-\d{2}/.test(b.date)?b.date.slice(0,10):null;
+    if(kg>0&&dt)(by[dt]=by[dt]||[]).push(kg);}
+  const ks=Object.keys(by).sort(),ud=ks[ks.length-1];
+  const peso=ud?{data:ud,kg:by[ud].reduce((a,c)=>a+Math.round(c*1000),0)/by[ud].length/1000}:null;   // CX-204: soma em gramas, igual em qualquer ordem
   return {noites,peso};
 }
 // EV7.3 (CX-23, Q17, v3.70): o ciclo do Control (training.pattern e anchor, só leitura; nunca o log de treino) diz o que
@@ -2685,7 +2688,7 @@ function plantaoCompara(sessoes,now,papel,dias){
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="3.71";
+const APP_VERSION="3.73";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
