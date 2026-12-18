@@ -847,7 +847,7 @@ body.emsessao .toast{bottom:calc(64px + var(--rest-h, 0px) + 10px + env(safe-are
     <h2>Apagar dados</h2>
     <button class="btn btn-ghost btn-sm" id="btnWipe" style="color:var(--red)">Apagar todos os treinos deste aparelho</button>
   </div>
-  <div class="foot" id="verFooter">Tracker · v3.73</div>
+  <div class="foot" id="verFooter">Tracker · v3.74</div>
 </section>
 </main>
 
@@ -2161,10 +2161,10 @@ function deloadTriggers(sessoes,fichas,now,noites){
   const b0=bloco(0),b1=bloco(1),med=v=>v.reduce((a,c)=>a+c,0)/v.length;
   out.push({id:"motivacao",nome:"Motivação ≤ 2 por 2 ciclos",ativo:b0.length>0&&b1.length>0&&med(b0)<=2&&med(b1)<=2,disponivel:true,
     evid:[b1,b0].filter(v=>v.length).map(v=>Math.round(med(v)*10)/10),falta:(b0.length?0:1)+(b1.length?0:1)});
-  // 5) FC de repouso ≥ 5 bpm acima da média de 7 dias por ≥ 3 dias — FC mínima no sono, lida do Control (C3)
+  // 5) FC ≥ 5 bpm acima da média de 7 dias por ≥ 3 dias — FC média no sono, lida do Control (C3; até a v3.73, a mínima)
   const fc=noites?trFcTrigger(noites,now):null;
-  out.push(fc?{id:"fc",nome:"FC de repouso +5 bpm por 3 dias",ativo:fc.ativo,disponivel:true,evid:fc.ultimas,falta:fc.falta,base:fc.base}
-    :{id:"fc",nome:"FC de repouso +5 bpm por 3 dias",ativo:false,disponivel:false,evid:[],falta:null});
+  out.push(fc?{id:"fc",nome:"FC média no sono +5 bpm por 3 dias",ativo:fc.ativo,disponivel:true,evid:fc.ultimas,falta:fc.falta,base:fc.base}
+    :{id:"fc",nome:"FC média no sono +5 bpm por 3 dias",ativo:false,disponivel:false,evid:[],falta:null});
   return out;
 }
 // Deload ativo em `now`: períodos {inicio:"AAAA-MM-DD", fim:"AAAA-MM-DD"} (inclusivos)
@@ -2452,10 +2452,12 @@ function trDiaCiclo(ciclo,dia){
   const s=String(p[((d%n)+n)%n]||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   return s.slice(0,5)==="plant"?"plantao":s.slice(0,4)==="desc"?"descanso":s.slice(0,4)==="rege"?"regenerativo":"treino";
 }
-// Guia §9.8: FC de repouso ≥ 5 bpm acima da média de 7 dias por ≥ 3 dias. FC de repouso = FC mínima no sono (relógio).
+// Guia §9.8: FC de repouso ≥ 5 bpm acima da média de 7 dias por ≥ 3 dias. Desde a v3.74 (decisão do Marcel em 18/12/2026,
+// docs/Analise_FC_Noturna_Media_Minima_2026-12-18.md) a medida é a FC média no sono do relógio: a mínima é um minuto isolado,
+// ruidoso de uma noite para outra (r 0,32 entre noites seguidas, contra 0,71 da média).
 // Janela = hoje e os 2 dias anteriores; média = os 7 dias antes da janela (pelo menos 5 com registro).
 function trFcTrigger(noites,now){
-  const k=d=>dayKey(now-d*864e5),fc=d=>{const n=(noites||{})[k(d)];return n&&n.fcMin!=null?n.fcMin:null;};
+  const k=d=>dayKey(now-d*864e5),fc=d=>{const n=(noites||{})[k(d)];return n&&n.fc!=null?n.fc:null;};
   const ant=[3,4,5,6,7,8,9].map(fc).filter(v=>v!=null),ultimas=[2,1,0].map(d=>({dia:k(d),fc:fc(d)}));
   const base=ant.length>=5?Math.round(ant.reduce((a,b)=>a+b,0)/ant.length*10)/10:null;
   const faltaBase=Math.max(0,5-ant.length),faltaJan=ultimas.filter(u=>u.fc==null).length;
@@ -2688,7 +2690,7 @@ function plantaoCompara(sessoes,now,papel,dias){
 <!-- ============ APLICAÇÃO ============ -->
 <script>
 "use strict";
-const APP_VERSION="3.73";
+const APP_VERSION="3.74";
 const KEY="tracker_v1", SNAP_KEY="tracker_snap_", SNAP_META="tracker_snapmeta"; // nunca usar chaves control_* (dados do Control)
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
 const esc=s=>String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
@@ -2945,7 +2947,7 @@ function preCard(){
 function ctlPreLine(){
   const n=ctl&&ctl.noites?ctl.noites[dayKey(Date.now())]:null;if(!n)return "";
   const o=[];if(n.sono!=null)o.push(`sono <span class="num">${fmtN(n.sono,Number.isInteger(n.sono)?0:1)}</span> h`);
-  if(n.fc!=null||n.fcMin!=null)o.push(`FC no sono <span class="num">${n.fc!=null?n.fc:"—"}</span>${n.fcMin!=null?` (mín <span class="num">${n.fcMin}</span>)`:""} bpm`);
+  if(n.fc!=null)o.push(`FC média no sono <span class="num">${n.fc}</span> bpm`);
   if(n.vfc!=null)o.push(`VFC <span class="num">${n.vfc}</span> ms`);
   return o.length?`<div class="note">Do Control, noite de hoje: ${o.join(" · ")}.</div>`:"";
 }
